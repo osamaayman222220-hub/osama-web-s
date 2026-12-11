@@ -27,9 +27,9 @@
       dock.dir = 'rtl';
       dock.innerHTML = `
         <div class="reaya-contact-menu" id="reaya-contact-menu" aria-hidden="true">
-          <a class="reaya-contact-item reaya-whatsapp" href="${whatsapp}" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i><span>واتساب</span></a>
-          <a class="reaya-contact-item reaya-facebook" href="${facebook}" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-facebook-f"></i><span>فيسبوك</span></a>
-          <a class="reaya-contact-item reaya-instagram" href="${instagram}" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-instagram"></i><span>إنستجرام</span></a>
+          <a class="reaya-contact-item reaya-whatsapp" href="${whatsapp}" target="_blank" rel="noopener noreferrer" aria-label="واتساب" title="واتساب"><i class="fa-brands fa-whatsapp"></i></a>
+          <a class="reaya-contact-item reaya-facebook" href="${facebook}" target="_blank" rel="noopener noreferrer" aria-label="فيسبوك" title="فيسبوك"><i class="fa-brands fa-facebook-f"></i></a>
+          <a class="reaya-contact-item reaya-instagram" href="${instagram}" target="_blank" rel="noopener noreferrer" aria-label="إنستجرام" title="إنستجرام"><i class="fa-brands fa-instagram"></i></a>
         </div>
         <button type="button" class="reaya-contact-toggle" id="reaya-contact-toggle" aria-label="فتح وسائل التواصل" aria-expanded="false" aria-controls="reaya-contact-menu"><i class="fa-solid fa-comments"></i></button>`;
       document.body.appendChild(dock);
@@ -62,13 +62,15 @@
           opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0);
         }
         #reaya-contact-dock .reaya-contact-item {
-          min-width: 142px; min-height: 44px; padding: 8px 13px;
-          border-radius: 0 24px 24px 0; color: #fff !important;
-          display: flex; align-items: center; justify-content: flex-start;
-          gap: 10px; text-decoration: none !important; font-size: 14px;
-          font-weight: 700; box-shadow: 0 3px 12px rgba(0,0,0,.2);
+          width: 50px !important; height: 50px !important;
+          min-width: 50px !important; min-height: 50px !important;
+          padding: 0 !important; border-radius: 50% !important;
+          color: #fff !important; display: flex; align-items: center;
+          justify-content: center; text-decoration: none !important;
+          box-shadow: 0 3px 12px rgba(0,0,0,.2);
         }
-        #reaya-contact-dock .reaya-contact-item i { width: 20px; text-align: center; font-size: 19px; }
+        #reaya-contact-dock .reaya-contact-item span { display: none !important; }
+        #reaya-contact-dock .reaya-contact-item i { width: auto; text-align: center; font-size: 23px; }
         #reaya-contact-dock .reaya-whatsapp { background: #25D366; }
         #reaya-contact-dock .reaya-facebook { background: #1877F2; }
         #reaya-contact-dock .reaya-instagram { background: linear-gradient(45deg,#FEDA75,#FA7E1E,#D62976,#962FBF,#4F5BD5); }
