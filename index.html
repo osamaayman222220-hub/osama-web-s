@@ -780,6 +780,20 @@
   }
   /* إخفاء الأزرار القديمة حتى لا تتكرر */
   .reaya-social-icons, a.floating-whatsapp { display: none !important; }
+
+
+/* الصفحة الرئيسية: أيقونات التواصل دوائر منفصلة بدون أشرطة */
+#reaya-contact-dock .reaya-contact-menu { align-items: flex-start !important; }
+#reaya-contact-dock .reaya-contact-item {
+  width: 50px !important; height: 50px !important;
+  min-width: 50px !important; min-height: 50px !important;
+  padding: 0 !important; border-radius: 50% !important;
+  display: flex !important; align-items: center !important;
+  justify-content: center !important;
+}
+#reaya-contact-dock .reaya-contact-item span { display: none !important; }
+#reaya-contact-dock .reaya-contact-item i { width: auto !important; font-size: 23px !important; }
+
 </style>
 
 <script>
