@@ -2449,3 +2449,31 @@ html[dir="rtl"] @keyframes slideInToast {
     bottom: 0 !important;
   }
 }
+
+
+/* Floating contact button: circular with breathing room from screen edges */
+#reaya-contact-dock.reaya-contact-dock {
+  left: 20px !important;
+  right: auto !important;
+  bottom: 20px !important;
+}
+#reaya-contact-dock .reaya-contact-toggle {
+  width: 58px !important;
+  height: 58px !important;
+  min-width: 58px !important;
+  min-height: 58px !important;
+  border-radius: 50% !important;
+}
+@media (max-width: 600px) {
+  #reaya-contact-dock.reaya-contact-dock {
+    left: 16px !important;
+    right: auto !important;
+    bottom: 16px !important;
+  }
+  #reaya-contact-dock .reaya-contact-toggle {
+    width: 54px !important;
+    height: 54px !important;
+    min-width: 54px !important;
+    min-height: 54px !important;
+  }
+}
