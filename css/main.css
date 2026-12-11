@@ -2428,3 +2428,24 @@ html[dir="rtl"] @keyframes slideInToast {
         gap: 10px !important;
     }
 }
+
+
+/* CareNest unified contact button: fixed to the extreme bottom-left on every page */
+#reaya-contact-dock.reaya-contact-dock {
+  position: fixed !important;
+  left: 0 !important;
+  right: auto !important;
+  bottom: 0 !important;
+  z-index: 2147483647 !important;
+  align-items: flex-start !important;
+}
+#reaya-contact-dock .reaya-contact-menu { align-items: flex-start !important; }
+#reaya-contact-dock .reaya-contact-item { border-radius: 0 24px 24px 0 !important; }
+.reaya-social-icons, a.floating-whatsapp { display: none !important; }
+@media (max-width: 600px) {
+  #reaya-contact-dock.reaya-contact-dock {
+    left: 0 !important;
+    right: auto !important;
+    bottom: 0 !important;
+  }
+}
