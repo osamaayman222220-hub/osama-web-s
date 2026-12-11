@@ -1,107 +1,117 @@
-// ============================================================
-// رعايه | CareNest - Central Floating Social & WhatsApp Script
-// ============================================================
-
+// CareNest: one unified contact dock on every page.
 (function () {
   'use strict';
 
-  // 1. التأكد من تحميل مكتبة Font Awesome للأيقونات
-  function ensureFontAwesome() {
-    const existing = document.querySelector('link[href*="font-awesome"], link[href*="fontawesome"]');
-    if (!existing) {
-      const link = document.createElement('link');
-      link.rel = 'stylesheet';
-      link.href = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css';
-      link.crossOrigin = 'anonymous';
-      link.referrerPolicy = 'no-referrer';
-      document.head.appendChild(link);
+  function initContactDock() {
+    if (!document.body) return;
+
+    const cfg = (window.CARENEST_CONFIG && window.CARENEST_CONFIG.social) || {};
+    const whatsapp = (typeof cfg.whatsapp === 'string' && cfg.whatsapp.trim())
+      ? (cfg.whatsapp.trim().startsWith('http')
+          ? cfg.whatsapp.trim()
+          : 'https://wa.me/' + cfg.whatsapp.replace(/\\D/g, '').replace(/^0/, '2') + '?text=' + encodeURIComponent('مرحباً، أريد الاستفسار عن خدمات رعاية'))
+      : 'https://wa.me/201040371639?text=' + encodeURIComponent('مرحباً، أريد الاستفسار عن خدمات رعاية');
+    const facebook = (typeof cfg.facebook === 'string' && cfg.facebook.trim().startsWith('http'))
+      ? cfg.facebook.trim() : 'https://www.facebook.com/share/1CcDC3kHQy/';
+    const instagram = (typeof cfg.instagram === 'string' && cfg.instagram.trim().startsWith('http'))
+      ? cfg.instagram.trim() : 'https://www.instagram.com/re3aya.eg?exln=bXB3OWpmMnpkNXpl';
+
+    // Remove legacy floating buttons everywhere.
+    document.querySelectorAll('.reaya-social-icons, a.floating-whatsapp').forEach(el => el.remove());
+
+    let dock = document.getElementById('reaya-contact-dock');
+    if (!dock) {
+      dock = document.createElement('div');
+      dock.id = 'reaya-contact-dock';
+      dock.className = 'reaya-contact-dock';
+      dock.dir = 'rtl';
+      dock.innerHTML = `
+        <div class="reaya-contact-menu" id="reaya-contact-menu" aria-hidden="true">
+          <a class="reaya-contact-item reaya-whatsapp" href="${whatsapp}" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i><span>واتساب</span></a>
+          <a class="reaya-contact-item reaya-facebook" href="${facebook}" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-facebook-f"></i><span>فيسبوك</span></a>
+          <a class="reaya-contact-item reaya-instagram" href="${instagram}" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-instagram"></i><span>إنستجرام</span></a>
+        </div>
+        <button type="button" class="reaya-contact-toggle" id="reaya-contact-toggle" aria-label="فتح وسائل التواصل" aria-expanded="false" aria-controls="reaya-contact-menu"><i class="fa-solid fa-comments"></i></button>`;
+      document.body.appendChild(dock);
     }
-  }
 
-  // 2. إضافة أيقونات التواصل الاجتماعي (Facebook & Instagram)
-  function initSocialIcons() {
-    if (document.querySelector('.reaya-social-icons')) return;
-
-    // استخراج الروابط من إعدادات المشروع إن وجدت، أو استخدام الروابط الرسمية المعتمدة
-    const cfg = (typeof CARENEST_CONFIG !== 'undefined' && CARENEST_CONFIG.social) ? CARENEST_CONFIG.social : {};
-    const fbUrl = (cfg.facebook && cfg.facebook.trim().startsWith('http')) 
-      ? cfg.facebook.trim() 
-      : 'https://www.facebook.com/share/1CcDC3kHQy/';
-
-    const igUrl = (cfg.instagram && cfg.instagram.trim().startsWith('http')) 
-      ? cfg.instagram.trim() 
-      : 'https://www.instagram.com/re3aya.eg?exln=bXB3OWpmMnpkNXpl';
-
-    const container = document.createElement('div');
-    container.className = 'reaya-social-icons';
-    container.setAttribute('aria-label', 'حسابات التواصل الاجتماعي');
-
-    container.innerHTML = `
-      <a href="${fbUrl}"
-         class="facebook-icon"
-         target="_blank"
-         rel="noopener noreferrer"
-         aria-label="Facebook"
-         title="صفحتنا على فيسبوك">
-        <i class="fa-brands fa-facebook-f" aria-hidden="true"></i>
-      </a>
-      <a href="${igUrl}"
-         class="instagram-icon"
-         target="_blank"
-         rel="noopener noreferrer"
-         aria-label="Instagram"
-         title="حسابنا على إنستغرام">
-        <i class="fa-brands fa-instagram" aria-hidden="true"></i>
-      </a>
-    `;
-
-    document.body.appendChild(container);
-  }
-
-  // 3. إضافة زر WhatsApp العائم
-  function initWhatsAppButton() {
-    if (document.querySelector('.floating-whatsapp')) return;
-
-    // رقم خدمة العملاء الحقيقي المعتمد بمشروع CareNest
-    const cfg = (typeof CARENEST_CONFIG !== 'undefined' && CARENEST_CONFIG.social) ? CARENEST_CONFIG.social : {};
-    let waUrl = 'https://wa.me/201040371639?text=' + encodeURIComponent('مرحباً، أريد الاستفسار عن خدمات رعاية');
-
-    if (cfg.whatsapp && typeof cfg.whatsapp === 'string') {
-      const clean = cfg.whatsapp.trim();
-      if (clean.startsWith('http://') || clean.startsWith('https://')) {
-        waUrl = clean;
-      } else {
-        const digits = clean.replace(/\D/g, '');
-        if (digits) {
-          const standard = digits.startsWith('0') ? '2' + digits : (digits.startsWith('20') ? digits : '20' + digits);
-          waUrl = `https://wa.me/${standard}?text=` + encodeURIComponent('مرحباً، أريد الاستفسار عن خدمات رعاية');
+    // Ensure the same left-bottom placement on every page, including the homepage.
+    if (!document.getElementById('reaya-contact-dock-style')) {
+      const style = document.createElement('style');
+      style.id = 'reaya-contact-dock-style';
+      style.textContent = `
+        #reaya-contact-dock.reaya-contact-dock {
+          position: fixed !important; left: 0 !important; right: auto !important;
+          bottom: 0 !important; z-index: 2147483647 !important;
+          display: flex !important; flex-direction: column; align-items: flex-start;
+          gap: 12px; direction: ltr; padding: 0; margin: 0;
         }
-      }
+        #reaya-contact-dock .reaya-contact-toggle {
+          width: 58px !important; height: 58px !important; border: 0 !important;
+          border-radius: 0 16px 0 0 !important; background: #2878B5 !important;
+          color: #fff !important; display: flex !important; align-items: center;
+          justify-content: center; font-size: 25px !important; cursor: pointer;
+          box-shadow: 0 5px 18px rgba(0,0,0,.24);
+        }
+        #reaya-contact-dock .reaya-contact-menu {
+          display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
+          opacity: 0; visibility: hidden; pointer-events: none;
+          transform: translateY(10px); transition: .2s ease;
+        }
+        #reaya-contact-dock.is-open .reaya-contact-menu {
+          opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0);
+        }
+        #reaya-contact-dock .reaya-contact-item {
+          min-width: 142px; min-height: 44px; padding: 8px 13px;
+          border-radius: 0 24px 24px 0; color: #fff !important;
+          display: flex; align-items: center; justify-content: flex-start;
+          gap: 10px; text-decoration: none !important; font-size: 14px;
+          font-weight: 700; box-shadow: 0 3px 12px rgba(0,0,0,.2);
+        }
+        #reaya-contact-dock .reaya-contact-item i { width: 20px; text-align: center; font-size: 19px; }
+        #reaya-contact-dock .reaya-whatsapp { background: #25D366; }
+        #reaya-contact-dock .reaya-facebook { background: #1877F2; }
+        #reaya-contact-dock .reaya-instagram { background: linear-gradient(45deg,#FEDA75,#FA7E1E,#D62976,#962FBF,#4F5BD5); }
+        @media (max-width:600px) {
+          #reaya-contact-dock .reaya-contact-toggle { width: 52px !important; height: 52px !important; }
+        }`;
+      document.head.appendChild(style);
     }
 
-    const whatsapp = document.createElement('a');
-    whatsapp.href = waUrl;
-    whatsapp.target = '_blank';
-    whatsapp.rel = 'noopener noreferrer';
-    whatsapp.className = 'floating-whatsapp';
-    whatsapp.setAttribute('aria-label', 'تواصل معنا عبر واتساب');
-    whatsapp.setAttribute('title', 'تواصل معنا عبر واتساب');
-
-    whatsapp.innerHTML = '<i class="fa-brands fa-whatsapp" aria-hidden="true"></i>';
-
-    document.body.appendChild(whatsapp);
+    const toggle = dock.querySelector('#reaya-contact-toggle');
+    const menu = dock.querySelector('#reaya-contact-menu');
+    if (!toggle || !menu || toggle.dataset.ready === 'true') return;
+    toggle.dataset.ready = 'true';
+    const close = () => {
+      dock.classList.remove('is-open');
+      toggle.setAttribute('aria-expanded', 'false');
+      menu.setAttribute('aria-hidden', 'true');
+      toggle.innerHTML = '<i class="fa-solid fa-comments" aria-hidden="true"></i>';
+      toggle.setAttribute('aria-label', 'فتح وسائل التواصل');
+    };
+    toggle.addEventListener('click', () => {
+      const open = !dock.classList.contains('is-open');
+      dock.classList.toggle('is-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      menu.setAttribute('aria-hidden', String(!open));
+      toggle.innerHTML = open
+        ? '<i class="fa-solid fa-xmark" aria-hidden="true"></i>'
+        : '<i class="fa-solid fa-comments" aria-hidden="true"></i>';
+      toggle.setAttribute('aria-label', open ? 'إغلاق وسائل التواصل' : 'فتح وسائل التواصل');
+    });
+    document.addEventListener('click', e => { if (!dock.contains(e.target)) close(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
   }
 
-  function initWidgets() {
-    ensureFontAwesome();
-    initSocialIcons();
-    initWhatsAppButton();
+  function ensureFontAwesome() {
+    if (document.querySelector('link[href*="font-awesome"], link[href*="fontawesome"]')) return;
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css';
+    document.head.appendChild(link);
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initWidgets);
-  } else {
-    initWidgets();
-  }
+  function start() { ensureFontAwesome(); initContactDock(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
 })();
-
