@@ -794,6 +794,7 @@
       toggle.setAttribute('aria-expanded', 'false');
       menu.setAttribute('aria-hidden', 'true');
       toggle.setAttribute('aria-label', 'فتح وسائل التواصل');
+      toggle.innerHTML = '<i class="fa-solid fa-comments" aria-hidden="true"></i>';
     };
     toggle.addEventListener('click', () => {
       const opening = !dock.classList.contains('is-open');
