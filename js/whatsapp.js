@@ -85,7 +85,7 @@
 
     const toggle = dock.querySelector('#reaya-contact-toggle');
     const menu = dock.querySelector('#reaya-contact-menu');
-    if (!toggle || !menu || dock.dataset.eventsReady === 'true') return;
+    if (!toggle || !menu || dock.dataset.ready === 'true' || dock.dataset.eventsReady === 'true') return;
     dock.dataset.eventsReady = 'true';
 
     const close = () => {
