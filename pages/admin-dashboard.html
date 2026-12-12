@@ -45,7 +45,7 @@
         </div>
       </a>
       <div class="navbar-actions">
-        <button class="lang-toggle" id="lang-toggle-btn" aria-label="تغيير اللغة / Change language" data-i18n="lang_toggle">English</button>
+        <button class="lang-toggle" id="lang-toggle-btn" aria-label="تغيير اللغة / Change language" data-i18n="lang_toggle" onclick="window.i18n && window.i18n.toggleLang()" type="button">English</button>
         <span class="badge badge-warning" style="padding:6px 14px; font-size:0.85rem;">⚙️ لوحة الإدارة</span>
         <button id="logout-btn-top" class="btn btn-outline btn-sm" data-i18n="nav_logout">تسجيل الخروج</button>
       </div>
@@ -2973,7 +2973,7 @@
 <script src="../js/egypt-locations.js"></script>
 <script src="../js/supabase.js"></script>
 <script src="../js/auth.js"></script>
-<script src="../js/i18n.js"></script>
+<script src="../js/i18n.js?v=20261212-fix2"></script>
 <script src="../js/utils.js"></script>
 <script>
   const SbAuth = window.Auth;
