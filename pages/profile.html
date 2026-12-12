@@ -50,7 +50,7 @@
       <li><a href="book.html" class="nav-link">احجز زيارة</a></li>
     </ul>
     <div class="navbar-actions">
-      <button class="lang-toggle" id="lang-toggle-btn" data-i18n="lang_toggle" aria-label="تغيير اللغة">English</button>
+      <button class="lang-toggle" id="lang-toggle-btn" data-i18n="lang_toggle" aria-label="تغيير اللغة" onclick="window.i18n && window.i18n.toggleLang()" type="button">English</button>
       <a href="#" class="btn btn-outline btn-sm" id="nav-dash-link">لوحة التحكم</a>
       <button id="nav-logout-btn" class="btn btn-ghost btn-sm">خروج</button>
     </div>
@@ -221,7 +221,7 @@
 <script src="../js/egypt-locations.js"></script>
 <script src="../js/supabase.js"></script>
 <script src="../js/auth.js"></script>
-<script src="../js/i18n.js"></script>
+<script src="../js/i18n.js?v=20261212-fix2"></script>
 <script src="../js/utils.js"></script>
 
 <script>
