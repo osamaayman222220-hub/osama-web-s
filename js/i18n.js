@@ -421,6 +421,9 @@ const i18n = {
     document.documentElement.dir = this.currentLang === 'ar' ? 'rtl' : 'ltr';
     this.applyTranslations();
     document.querySelectorAll('.lang-toggle').forEach(btn => {
+      // منع ربط نفس الزر أكثر من مرة عند استدعاء init مجدداً.
+      if (btn.dataset.i18nBound === 'true') return;
+      btn.dataset.i18nBound = 'true';
       btn.addEventListener('click', () => this.toggleLang());
     });
   }
@@ -429,4 +432,18 @@ const i18n = {
 if (typeof window !== 'undefined') {
   window.i18n = i18n;
   window.TRANSLATIONS = TRANSLATIONS;
+
+  // تهيئة الترجمة تلقائياً؛ كانت الدالة معرفة فقط دون استدعائها،
+  // لذلك زر اللغة يظهر لكنه لا يستجيب للنقر.
+  const initializeI18n = () => {
+    if (window.i18n && typeof window.i18n.init === 'function') {
+      window.i18n.init();
+    }
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializeI18n, { once: true });
+  } else {
+    initializeI18n();
+  }
 }
