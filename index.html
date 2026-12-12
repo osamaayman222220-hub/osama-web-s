@@ -28,6 +28,25 @@
   <link rel="icon" type="image/svg+xml"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🏥%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/main.css">
+  <style>
+    .homepage-services-details {
+      max-width: 100%;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      background: var(--off-white);
+    }
+    .homepage-services-details > summary {
+      cursor: pointer;
+      text-align: center;
+      color: var(--primary);
+      font-weight: 800;
+      padding: 10px;
+      list-style: none;
+    }
+    .homepage-services-details > summary::-webkit-details-marker { display: none; }
+    .homepage-services-details[open] > summary { margin-bottom: 12px; }
+  </style>
 </head>
 
 <body>
@@ -275,7 +294,9 @@
           <p data-i18n="services_subtitle">نقدم طيفاً واسعاً من الخدمات التمريضية المنزلية المتخصصة بأيدي كوادر مؤهلة
           </p>
         </div>
-        <div class="services-grid">
+        <details class="homepage-services-details">
+          <summary>عرض قائمة الخدمات الطبية</summary>
+          <div class="services-grid">
           <a href="pages/nurses.html?specialty=العناية+بالجروح" class="service-card reveal" aria-label="خدمة رعاية الجروح">
             <div class="service-icon" aria-hidden="true">🩹</div>
             <h3 data-i18n="service_wound">رعاية الجروح</h3>
@@ -327,7 +348,8 @@
               <span class="service-duration">⏱️ 45–60 دقيقة</span>
             </div>
           </a>
-        </div>
+          </div>
+        </details>
       </div>
     </section>
 
