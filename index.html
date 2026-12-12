@@ -734,9 +734,9 @@
 <style>
   .reaya-contact-dock {
     position: fixed !important;
-    left: 20px !important;
+    left: 30px !important;
     right: auto !important;
-    bottom: 20px !important;
+    bottom: 30px !important;
     z-index: 2147483647 !important;
     display: flex !important;
     flex-direction: column;
@@ -745,16 +745,22 @@
     direction: ltr;
   }
   .reaya-contact-toggle {
-    width: 58px !important;
-    height: 58px !important;
+    box-sizing: border-box !important;
+    width: 64px !important;
+    height: 64px !important;
+    min-width: 64px !important;
+    min-height: 64px !important;
+    padding: 0 !important;
     border: 0 !important;
     border-radius: 50% !important;
+    aspect-ratio: 1 / 1 !important;
     background: #2878B5 !important;
     color: #fff !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
     font-size: 25px !important;
+    line-height: 1 !important;
     cursor: pointer !important;
     box-shadow: 0 5px 18px rgba(0,0,0,.24) !important;
     transition: transform .2s ease, background .2s ease;
@@ -797,8 +803,13 @@
   .reaya-facebook { background: #1877F2; }
   .reaya-instagram { background: linear-gradient(45deg,#FEDA75,#FA7E1E,#D62976,#962FBF,#4F5BD5); }
   @media (max-width: 600px) {
-    .reaya-contact-dock { left: 16px !important; right: auto !important; bottom: 16px !important; }
-    .reaya-contact-toggle { width: 52px !important; height: 52px !important; font-size: 23px !important; }
+    .reaya-contact-dock { left: 22px !important; right: auto !important; bottom: 22px !important; }
+    .reaya-contact-toggle {
+      width: 58px !important; height: 58px !important;
+      min-width: 58px !important; min-height: 58px !important;
+      aspect-ratio: 1 / 1 !important; border-radius: 50% !important;
+      padding: 0 !important; font-size: 23px !important;
+    }
   }
   /* إخفاء الأزرار القديمة حتى لا تتكرر */
   .reaya-social-icons, a.floating-whatsapp { display: none !important; }
