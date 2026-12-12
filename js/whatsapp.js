@@ -41,14 +41,14 @@
       style.id = 'reaya-contact-dock-style';
       style.textContent = `
         #reaya-contact-dock.reaya-contact-dock {
-          position: fixed !important; left: 0 !important; right: auto !important;
-          bottom: 0 !important; z-index: 2147483647 !important;
+          position: fixed !important; left: 18px !important; right: auto !important;
+          bottom: 18px !important; z-index: 2147483647 !important;
           display: flex !important; flex-direction: column; align-items: flex-start;
           gap: 12px; direction: ltr; padding: 0; margin: 0;
         }
         #reaya-contact-dock .reaya-contact-toggle {
           width: 58px !important; height: 58px !important; border: 0 !important;
-          border-radius: 0 16px 0 0 !important; background: #2878B5 !important;
+          border-radius: 50% !important; background: #2878B5 !important;
           color: #fff !important; display: flex !important; align-items: center;
           justify-content: center; font-size: 25px !important; cursor: pointer;
           box-shadow: 0 5px 18px rgba(0,0,0,.24);
