@@ -972,7 +972,14 @@
         instapay: '⚡ إنستاباي'
       };
 
-      tbody.innerHTML = bookings.map(b => {
+      let hiddenBookingIds = [];
+      try {
+        hiddenBookingIds = JSON.parse(localStorage.getItem('reaya_hidden_booking_rows') || '[]');
+        if (!Array.isArray(hiddenBookingIds)) hiddenBookingIds = [];
+      } catch (_) { hiddenBookingIds = []; }
+      const visibleBookings = (bookings || []).filter(b => !hiddenBookingIds.includes(String(b.id)));
+
+      tbody.innerHTML = visibleBookings.map(b => {
         const st = statusMap[b.status] || { text: b.status, class: 'status-pending' };
         const nurseName = escapeHtml(b.nurse?.full_name || 'ممرض معتمد');
         const serviceName = escapeHtml(b.service_name || 'زيارة تمريضية');
@@ -1034,6 +1041,7 @@
           actionButtons.push(`<a href="${rebookUrl}" class="btn btn-primary btn-sm" style="padding:3px 6px; font-size:0.72rem; text-decoration:none; text-align:center;">🔁 إعادة الحجز</a>`);
         }
         actionButtons.push(`<button class="btn btn-outline btn-sm chat-btn" data-id="${b.id}" data-nurse="${nurseName}" style="padding:3px 6px; font-size:0.72rem;">💬 محادثة</button>`);
+        actionButtons.push(`<button type="button" class="btn btn-outline btn-sm hide-booking-row-btn" data-id="${b.id}" style="color:#be123c; border-color:#fecdd3; background:#fff1f2; padding:3px 6px; font-size:0.72rem;">🗑️ حذف</button>`);
 
         // عرض المستلزمات الطبية المطلوبة بالحجز إن وجدت
         let suppliesHtml = '';
@@ -1092,6 +1100,28 @@
           </tr>
         `;
       }).join('');
+
+      // Hide a booking row from this patient's dashboard only; do not delete or alter the booking in Supabase.
+      tbody.querySelectorAll('.hide-booking-row-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const bookingId = e.currentTarget.getAttribute('data-id');
+          if (!bookingId) return;
+          if (!window.confirm('هل تريد إخفاء هذا الحجز من قائمة حجوزاتك؟ لن يتم حذف الحجز أو تغيير حالته أو بيانات الدفع.')) return;
+          try {
+            const ids = JSON.parse(localStorage.getItem('reaya_hidden_booking_rows') || '[]');
+            const safeIds = Array.isArray(ids) ? ids : [];
+            if (!safeIds.includes(String(bookingId))) safeIds.push(String(bookingId));
+            localStorage.setItem('reaya_hidden_booking_rows', JSON.stringify(safeIds));
+          } catch (_) { }
+          const row = e.currentTarget.closest('tr');
+          if (row) row.remove();
+          const count = document.getElementById('bookings-count-label');
+          if (count) {
+            const remaining = tbody.querySelectorAll('tr').length;
+            count.textContent = remaining + ' حجز ظاهر';
+          }
+        });
+      });
 
       // Attach cancel listeners (M2)
       tbody.querySelectorAll('.cancel-btn').forEach(btn => {
