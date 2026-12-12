@@ -892,8 +892,6 @@
   }
 
   async function initBookingPage() {
-    // ابدأ تحميل الخدمات والممرضين فوراً بالتوازي مع التحقق من جلسة المريض؛
-    // لا تجعل بطء استجابة Auth يحبس قوائم الحجز على حالة التحميل.
     const bookingDataLoadPromise = Promise.all([
       loadServices(),
       loadNurses(),
@@ -950,7 +948,6 @@
       console.warn('Auth check in book page:', e);
     }
 
-    // انتظر اكتمال التحميل الذي بدأ بالتوازي مع التحقق من الحساب.
     await bookingDataLoadPromise;
 
     // Listeners for Gender Preference & Medical Supplies
@@ -1928,62 +1925,16 @@
 
       const createdBooking = await DB.createBooking(bookingData);
 
-      // إظهار نجاح الحجز أولاً ثم فتح صفحة الدفع المستقلة.
-      const refId = createdBooking?.id ? `CN-${createdBooking.id.substring(0, 8).toUpperCase()}` : 'CN';
-      Toast.success(`تم الحجز بنجاح! رقم الحجز: ${refId}. سيتم تحويلك الآن إلى صفحة الدفع.`);
+      // Display real reference
+      const refId = createdBooking?.id ? `CN-${createdBooking.id.substring(0, 8).toUpperCase()}` : 'CN-PENDING';
+      
+      // نجاح الحجز ثم الانتقال إلى صفحة الدفع المستقلة.
+      Toast.success(`تم الحجز بنجاح! رقم الحجز: ${refId}. سيتم فتح صفحة الدفع الآن.`);
       const paymentUrl = new URL('payment.html', window.location.href);
       paymentUrl.searchParams.set('booking', createdBooking.id);
-      setTimeout(() => { window.location.href = paymentUrl.toString(); }, 1400);
-
-    } catch (err) {
-              console.error('Error fetching payment details:', err);
-              detailsEl.innerHTML = '<div style="color:#b91c1c;">تعذر استرجاع بيانات الحساب حالياً. يمكنك إتمام الدفع لاحقاً من لوحة التحكم.</div>';
-            }
-          }
-
-          // تفعيل زر رفع الإيصال داخل الـ Modal
-          const uploadReceiptBtn = document.getElementById('modal-upload-receipt-btn');
-          const receiptFileInput = document.getElementById('modal-receipt-file');
-          const uploadArea = document.getElementById('modal-upload-receipt-area');
-          const successMsg = document.getElementById('modal-receipt-success-msg');
-
-          if (uploadReceiptBtn && receiptFileInput) {
-            // إزالة أي مستمع قديم عبر الاستنساخ
-            const newUploadBtn = uploadReceiptBtn.cloneNode(true);
-            uploadReceiptBtn.parentNode.replaceChild(newUploadBtn, uploadReceiptBtn);
-
-            newUploadBtn.addEventListener('click', async () => {
-              const file = receiptFileInput.files?.[0];
-              if (!file) {
-                Toast.warning('يرجى اختيار صورة أو ملف إيصال التحويل أولاً.');
-                receiptFileInput.focus();
-                return;
-              }
-
-              setButtonLoading(newUploadBtn, true);
-              try {
-                await DB.submitPatientPayment(createdBooking.id, selectedPaymentMethod, file);
-                Toast.success('تم رفع إيصال التحويل بنجاح! سيتم مراجعته وتأكيده من الإدارة.');
-                if (uploadArea) uploadArea.style.display = 'none';
-                if (successMsg) successMsg.classList.remove('hidden');
-              } catch (uErr) {
-                console.error('Modal receipt upload error:', uErr);
-                Toast.error('فشل رفع الإيصال: ' + (uErr.message || 'حدث خطأ غير متوقع'));
-              } finally {
-                setButtonLoading(newUploadBtn, false);
-              }
-            });
-          }
-        }
-
-        modal.style.display = 'flex';
-        modal.classList.remove('hidden');
-      } else {
-        Toast.success(`تم تأكيد الحجز بنجاح برقم مرجعي: ${refId}`);
-        setTimeout(() => {
-          window.location.href = 'patient-dashboard.html';
-        }, 1500);
-      }
+      setTimeout(() => {
+        window.location.href = paymentUrl.toString();
+      }, 1200);
 
     } catch (err) {
       console.error('Booking creation error:', err);
