@@ -44,6 +44,20 @@
       font-size: 2rem;
       flex-shrink: 0;
     }
+    .booking-services-details {
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      background: var(--off-white);
+    }
+    .booking-services-details > summary {
+      cursor: pointer;
+      color: var(--primary);
+      font-weight: 800;
+      list-style: none;
+    }
+    .booking-services-details > summary::-webkit-details-marker { display: none; }
+    .booking-services-details[open] > summary { margin-bottom: 12px; }
     .summary-box {
       background: var(--off-white);
       border-radius: var(--radius);
@@ -107,11 +121,14 @@
           <h3 style="font-size:1.15rem; font-weight:700; color:var(--gray-800); margin-bottom:16px;">
             1. اختر نوع الخدمة المطلوبة <span class="required">*</span>
           </h3>
-          <div id="services-container" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:14px;">
+          <details class="booking-services-details">
+            <summary>📋 عرض قائمة الخدمات الطبية والأسعار</summary>
+            <div id="services-container" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:14px; margin-top:14px;">
             <div style="padding:20px; text-align:center; color:var(--gray-500); grid-column:1/-1;">
               جاري تحميل قائمة الخدمات...
             </div>
-          </div>
+            </div>
+          </details>
           <input type="hidden" id="selected-service-id" required>
           <input type="hidden" id="selected-service-name" required>
           <input type="hidden" id="selected-service-price" value="200">
