@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>الدفع - رعاية</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <style>
+    body{background:#f4f7fb}
+    .pay-wrap{max-width:760px;margin:32px auto;padding:16px}
+    .pay-card{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:24px;margin-bottom:16px;box-shadow:0 8px 28px rgba(15,23,42,.06)}
+    .pay-title{font-size:1.45rem;font-weight:800;margin:0 0 8px}
+    .muted{color:#64748b;line-height:1.7}
+    .row{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid #eef2f7}
+    .row:last-child{border:0}.amount{font-size:1.35rem;color:#1678b9;font-weight:900}
+    .method-box{border:1px dashed #cbd5e1;border-radius:12px;padding:16px;margin:16px 0;line-height:1.9}
+    .form-control{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:12px}
+    .btn{width:100%;justify-content:center;margin-top:12px}
+    .notice{padding:13px;border-radius:12px;background:#eff6ff;color:#1e40af;line-height:1.7}
+    .error{background:#fef2f2;color:#991b1b}.success{background:#f0fdf4;color:#166534}
+  </style>
+</head>
+<body>
+  <main class="pay-wrap">
+    <section class="pay-card">
+      <h1 class="pay-title">تم تسجيل حجزك بنجاح 🎉</h1>
+      <p class="muted">تم حفظ طلب الزيارة. يمكنك الآن إتمام الدفع من هذه الصفحة بشكل مستقل.</p>
+      <div id="booking-info" class="muted">جاري تحميل تفاصيل الحجز...</div>
+    </section>
+    <section class="pay-card">
+      <h2 class="pay-title">إتمام الدفع</h2>
+      <div id="payment-content" class="muted">جاري تحميل طرق الدفع...</div>
+      <div id="payment-message" class="notice" role="status" style="display:none"></div>
+      <a class="btn btn-outline" href="patient-dashboard.html">العودة إلى لوحة تحكمي</a>
+    </section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/auth.js"></script>
+  <script>
+  (async function(){
+    const $=id=>document.getElementById(id);
+    const params=new URLSearchParams(location.search);
+    const bookingId=params.get('booking');
+    const info=$('booking-info'), content=$('payment-content'), message=$('payment-message');
+    const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    function show(text,kind){message.textContent=text;message.className='notice '+(kind||'');message.style.display='block';}
+    try{
+      if(!bookingId) throw new Error('رقم الحجز غير موجود في الرابط.');
+      const user=await Auth.getUser();
+      if(!user) throw new Error('يرجى تسجيل الدخول أولاً لعرض تفاصيل الحجز.');
+      const sb=window.supabaseClient;
+      if(!sb) throw new Error('تعذر الاتصال بقاعدة البيانات.');
+      const {data:booking,error}=await sb.from('bookings')
+        .select('id,patient_id,service_name,patient_name,nurse_id,physio_id,provider_type,visit_date,visit_time,duration_hours,total_price,price,payment_method,payment_status,status')
+        .eq('id',bookingId).eq('patient_id',user.id).maybeSingle();
+      if(error) throw error;
+      if(!booking) throw new Error('الحجز غير موجود أو لا تملك صلاحية عرضه.');
+      const ref='CN-'+String(booking.id).slice(0,8).toUpperCase();
+      info.innerHTML='<div class="row"><span>الرقم المرجعي</span><strong>'+esc(ref)+'</strong></div>'+
+        '<div class="row"><span>الخدمة</span><strong>'+esc(booking.service_name||'خدمة رعاية')+'</strong></div>'+
+        '<div class="row"><span>تاريخ الزيارة</span><strong>'+esc(booking.visit_date||'—')+'</strong></div>'+
+        '<div class="row"><span>وقت الزيارة</span><strong>'+esc(booking.visit_time||'—')+'</strong></div>'+
+        '<div class="row"><span>حالة الحجز</span><strong>'+esc(booking.status||'قيد المراجعة')+'</strong></div>'+
+        '<div class="row"><span>المبلغ المطلوب</span><strong class="amount">'+esc(booking.total_price??booking.price??0)+' جنيه مصري</strong></div>';
+      const method=booking.payment_method||'cash';
+      if(method==='cash'){
+        content.innerHTML='<div class="notice success">طريقة الدفع: نقداً عند الزيارة. تم تسجيل الحجز، ولا يلزم رفع إيصال.</div>';
+        return;
+      }
+      let methods={};
+      try{const result=await DB.getBookingPaymentDetails(booking.id);methods=result?.payment_methods||result||{};}catch(e){console.warn('Payment settings unavailable',e);}
+      const vf=methods.vodafone_cash||{}, ip=methods.instapay||{};
+      let details='';
+      if(method==='vodafone_cash'){
+        details=vf.phone||vf.number
+          ? '<div><strong>محفظة فودافون كاش الرسمية</strong><br>رقم الهاتف: <b dir="ltr">'+esc(vf.phone||vf.number)+'</b><br>اسم الحساب: '+esc(vf.name||'منصة رعاية')+'</div>'
+          : '<div class="notice error">بيانات فودافون كاش غير مضبوطة حالياً. تواصل مع الإدارة قبل التحويل.</div>';
+      }else if(method==='instapay'){
+        details=ip.handle||ip.account
+          ? '<div><strong>حساب إنستاباي الرسمي</strong><br>عنوان الدفع: <b dir="ltr">'+esc(ip.handle||ip.account)+'</b><br>اسم الحساب: '+esc(ip.name||'منصة رعاية')+'</div>'
+          : '<div class="notice error">بيانات إنستاباي غير مضبوطة حالياً. تواصل مع الإدارة قبل التحويل.</div>';
+      }else{
+        throw new Error('طريقة الدفع المسجلة غير مدعومة.');
+      }
+      content.innerHTML='<div class="method-box">'+details+'<hr><strong>المبلغ المطلوب تحويله: '+esc(booking.total_price??booking.price??0)+' جنيه مصري</strong></div>'+
+        '<label for="receipt-file"><strong>ارفع صورة أو PDF لإيصال التحويل</strong></label>'+
+        '<input id="receipt-file" class="form-control" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">'+
+        '<button id="upload-btn" class="btn btn-primary" type="button">تأكيد التحويل ورفع الإيصال</button>';
+      $('upload-btn').addEventListener('click',async()=>{
+        const file=$('receipt-file').files?.[0];
+        if(!file){show('اختار ملف الإيصال أولاً.','error');return;}
+        const btn=$('upload-btn');btn.disabled=true;btn.textContent='جاري رفع الإيصال...';
+        try{
+          await DB.submitPatientPayment(booking.id,method,file);
+          show('تم رفع الإيصال بنجاح، والدفع الآن قيد مراجعة الإدارة.','success');
+          btn.remove();$('receipt-file').disabled=true;
+        }catch(e){show('فشل رفع الإيصال: '+(e.message||'خطأ غير متوقع'),'error');btn.disabled=false;btn.textContent='إعادة المحاولة';}
+      });
+    }catch(e){
+      info.innerHTML='';content.innerHTML='';show(e.message||'تعذر تحميل بيانات الحجز.','error');
+    }
+  })();
+  </script>
+</body>
+</html>
