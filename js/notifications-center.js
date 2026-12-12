@@ -6,6 +6,10 @@
   'use strict';
 
   function initNotificationsCenter() {
+    // لا تضف جرساً ثانياً إذا كانت الصفحة تحتوي بالفعل على نظام إشعارات خاص بها.
+    // نُبقي الجرس الأصلي لأنه مرتبط بقائمة الإشعارات وسلوك الحجز والمحادثات.
+    if (document.getElementById('notif-bell-btn')) return;
+
     // العثور على مكان ملائم في رأس اللوحة
     const header = document.querySelector('.dashboard-header, header, .header-user, .admin-header') || document.body;
     if (!header || document.getElementById('carenest-notif-bell-container')) return;
