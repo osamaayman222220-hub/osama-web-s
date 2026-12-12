@@ -1101,27 +1101,33 @@
         `;
       }).join('');
 
-      // Hide a booking row from this patient's dashboard only; do not delete or alter the booking in Supabase.
-      tbody.querySelectorAll('.hide-booking-row-btn').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          const bookingId = e.currentTarget.getAttribute('data-id');
-          if (!bookingId) return;
-          if (!window.confirm('هل تريد إخفاء هذا الحجز من قائمة حجوزاتك؟ لن يتم حذف الحجز أو تغيير حالته أو بيانات الدفع.')) return;
-          try {
-            const ids = JSON.parse(localStorage.getItem('reaya_hidden_booking_rows') || '[]');
-            const safeIds = Array.isArray(ids) ? ids : [];
-            if (!safeIds.includes(String(bookingId))) safeIds.push(String(bookingId));
-            localStorage.setItem('reaya_hidden_booking_rows', JSON.stringify(safeIds));
-          } catch (_) { }
-          const row = e.currentTarget.closest('tr');
-          if (row) row.remove();
-          const count = document.getElementById('bookings-count-label');
-          if (count) {
-            const remaining = tbody.querySelectorAll('tr').length;
-            count.textContent = remaining + ' حجز ظاهر';
-          }
-        });
-      });
+      // Delegated handler: remains reliable for dynamically rendered booking rows.
+      tbody.onclick = function(event) {
+        const button = event.target.closest('.hide-booking-row-btn');
+        if (!button || !tbody.contains(button)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const bookingId = button.getAttribute('data-id');
+        if (!bookingId) return;
+        if (!window.confirm('هل تريد حذف هذا الحجز من قائمة لوحة التحكم؟ سيظل الحجز محفوظًا في قاعدة البيانات ولن تتغير حالته أو بيانات الدفع.')) return;
+
+        let ids = [];
+        try {
+          const stored = JSON.parse(localStorage.getItem('reaya_hidden_booking_rows') || '[]');
+          ids = Array.isArray(stored) ? stored : [];
+        } catch (_) { ids = []; }
+        if (!ids.includes(String(bookingId))) ids.push(String(bookingId));
+        try { localStorage.setItem('reaya_hidden_booking_rows', JSON.stringify(ids)); } catch (_) {}
+
+        const row = button.closest('tr');
+        if (row) row.remove();
+        const count = document.getElementById('bookings-count-label');
+        if (count) count.textContent = tbody.querySelectorAll('tr').length + ' حجز ظاهر';
+        if (!tbody.querySelector('tr')) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--gray-500);">لا توجد حجوزات ظاهرة.</td></tr>';
+        }
+        if (window.Toast && typeof Toast.success === 'function') Toast.success('تم حذف الحجز من القائمة');
+      };
 
       // Attach cancel listeners (M2)
       tbody.querySelectorAll('.cancel-btn').forEach(btn => {
