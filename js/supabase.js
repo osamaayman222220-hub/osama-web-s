@@ -1147,41 +1147,58 @@
         payload.supplies_cost = bookingData.supplies_cost;
       }
 
-      let {
-        data,
-        error
-      } = await sb
-        .from('bookings')
-        .insert(payload)
-        .select()
-        .single();
+      // إنشاء الحجز من خلال RPC المعتمدة؛ لا نُدرج مباشرة في bookings لأن trigger الحماية يمنع ذلك.
+      const rawSupplies = Array.isArray(bookingData.medical_supplies?.items)
+        ? bookingData.medical_supplies.items
+        : (Array.isArray(bookingData.supplies_items) ? bookingData.supplies_items : []);
+      const suppliesItems = rawSupplies.map((item) => ({
+        id: String(item.id || item.supply_id || item.item_id || ''),
+        quantity: Number(item.quantity || 1)
+      })).filter((item) => item.id && Number.isInteger(item.quantity) && item.quantity > 0);
+      const suppliesChoice =
+        bookingData.medical_supplies_choice ||
+        (bookingData.medical_supplies?.requested || Number(bookingData.supplies_cost || 0) > 0
+          ? 'provider_brings'
+          : 'patient_provides');
+      const rpcParams = {
+        p_provider_type: 'nurse',
+        p_provider_id: nurseId,
+        p_service_type: serviceType,
+        p_visit_date: visitDate,
+        p_start_time: startTime,
+        p_duration_hours: durationMinutes / 60,
+        p_patient_address: formattedAddress,
+        p_patient_notes: bookingData.patient_notes || bookingData.notes || null,
+        p_payment_method: ['cash', 'vodafone_cash', 'instapay'].includes(bookingData.payment_method)
+          ? bookingData.payment_method
+          : 'cash',
+        p_medical_supplies_choice: suppliesChoice,
+        p_governorate: patientGov,
+        p_city: bookingData.city || nurseCity || null,
+        p_promo_code: bookingData.promo_code || bookingData.applied_promo_code || null,
+        p_supplies_items: suppliesItems
+      };
 
-      // إذا كانت الأعمدة الجديدة غير مضافة بعد في Supabase، نعيد المحاولة بالأعمدة الأساسية فقط دون مقاطعة حجز المريض
-      if (error && (error.code === '42703' || (typeof error.message === 'string' && (error.message.includes('column') || error.message.includes('preferred_nurse_gender') || error.message.includes('medical_supplies'))))) {
-        console.warn('Optional booking columns (gender/supplies) not yet migrated in Supabase, retrying insert with base columns...');
-        delete payload.preferred_nurse_gender;
-        delete payload.medical_supplies;
-        delete payload.supplies_cost;
-        const retryRes = await sb.from('bookings').insert(payload).select().single();
-        data = retryRes.data;
-        error = retryRes.error;
-      }
+      const { data: rpcResult, error } = await sb.rpc(
+        'create_booking_with_verified_supplies',
+        rpcParams
+      );
 
       if (error) {
-        console.error(
-          '❌ createBooking error:',
-          {
-            message: error.message,
-            code: error.code,
-            details: error.details,
-            hint: error.hint
-          }
-        );
-
+        console.error('❌ createBooking RPC error:', {
+          message: error.message,
+          code: error.code,
+          details: error.details,
+          hint: error.hint
+        });
         throw error;
       }
 
-      return data;
+      if (!rpcResult?.success || !rpcResult?.booking) {
+        throw new Error(rpcResult?.message || 'لم يتم تأكيد إنشاء الحجز من قاعدة البيانات.');
+      }
+
+      return rpcResult.booking;
     },
 
     // ==========================================================
@@ -1409,14 +1426,31 @@
         has_receipt: Boolean(payload.payment_receipt_path)
       });
 
-      const { data, error } = await sb
-        .from('bookings')
-        .insert(payload)
-        .select()
-        .single();
+      // استخدام نفس RPC الآمنة المعتمدة للحجز مع تحقق إضافي من اعتماد الأخصائي داخل قاعدة البيانات.
+      const { data: rpcResult, error } = await sb.rpc(
+        'create_booking_with_verified_supplies',
+        {
+          p_provider_type: 'physiotherapist',
+          p_provider_id: finalPhysioId,
+          p_service_type: serviceType,
+          p_visit_date: visitDate,
+          p_start_time: startTime,
+          p_duration_hours: durationHours,
+          p_patient_address: formattedAddress,
+          p_patient_notes: bookingData.patient_notes || bookingData.notes || null,
+          p_payment_method: ['cash', 'vodafone_cash', 'instapay'].includes(bookingData.payment_method)
+            ? bookingData.payment_method
+            : 'cash',
+          p_medical_supplies_choice: 'patient_provides',
+          p_governorate: patientGov || physioGov,
+          p_city: (patientProfile?.city || physioCity || '').trim() || null,
+          p_promo_code: bookingData.promo_code || bookingData.applied_promo_code || null,
+          p_supplies_items: []
+        }
+      );
 
       if (error) {
-        console.error('❌ createPhysiotherapistBooking error details:', {
+        console.error('❌ createPhysiotherapistBooking RPC error:', {
           message: error.message,
           details: error.details,
           hint: error.hint,
@@ -1430,7 +1464,11 @@
         throw err;
       }
 
-      return data;
+      if (!rpcResult?.success || !rpcResult?.booking) {
+        throw new Error(rpcResult?.message || 'لم يتم تأكيد إنشاء الحجز من قاعدة البيانات.');
+      }
+
+      return rpcResult.booking;
     },
 
     // ==========================================================
