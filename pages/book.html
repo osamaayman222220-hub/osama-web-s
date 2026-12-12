@@ -85,7 +85,63 @@
       margin-top: 24px;
       border: 1px solid var(--gray-200);
     }
-  </style>
+  
+    /* Final overrides: compact booking layout and remove duplicate navigation actions. */
+    nav.navbar .navbar-actions a[href="nurses.html"],
+    nav.navbar .navbar-actions a[href="patient-dashboard.html"],
+    nav.navbar .navbar-actions a[href="../index.html"] {
+      display: none !important;
+    }
+    .booking-wrapper {
+      margin: 12px auto !important;
+      max-width: 820px !important;
+    }
+    .booking-header {
+      padding: 16px 20px !important;
+    }
+    .booking-header > div {
+      display: none !important;
+    }
+    .booking-header h1 {
+      font-size: 1.35rem !important;
+      margin: 0 0 4px !important;
+    }
+    .booking-header p {
+      font-size: .85rem !important;
+      line-height: 1.5 !important;
+    }
+    .booking-body {
+      padding: 18px 20px !important;
+    }
+    #booking-form > div {
+      margin-bottom: 14px !important;
+    }
+    #booking-form h3 {
+      font-size: 1rem !important;
+    }
+    #booking-form .form-group {
+      margin-bottom: 8px !important;
+    }
+    #booking-form label {
+      margin-bottom: 5px !important;
+    }
+    #booking-form input:not([type="radio"]):not([type="checkbox"]),
+    #booking-form select,
+    #booking-form textarea {
+      padding: 9px 12px !important;
+      min-height: 42px !important;
+    }
+    #booking-form textarea {
+      min-height: 82px !important;
+    }
+    @media (max-width: 600px) {
+      .booking-wrapper { margin: 8px auto !important; }
+      .booking-header { padding: 14px 12px !important; }
+      .booking-body { padding: 14px 12px !important; }
+      .booking-header h1 { font-size: 1.2rem !important; }
+      #booking-form > div { margin-bottom: 12px !important; }
+    }
+</style>
 </head>
 <body>
 
