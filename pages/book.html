@@ -6,7 +6,7 @@
   <meta name="description" content="حجز زيارة تمريضية منزلية داخل مصر - رعايه CareNest">
   <title>حجز زيارة تمريضية في مصر | رعايه CareNest</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏥</text></svg>">
-  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/main.css?v=booking-compact-20261212">
   <style>
     /* Compact booking page: keep the language switch, remove redundant navigation links here. */
     .navbar-actions > a { display: none !important; }
@@ -142,6 +142,79 @@
       #booking-form > div { margin-bottom: 12px !important; }
     }
 </style>
+
+  <style id="booking-compact-live-fix">
+    /* Compact layout overrides loaded after every existing page stylesheet. */
+    html body nav.navbar .navbar-actions > a { display: none !important; }
+    html body .container .booking-wrapper {
+      width: min(94%, 900px) !important;
+      max-width: 900px !important;
+      margin: 10px auto !important;
+      border-radius: 16px !important;
+    }
+    html body .booking-wrapper .booking-header {
+      padding: 14px 18px !important;
+      text-align: right !important;
+    }
+    html body .booking-wrapper .booking-header > div:first-child {
+      display: none !important;
+    }
+    html body .booking-wrapper .booking-header h1 {
+      font-size: 1.3rem !important;
+      line-height: 1.35 !important;
+      margin: 0 0 4px !important;
+    }
+    html body .booking-wrapper .booking-header p {
+      font-size: .84rem !important;
+      line-height: 1.45 !important;
+      margin: 0 !important;
+    }
+    html body .booking-wrapper .booking-body {
+      padding: 16px 18px !important;
+    }
+    html body #booking-form > div {
+      margin-bottom: 12px !important;
+    }
+    html body #booking-form h3 {
+      font-size: 1rem !important;
+      line-height: 1.4 !important;
+      margin-bottom: 8px !important;
+    }
+    html body #booking-form .form-group {
+      margin-bottom: 7px !important;
+    }
+    html body #booking-form label {
+      font-size: .9rem !important;
+      margin-bottom: 4px !important;
+    }
+    html body #booking-form input:not([type="radio"]):not([type="checkbox"]),
+    html body #booking-form select,
+    html body #booking-form textarea {
+      min-height: 40px !important;
+      padding: 8px 11px !important;
+      font-size: .92rem !important;
+    }
+    html body #booking-form textarea { min-height: 72px !important; }
+    @media (max-width: 700px) {
+      html body .container .booking-wrapper {
+        width: calc(100% - 16px) !important;
+        margin: 6px auto !important;
+      }
+      html body .booking-wrapper .booking-header {
+        padding: 12px !important;
+      }
+      html body .booking-wrapper .booking-body {
+        padding: 12px !important;
+      }
+      html body .booking-wrapper .booking-header h1 {
+        font-size: 1.12rem !important;
+      }
+      html body #booking-form > div {
+        margin-bottom: 10px !important;
+      }
+    }
+  </style>
+
 </head>
 <body>
 
