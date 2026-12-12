@@ -16,8 +16,11 @@
     const instagram = (typeof cfg.instagram === 'string' && cfg.instagram.trim().startsWith('http'))
       ? cfg.instagram.trim() : 'https://www.instagram.com/re3aya.eg?exln=bXB3OWpmMnpkNXpl';
 
-    // Remove legacy floating buttons everywhere.
+    // Remove legacy floating buttons and duplicate docks before initializing one working dock.
     document.querySelectorAll('.reaya-social-icons, a.floating-whatsapp').forEach(el => el.remove());
+    document.querySelectorAll('#reaya-contact-dock').forEach((el, index) => {
+      if (index > 0) el.remove();
+    });
 
     let dock = document.getElementById('reaya-contact-dock');
     if (!dock) {
@@ -54,7 +57,7 @@
           box-shadow: 0 5px 18px rgba(0,0,0,.24);
         }
         #reaya-contact-dock .reaya-contact-menu {
-          display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
+          position: relative; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
           opacity: 0; visibility: hidden; pointer-events: none;
           transform: translateY(10px); transition: .2s ease;
         }
@@ -82,8 +85,9 @@
 
     const toggle = dock.querySelector('#reaya-contact-toggle');
     const menu = dock.querySelector('#reaya-contact-menu');
-    if (!toggle || !menu || toggle.dataset.ready === 'true') return;
-    toggle.dataset.ready = 'true';
+    if (!toggle || !menu || dock.dataset.eventsReady === 'true') return;
+    dock.dataset.eventsReady = 'true';
+
     const close = () => {
       dock.classList.remove('is-open');
       toggle.setAttribute('aria-expanded', 'false');
@@ -91,18 +95,29 @@
       toggle.innerHTML = '<i class="fa-solid fa-comments" aria-hidden="true"></i>';
       toggle.setAttribute('aria-label', 'فتح وسائل التواصل');
     };
-    toggle.addEventListener('click', () => {
+
+    // Delegated click handling survives DOM refreshes and clicks on the icon itself.
+    dock.addEventListener('click', event => {
+      const button = event.target.closest('#reaya-contact-toggle');
+      if (!button) return;
+      event.preventDefault();
+      event.stopPropagation();
       const open = !dock.classList.contains('is-open');
       dock.classList.toggle('is-open', open);
-      toggle.setAttribute('aria-expanded', String(open));
+      button.setAttribute('aria-expanded', String(open));
       menu.setAttribute('aria-hidden', String(!open));
-      toggle.innerHTML = open
+      button.innerHTML = open
         ? '<i class="fa-solid fa-xmark" aria-hidden="true"></i>'
         : '<i class="fa-solid fa-comments" aria-hidden="true"></i>';
-      toggle.setAttribute('aria-label', open ? 'إغلاق وسائل التواصل' : 'فتح وسائل التواصل');
+      button.setAttribute('aria-label', open ? 'إغلاق وسائل التواصل' : 'فتح وسائل التواصل');
     });
-    document.addEventListener('click', e => { if (!dock.contains(e.target)) close(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+
+    document.addEventListener('click', event => {
+      if (!dock.contains(event.target)) close();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') close();
+    });
   }
 
   function ensureFontAwesome() {
