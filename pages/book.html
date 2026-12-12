@@ -1578,9 +1578,18 @@
     const ipName = methods.instapay?.name || 'منصة CareNest';
     const ipEnabled = methods.instapay?.enabled !== false;
 
-    // فحص رسالة حافز الدفع باستخدام مدة الزيارة من الحقل مباشرة؛ متغير hours غير متاح داخل هذه الدالة.
+    // حساب قيمة الخدمة من عناصر الصفحة داخل نطاق هذه الدالة.
+    // لا نعتمد على nurseHourlyRate أو baseServicePrice لأنهما متغيران محليان في دوال أخرى.
     const paymentHours = Number(document.getElementById('duration-hours')?.value || 0);
-    const curTotal = (paymentHours > 0) ? (nurseHourlyRate > 0 ? Math.max(baseServicePrice, paymentHours * nurseHourlyRate) : baseServicePrice) : baseServicePrice;
+    const paymentBasePrice = Number(document.getElementById('selected-service-price')?.value || 0);
+    const nurseSelect = document.getElementById('nurse-select');
+    const selectedNurseOption = nurseSelect?.options?.[nurseSelect.selectedIndex];
+    const paymentNurseHourlyRate = Number(selectedNurseOption?.getAttribute('data-rate') || 0);
+    const curTotal = paymentHours > 0
+      ? (paymentNurseHourlyRate > 0
+          ? Math.max(paymentBasePrice, paymentHours * paymentNurseHourlyRate)
+          : paymentBasePrice)
+      : paymentBasePrice;
     const incentiveCheck = calculatePaymentDiscount(method, curTotal);
 
     let incentiveBanner = '';
