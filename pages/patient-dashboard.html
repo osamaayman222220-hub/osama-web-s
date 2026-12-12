@@ -1394,14 +1394,21 @@
     const container = document.getElementById('active-visit-codes-container');
     if (!container) return;
 
-    if (!activeBookings || activeBookings.length === 0) {
+    let dismissedIds = [];
+    try {
+      dismissedIds = JSON.parse(localStorage.getItem('reaya_hidden_visit_code_cards') || '[]');
+      if (!Array.isArray(dismissedIds)) dismissedIds = [];
+    } catch (_) { dismissedIds = []; }
+
+    const visibleBookings = (activeBookings || []).filter(b => !dismissedIds.includes(String(b.id)));
+    if (visibleBookings.length === 0) {
       container.innerHTML = '';
       container.style.display = 'none';
       return;
     }
 
     container.style.display = 'block';
-    container.innerHTML = activeBookings.map(b => {
+    container.innerHTML = visibleBookings.map(b => {
       const isStart = b.status === 'accepted';
       const title = isStart ? 'كود تأكيد وصول الممرض' : 'كود تأكيد انتهاء الزيارة';
       const hint = isStart
@@ -1417,7 +1424,7 @@
       const visitTime = escapeHtml(b.visit_time || '');
 
       return `
-        <section class="active-code-card" style="background:${bg}; border:2px solid ${border}; border-radius:var(--radius-xl); padding:20px; margin-bottom:16px; box-shadow:var(--shadow-sm);">
+        <section class="active-code-card" data-booking-id="${b.id}" style="background:${bg}; border:2px solid ${border}; border-radius:var(--radius-xl); padding:20px; margin-bottom:16px; box-shadow:var(--shadow-sm);">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
             <div>
               <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
@@ -1427,9 +1434,14 @@
               </div>
               <p style="color:var(--gray-600); font-size:0.875rem; margin:0;">${hint}</p>
             </div>
-            <button type="button" class="btn btn-outline btn-sm refresh-code-btn" data-id="${b.id}" style="background:white; font-size:0.8rem; padding:6px 14px; display:inline-flex; align-items:center; gap:6px;">
-              <span>🔄</span> تحديث الكود
-            </button>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm refresh-code-btn" data-id="${b.id}" style="background:white; font-size:0.8rem; padding:6px 14px; display:inline-flex; align-items:center; gap:6px;">
+                <span>🔄</span> تحديث الكود
+              </button>
+              <button type="button" class="btn btn-sm dismiss-visit-code-btn" data-id="${b.id}" style="background:#fff1f2; color:#be123c; border:1px solid #fecdd3; border-radius:8px; font-size:0.8rem; padding:7px 12px; display:inline-flex; align-items:center; gap:6px;">
+                <span>🗑️</span> حذف
+              </button>
+            </div>
           </div>
 
           <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; background:white; padding:16px 20px; border-radius:var(--radius-lg); border:1px solid ${border};">
@@ -1452,8 +1464,26 @@
     }).join('');
 
     // Fetch codes asynchronously for each active booking
-    activeBookings.forEach(b => {
+    visibleBookings.forEach(b => {
       fetchAndDisplayPatientCode(b.id);
+    });
+
+    container.querySelectorAll('.dismiss-visit-code-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const bookingId = e.currentTarget.getAttribute('data-id');
+        if (!bookingId) return;
+        const confirmed = window.confirm('هل تريد حذف بطاقة كود الزيارة من لوحة التحكم؟ لن يتم إلغاء الحجز أو حذف بياناته.');
+        if (!confirmed) return;
+        try {
+          const ids = JSON.parse(localStorage.getItem('reaya_hidden_visit_code_cards') || '[]');
+          const safeIds = Array.isArray(ids) ? ids : [];
+          if (!safeIds.includes(String(bookingId))) safeIds.push(String(bookingId));
+          localStorage.setItem('reaya_hidden_visit_code_cards', JSON.stringify(safeIds));
+        } catch (_) { }
+        const card = e.currentTarget.closest('.active-code-card');
+        if (card) card.remove();
+        if (!container.querySelector('.active-code-card')) container.style.display = 'none';
+      });
     });
 
     container.querySelectorAll('.refresh-code-btn').forEach(btn => {
