@@ -460,23 +460,64 @@ const i18n = {
     'جميع الحقوق محفوظة': 'All rights reserved'
   },
 
+  fallbackOriginalNodes: new WeakMap(),
+  fallbackOriginalAttributes: new WeakMap(),
+  fallbackOriginalTitle: null,
+
   translateFallbackText() {
-    if (this.currentLang !== 'en') return;
+    if (!document.body) return;
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     const nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
+
+    if (this.currentLang === 'ar') {
+      nodes.forEach(node => {
+        const original = this.fallbackOriginalNodes.get(node);
+        if (original !== undefined) {
+          node.nodeValue = original;
+          this.fallbackOriginalNodes.delete(node);
+        }
+      });
+      document.querySelectorAll('input[placeholder],textarea[placeholder],button[aria-label],a[aria-label]').forEach(el => {
+        const saved = this.fallbackOriginalAttributes.get(el);
+        if (!saved) return;
+        Object.entries(saved).forEach(([attr, value]) => el.setAttribute(attr, value));
+        this.fallbackOriginalAttributes.delete(el);
+      });
+      if (this.fallbackOriginalTitle !== null) {
+        document.title = this.fallbackOriginalTitle;
+        this.fallbackOriginalTitle = null;
+      }
+      return;
+    }
+
     nodes.forEach(node => {
-      const original = node.nodeValue;
-      const trimmed = original.trim();
+      const current = node.nodeValue;
+      const trimmed = current.trim();
       if (!trimmed || !/[\u0600-\u06FF]/.test(trimmed)) return;
       const translated = this.fallbackEnglish[trimmed];
-      if (translated) node.nodeValue = original.replace(trimmed, translated);
+      if (!translated) return;
+      if (!this.fallbackOriginalNodes.has(node)) this.fallbackOriginalNodes.set(node, current);
+      node.nodeValue = current.replace(trimmed, translated);
     });
+
     document.querySelectorAll('input[placeholder],textarea[placeholder],button[aria-label],a[aria-label]').forEach(el => {
-      const attr = el.hasAttribute('placeholder') ? 'placeholder' : 'aria-label';
-      const translated = this.fallbackEnglish[(el.getAttribute(attr) || '').trim()];
-      if (translated) el.setAttribute(attr, translated);
+      ['placeholder', 'aria-label'].forEach(attr => {
+        if (!el.hasAttribute(attr)) return;
+        const current = el.getAttribute(attr) || '';
+        const translated = this.fallbackEnglish[current.trim()];
+        if (!translated) return;
+        let saved = this.fallbackOriginalAttributes.get(el);
+        if (!saved) {
+          saved = {};
+          this.fallbackOriginalAttributes.set(el, saved);
+        }
+        if (!(attr in saved)) saved[attr] = current;
+        el.setAttribute(attr, translated);
+      });
     });
+
+    if (this.fallbackOriginalTitle === null) this.fallbackOriginalTitle = document.title;
     const title = this.fallbackEnglish[(document.title || '').trim()];
     if (title) document.title = title;
   },
