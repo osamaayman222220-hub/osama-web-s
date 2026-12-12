@@ -420,12 +420,20 @@ const i18n = {
     document.documentElement.lang = this.currentLang;
     document.documentElement.dir = this.currentLang === 'ar' ? 'rtl' : 'ltr';
     this.applyTranslations();
-    document.querySelectorAll('.lang-toggle').forEach(btn => {
-      // منع ربط نفس الزر أكثر من مرة عند استدعاء init مجدداً.
-      if (btn.dataset.i18nBound === 'true') return;
-      btn.dataset.i18nBound = 'true';
-      btn.addEventListener('click', () => this.toggleLang());
-    });
+
+    // تفويض حدث النقر على مستوى المستند حتى يعمل الزر حتى لو أُعيد
+    // إنشاء الهيدر أو الزر بعد تحميل الصفحة.
+    if (!document.documentElement.dataset.i18nClickBound) {
+      document.documentElement.dataset.i18nClickBound = 'true';
+      document.addEventListener('click', (event) => {
+        const button = event.target && event.target.closest
+          ? event.target.closest('.lang-toggle')
+          : null;
+        if (!button) return;
+        event.preventDefault();
+        this.toggleLang();
+      }, true);
+    }
   }
 };
 
