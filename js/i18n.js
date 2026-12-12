@@ -388,6 +388,99 @@ const i18n = {
     this.setLang(this.currentLang === 'ar' ? 'en' : 'ar');
   },
 
+  // Fallback translations for fixed Arabic interface text not yet tagged with data-i18n.
+  // Exact text-node matching avoids changing user names, booking data, or other dynamic values.
+  fallbackEnglish: {
+    'من نحن — منصة رعايه (CareNest)': 'About Us — CareNest',
+    'رعايتك التمريضية في أمان وراحة بيتك في كافة محافظات مصر': 'Professional nursing care in the safety and comfort of your home across Egypt',
+    '🎯 رؤيتنا': '🎯 Our Vision',
+    '💡 رسالتنا': '💡 Our Mission',
+    '⭐ قيمنا الأساسية': '⭐ Our Core Values',
+    'هل أنت ممرض أو ممرضة مرخصة؟': 'Are you a licensed nurse?',
+    'انضم إلى فريق كوادر رعايه المعتمد وزد من دخلك ومرونة عملك الحر.': 'Join CareNest’s verified nursing team, increase your income, and enjoy flexible work.',
+    'انضم ككادر تمريضي الآن 🩺': 'Join as a Nurse 🩺',
+    'دليل الممرضين': 'Nurse Directory',
+    'سياسة الإلغاء واسترداد الأموال': 'Cancellation & Refund Policy',
+    'إرشادات واضحة لحفظ حقوق المريض والكوادر التمريضية في منصة رعايه': 'Clear guidelines to protect the rights of patients and nursing professionals on CareNest',
+    '1. إلغاء الحجز من جانب المريض': '1. Patient Booking Cancellation',
+    '2. اعتذار الممرض عن الزيارة': '2. Nurse Cancellation',
+    '3. آلية استرداد المدفوعات الإلكترونية': '3. Electronic Payment Refunds',
+    '4. التواصل والدعم الفني للإلغاء': '4. Cancellation Support',
+    'الحجز قيد الانتظار (Pending):': 'Pending booking:',
+    'الحجز المقبول (Accepted):': 'Accepted booking:',
+    'الزيارة قيد التنفيذ (In Progress):': 'In-progress visit:',
+    'سياسة الخصوصية | رعايه CareNest': 'Privacy Policy | CareNest',
+    'شروط وأحكام استخدام منصة رعايه': 'CareNest Platform Terms & Conditions',
+    '📘 دليل وسياسات منصة رعاية المعتمدة (PDF)': '📘 Official CareNest Guidelines & Policies (PDF)',
+    'يمكنك معاينة أو تنزيل الدليل السلوكي والمهني الرسمي الصادر عن المنصة.': 'Preview or download the platform’s official professional conduct guidelines.',
+    'معاينة الدليل الرسمي': 'View Official Guidelines',
+    'أهلاً بك في منصة': 'Welcome to',
+    '1. الخدمات والمسؤولية': '1. Services & Responsibilities',
+    '2. الحسابات والبيانات': '2. Accounts & Data',
+    '3. سياسة الإلغاء والحجوزات والاعتذار': '3. Cancellation, Bookings & Withdrawal Policy',
+    '4. خصوصية المريض وسرية المعلومات': '4. Patient Privacy & Confidentiality',
+    'تم تسجيل حجزك بنجاح 🎉': 'Your booking was successful 🎉',
+    'تم حفظ طلب الزيارة. يمكنك الآن إتمام الدفع من هذه الصفحة بشكل مستقل.': 'Your visit request has been saved. You can now complete payment on this separate page.',
+    'جاري تحميل تفاصيل الحجز...': 'Loading booking details...',
+    'إتمام الدفع': 'Complete Payment',
+    'جاري تحميل طرق الدفع...': 'Loading payment methods...',
+    'العودة إلى لوحة تحكمي': 'Back to My Dashboard',
+    'الرقم المرجعي': 'Reference Number',
+    'الخدمة': 'Service',
+    'تاريخ الزيارة': 'Visit Date',
+    'وقت الزيارة': 'Visit Time',
+    'حالة الحجز': 'Booking Status',
+    'المبلغ المطلوب': 'Amount Due',
+    'جنيه مصري': 'EGP',
+    'طريقة الدفع: نقداً عند الزيارة. تم تسجيل الحجز، ولا يلزم رفع إيصال.': 'Payment method: Cash on visit. Your booking is confirmed; no receipt is required.',
+    'محفظة فودافون كاش الرسمية': 'Official Vodafone Cash Wallet',
+    'حساب إنستاباي الرسمي': 'Official InstaPay Account',
+    'رقم الهاتف:': 'Phone Number:',
+    'اسم الحساب:': 'Account Name:',
+    'عنوان الدفع:': 'Payment Address:',
+    'ارفع صورة أو PDF لإيصال التحويل': 'Upload an image or PDF of your transfer receipt',
+    'تأكيد التحويل ورفع الإيصال': 'Confirm Transfer & Upload Receipt',
+    'اختار ملف الإيصال أولاً.': 'Please select the receipt file first.',
+    'جاري رفع الإيصال...': 'Uploading receipt...',
+    'تم رفع الإيصال بنجاح، والدفع الآن قيد مراجعة الإدارة.': 'Receipt uploaded successfully. Payment is now under admin review.',
+    'فشل رفع الإيصال:': 'Receipt upload failed:',
+    'إعادة المحاولة': 'Try Again',
+    'رقم الحجز غير موجود في الرابط.': 'Booking ID is missing from the link.',
+    'يرجى تسجيل الدخول أولاً لعرض تفاصيل الحجز.': 'Please log in first to view booking details.',
+    'تعذر الاتصال بقاعدة البيانات.': 'Unable to connect to the database.',
+    'الحجز غير موجود أو لا تملك صلاحية عرضه.': 'Booking not found or you do not have permission to view it.',
+    'قيد المراجعة': 'Under Review',
+    'بيانات فودافون كاش غير مضبوطة حالياً. تواصل مع الإدارة قبل التحويل.': 'Vodafone Cash details are not configured. Contact the administrator before transferring.',
+    'بيانات إنستاباي غير مضبوطة حالياً. تواصل مع الإدارة قبل التحويل.': 'InstaPay details are not configured. Contact the administrator before transferring.',
+    'فودافون كاش غير متاح حالياً. تواصل مع الإدارة.': 'Vodafone Cash is currently unavailable. Contact the administrator.',
+    'إنستاباي غير متاح حالياً. تواصل مع الإدارة.': 'InstaPay is currently unavailable. Contact the administrator.',
+    'طريقة الدفع المسجلة غير مدعومة.': 'The selected payment method is not supported.',
+    'الدليل الرسمي قيد الإعداد والتوثيق من قبل إدارة المنصة.': 'The official guide is being prepared and verified by the platform administration.',
+    'تعذر فتح الدليل حالياً.': 'The guide cannot be opened right now.',
+    'جميع الحقوق محفوظة': 'All rights reserved'
+  },
+
+  translateFallbackText() {
+    if (this.currentLang !== 'en') return;
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => {
+      const original = node.nodeValue;
+      const trimmed = original.trim();
+      if (!trimmed || !/[\u0600-\u06FF]/.test(trimmed)) return;
+      const translated = this.fallbackEnglish[trimmed];
+      if (translated) node.nodeValue = original.replace(trimmed, translated);
+    });
+    document.querySelectorAll('input[placeholder],textarea[placeholder],button[aria-label],a[aria-label]').forEach(el => {
+      const attr = el.hasAttribute('placeholder') ? 'placeholder' : 'aria-label';
+      const translated = this.fallbackEnglish[(el.getAttribute(attr) || '').trim()];
+      if (translated) el.setAttribute(attr, translated);
+    });
+    const title = this.fallbackEnglish[(document.title || '').trim()];
+    if (title) document.title = title;
+  },
+
   applyTranslations() {
     document.querySelectorAll('[data-i18n]').forEach(el => {
       const key = el.getAttribute('data-i18n');
@@ -411,6 +504,16 @@ const i18n = {
     document.querySelectorAll('.lang-toggle').forEach(btn => {
       btn.textContent = this.t('lang_toggle');
     });
+
+    this.translateFallbackText();
+
+    // Observe content rendered after initial page load (dashboards and booking details).
+    if (!this.fallbackObserver && document.body) {
+      this.fallbackObserver = new MutationObserver(() => {
+        if (this.currentLang === 'en') this.translateFallbackText();
+      });
+      this.fallbackObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
+    }
 
     // Dispatch event for components that need to re-render
     document.dispatchEvent(new CustomEvent('langChanged', { detail: { lang: this.currentLang } }));
