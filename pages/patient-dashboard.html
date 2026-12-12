@@ -210,8 +210,13 @@
       <section id="bookings-section" style="margin-bottom:40px;">
         <div class="table-container">
           <div class="table-header">
-            <h3>قائمة الحجوزات والزيارات</h3>
-            <span style="font-size:0.875rem; color:var(--gray-500);" id="bookings-count-label">0 حجز مسجل</span>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; width:100%;">
+              <h3 style="margin:0;">قائمة الحجوزات والزيارات</h3>
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <span style="font-size:0.875rem; color:var(--gray-500);" id="bookings-count-label">0 حجز مسجل</span>
+                <button type="button" id="hide-all-bookings-btn" class="btn btn-outline btn-sm" style="color:#be123c; border-color:#fecdd3; background:#fff1f2; padding:6px 12px; font-size:0.8rem;">🗑️ حذف الكل</button>
+              </div>
+            </div>
           </div>
 
           <div class="table-responsive">
@@ -1128,6 +1133,31 @@
         }
         if (window.Toast && typeof Toast.success === 'function') Toast.success('تم حذف الحجز من القائمة');
       };
+
+      // Hide all currently visible booking rows from this dashboard only.
+      const hideAllBookingsBtn = document.getElementById('hide-all-bookings-btn');
+      if (hideAllBookingsBtn) {
+        hideAllBookingsBtn.onclick = function() {
+          const idsToHide = visibleBookings.map(b => String(b.id)).filter(Boolean);
+          if (!idsToHide.length) {
+            if (window.Toast && typeof Toast.info === 'function') Toast.info('لا توجد حجوزات ظاهرة للحذف');
+            return;
+          }
+          if (!window.confirm('هل تريد حذف جميع الحجوزات الظاهرة من القائمة؟ ستظل كل الحجوزات محفوظة في قاعدة البيانات ولن تتغير حالتها أو بيانات الدفع.')) return;
+          let storedIds = [];
+          try {
+            const stored = JSON.parse(localStorage.getItem('reaya_hidden_booking_rows') || '[]');
+            storedIds = Array.isArray(stored) ? stored : [];
+          } catch (_) { storedIds = []; }
+          const allIds = new Set(storedIds.map(String));
+          idsToHide.forEach(id => allIds.add(id));
+          try { localStorage.setItem('reaya_hidden_booking_rows', JSON.stringify(Array.from(allIds))); } catch (_) {}
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--gray-500);">لا توجد حجوزات ظاهرة.</td></tr>';
+          const count = document.getElementById('bookings-count-label');
+          if (count) count.textContent = '0 حجز ظاهر';
+          if (window.Toast && typeof Toast.success === 'function') Toast.success('تم إخفاء جميع الحجوزات من القائمة');
+        };
+      }
 
       // Attach cancel listeners (M2)
       tbody.querySelectorAll('.cancel-btn').forEach(btn => {
