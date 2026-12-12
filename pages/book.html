@@ -8,6 +8,26 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏥</text></svg>">
   <link rel="stylesheet" href="../css/main.css">
   <style>
+    /* Compact booking page: keep the language switch, remove redundant navigation links here. */
+    .navbar-actions > a { display: none !important; }
+    .booking-wrapper { margin: 18px auto !important; }
+    .booking-header { padding: 22px 24px !important; }
+    .booking-header h1 { font-size: 1.55rem !important; margin-bottom: 5px !important; }
+    .booking-header p { font-size: .92rem !important; margin-bottom: 0 !important; }
+    .booking-body { padding: 22px 24px !important; }
+    #booking-form > div { margin-bottom: 20px !important; }
+    #booking-form .form-group { margin-bottom: 10px !important; }
+    #booking-form input:not([type="radio"]):not([type="checkbox"]),
+    #booking-form select,
+    #booking-form textarea { padding: 12px 14px !important; min-height: 46px; }
+    #booking-form textarea { min-height: 100px !important; }
+    @media (max-width: 600px) {
+      .booking-wrapper { margin: 10px auto !important; border-radius: 14px !important; }
+      .booking-header { padding: 18px 14px !important; }
+      .booking-body { padding: 16px 14px !important; }
+      .booking-header h1 { font-size: 1.3rem !important; }
+      #booking-form > div { margin-bottom: 16px !important; }
+    }
     .booking-wrapper {
       max-width: 860px;
       margin: 40px auto;
