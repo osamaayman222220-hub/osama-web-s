@@ -68,6 +68,12 @@ BEGIN
         );
     END IF;
 
+    -- A cash reservation locks the commission rate at acceptance.
+    -- Completion must use that same rate or the reserved debt can diverge.
+    IF NEW.commission_reserved_at IS NOT NULL THEN
+        v_rate := COALESCE(NEW.commission_rate, v_rate);
+    END IF;
+
     IF v_rate < 0 OR v_rate > 100 THEN
         RAISE EXCEPTION 'نسبة العمولة غير صحيحة: %', v_rate;
     END IF;
@@ -230,7 +236,11 @@ BEGIN
             RAISE EXCEPTION 'لم يتم العثور على حساب الممرض.';
         END IF;
 
-        SELECT COALESCE((value->>'percent')::numeric, 15)
+        SELECT COALESCE(
+            NULLIF(value->>'percent', '')::numeric,
+            NULLIF(value->>'rate', '')::numeric,
+            15
+        )
         INTO v_rate
         FROM public.platform_settings
         WHERE key = 'commission_rate';
