@@ -1,3 +1,5 @@
+ALTER TABLE public.bookings ADD COLUMN IF NOT EXISTS commission_reserved_at timestamptz;
+
 -- CareNest: prevent electronic payments from creating nurse commission debt.
 -- Commission remains calculated on service price only; supplies remain 100% for provider.
 -- Cash bookings create commission_debt. Electronic bookings do not create debt.
@@ -109,6 +111,7 @@ BEGIN
                 NEW.nurse_id,
                 v_provider_user_id,
                 CASE WHEN COALESCE(NEW.payment_method, 'cash') = 'cash'
+                          AND NEW.commission_reserved_at IS NULL
                      THEN v_commission ELSE 0 END,
                 v_total,
                 v_commission,
@@ -119,6 +122,7 @@ BEGIN
                 -- Only cash bookings create a provider debt.
                 commission_debt = public.nurse_wallets.commission_debt
                     + CASE WHEN COALESCE(NEW.payment_method, 'cash') = 'cash'
+                          AND NEW.commission_reserved_at IS NULL
                            THEN EXCLUDED.total_commissions_due ELSE 0 END,
                 total_visits_revenue = public.nurse_wallets.total_visits_revenue
                     + EXCLUDED.total_visits_revenue,
