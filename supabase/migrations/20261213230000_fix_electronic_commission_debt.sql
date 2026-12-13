@@ -66,7 +66,7 @@ BEGIN
         );
     END IF;
 
-    IF v_rate <= 0 OR v_rate > 100 THEN
+    IF v_rate < 0 OR v_rate > 100 THEN
         RAISE EXCEPTION 'نسبة العمولة غير صحيحة: %', v_rate;
     END IF;
 
