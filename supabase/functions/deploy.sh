@@ -4,7 +4,7 @@
 # Project Ref: tfolrgauojmbeofartaq
 # ============================================================
 
-set -e
+set -euo pipefail
 
 PROJECT_REF="tfolrgauojmbeofartaq"
 
@@ -22,10 +22,18 @@ FUNCTIONS=(
 
 for fn in "${FUNCTIONS[@]}"; do
   echo "🚀 Deploying function: $fn..."
-  supabase functions deploy "$fn" --project-ref "$PROJECT_REF" --no-verify-jwt
+  case "$fn" in
+    excel-sync|export-carenest-data)
+      # These endpoints authenticate with their own server-side webhook/export token.
+      supabase functions deploy "$fn" --project-ref "$PROJECT_REF" --no-verify-jwt
+      ;;
+    *)
+      # User-facing functions must require and validate a Supabase JWT.
+      supabase functions deploy "$fn" --project-ref "$PROJECT_REF"
+      ;;
+  esac
   echo "✅ Deployed: $fn successfully."
   echo "----------------------------------------------------------"
 done
 
 echo "🎉 All Edge Functions deployed successfully!"
-

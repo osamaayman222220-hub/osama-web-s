@@ -1343,7 +1343,7 @@
 
         const statNursesEl = document.getElementById('stat-nurses');
         if (statNursesEl) {
-          statNursesEl.textContent = nurseCount > 0 ? `${nurseCount}+` : 'نخبة';
+          statNursesEl.textContent = nurseCount > 0 ? `${nurseCount}+` : (i18n.currentLang === 'ar' ? 'نخبة' : 'Qualified Care Team');
         }
       } catch (e) {
         // Keep initial truthful fallback
@@ -1468,7 +1468,7 @@ function initInquiryForm() {
           typeof window.Toast.success === 'function') {
         window.Toast.success(
           isArabic
-            ? 'تم حفظ رسالتك بنجاح  وسيتم التواصل معك قريباشكرًا لتواصلك مع رعايه.'
+            ? 'تم حفظ رسالتك بنجاح، وسنتواصل معك قريبًا. شكرًا لتواصلك مع رعاية.'
             : 'Your message has been saved successfully.'
         );
       } else {

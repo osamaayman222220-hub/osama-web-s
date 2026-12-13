@@ -1,23 +1,22 @@
-# robots.txt for CareNest
+# robots.txt for CareNest on GitHub Pages
 User-agent: *
-Allow: /
-Allow: /index.html
-Allow: /pages/nurses.html
-Allow: /pages/faq.html
-Allow: /pages/privacy.html
-Allow: /pages/terms.html
-Allow: /pages/login.html
-Allow: /pages/register.html
+Allow: /osama-web-s/
+Allow: /osama-web-s/index.html
+Allow: /osama-web-s/pages/nurses.html
+Allow: /osama-web-s/pages/faq.html
+Allow: /osama-web-s/pages/privacy.html
+Allow: /osama-web-s/pages/terms.html
+Allow: /osama-web-s/pages/login.html
+Allow: /osama-web-s/pages/register.html
 
 # Disallow private dashboards and internal folders
-Disallow: /pages/admin-dashboard.html
-Disallow: /pages/nurse-dashboard.html
-Disallow: /pages/patient-dashboard.html
-Disallow: /pages/profile.html
-Disallow: /pages/book.html
-Disallow: /sql/
-Disallow: /supabase/
-Disallow: /.pre_launch_backup/
+Disallow: /osama-web-s/pages/admin-dashboard.html
+Disallow: /osama-web-s/pages/nurse-dashboard.html
+Disallow: /osama-web-s/pages/patient-dashboard.html
+Disallow: /osama-web-s/pages/profile.html
+Disallow: /osama-web-s/pages/book.html
+Disallow: /osama-web-s/sql/
+Disallow: /osama-web-s/supabase/
+Disallow: /osama-web-s/.pre_launch_backup/
 
-Sitemap: https://osamaayman222220-hub.github.io/web-site/sitemap.xml
-
+Sitemap: https://osamaayman222220-hub.github.io/osama-web-s/sitemap.xml

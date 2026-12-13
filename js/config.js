@@ -55,7 +55,7 @@
       supportEmail: 'support@carenest.app',
       // عنوان الموقع الأساسي المستخدم في روابط استعادة كلمة المرور
       // حدّثه عند الانتقال إلى نطاق رسمي أو استضافة مختلفة.
-      siteUrl: 'https://osamaayman222220-hub.github.io/web-site',
+      siteUrl: 'https://osamaayman222220-hub.github.io/osama-web-s',
       maxUploadSizeMB: 5,
       allowedImageTypes: [
         'image/jpeg',
