@@ -148,3 +148,170 @@ END;
 $function$;
 
 ALTER FUNCTION public.record_booking_commission() OWNER TO postgres;
+
+
+-- Reserve cash commission at acceptance, and release it on cancellation.
+-- Existing accepted bookings without a reservation marker remain included in the
+-- legacy reserved-commission calculation until they are completed/cancelled.
+CREATE OR REPLACE FUNCTION public.protect_booking_updates()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, extensions, pg_temp
+AS $function$
+DECLARE
+    v_has_valid_code boolean := false;
+    v_nurse_user_id uuid;
+    v_rate numeric(5,2);
+    v_current_debt numeric(12,2);
+    v_reserved_commission numeric(12,2);
+    v_new_commission numeric(12,2);
+BEGIN
+    IF NEW.status IS NOT DISTINCT FROM OLD.status THEN
+        IF NEW.updated_at IS DISTINCT FROM OLD.updated_at THEN
+            RAISE EXCEPTION 'لا يمكن تعديل وقت الحجز دون تغيير حالته.';
+        END IF;
+        RETURN NEW;
+    END IF;
+
+    NEW.updated_at := transaction_timestamp();
+
+    IF NEW.status = 'in_progress' THEN
+        IF OLD.status IS DISTINCT FROM 'accepted' THEN
+            RAISE EXCEPTION 'لا يمكن بدء الزيارة إلا من حالة مقبول.';
+        END IF;
+        SELECT EXISTS (
+            SELECT 1 FROM public.visit_codes
+            WHERE booking_id = NEW.id
+              AND code_type = 'start'
+              AND is_used = true
+              AND used_at = transaction_timestamp()
+        ) INTO v_has_valid_code;
+        IF NOT v_has_valid_code THEN
+            RAISE EXCEPTION 'يجب تأكيد كود بداية الزيارة الصحيح.';
+        END IF;
+        RETURN NEW;
+    END IF;
+
+    IF NEW.status = 'completed' THEN
+        IF OLD.status IS DISTINCT FROM 'in_progress' THEN
+            RAISE EXCEPTION 'لا يمكن إنهاء الزيارة إلا إذا كانت جارية.';
+        END IF;
+        SELECT EXISTS (
+            SELECT 1 FROM public.visit_codes
+            WHERE booking_id = NEW.id
+              AND code_type = 'end'
+              AND is_used = true
+              AND used_at = transaction_timestamp()
+        ) INTO v_has_valid_code;
+        IF NOT v_has_valid_code THEN
+            RAISE EXCEPTION 'يجب تأكيد كود إنهاء الزيارة الصحيح.';
+        END IF;
+        RETURN NEW;
+    END IF;
+
+    -- Reserve cash commission once on nurse acceptance. Electronic bookings
+    -- and physiotherapy bookings do not use the nurse commission-debt wallet.
+    IF OLD.status = 'pending'
+       AND NEW.status = 'accepted'
+       AND NOT public.is_admin()
+       AND NEW.provider_type IS DISTINCT FROM 'physiotherapist'
+       AND NEW.physio_id IS NULL
+       AND COALESCE(NEW.payment_method, 'cash') = 'cash'
+    THEN
+        IF NEW.nurse_id IS NULL OR NEW.price IS NULL OR NEW.price <= 0 THEN
+            RAISE EXCEPTION 'بيانات الممرض أو سعر الزيارة غير صحيحة.';
+        END IF;
+
+        SELECT user_id INTO v_nurse_user_id
+        FROM public.nurse_profiles
+        WHERE id = NEW.nurse_id;
+        IF v_nurse_user_id IS NULL THEN
+            RAISE EXCEPTION 'لم يتم العثور على حساب الممرض.';
+        END IF;
+
+        SELECT COALESCE((value->>'percent')::numeric, 15)
+        INTO v_rate
+        FROM public.platform_settings
+        WHERE key = 'commission_rate';
+        v_rate := COALESCE(v_rate, 15);
+        IF v_rate < 0 OR v_rate > 100 THEN
+            RAISE EXCEPTION 'نسبة العمولة غير صحيحة.';
+        END IF;
+
+        INSERT INTO public.nurse_wallets (nurse_id, nurse_user_id)
+        VALUES (NEW.nurse_id, v_nurse_user_id)
+        ON CONFLICT (nurse_id) DO NOTHING;
+
+        SELECT commission_debt
+        INTO v_current_debt
+        FROM public.nurse_wallets
+        WHERE nurse_id = NEW.nurse_id
+        FOR UPDATE;
+        v_current_debt := COALESCE(v_current_debt, 0);
+
+        -- Only legacy accepted/in-progress bookings without a reservation
+        -- marker are added here; newly accepted cash bookings are in wallet debt.
+        SELECT COALESCE(SUM(
+            CASE WHEN COALESCE(b.commission_amount, 0) > 0
+                 THEN b.commission_amount
+                 ELSE ROUND(b.price * COALESCE(b.commission_rate, v_rate) / 100, 2)
+            END
+        ), 0)
+        INTO v_reserved_commission
+        FROM public.bookings b
+        WHERE b.nurse_id = NEW.nurse_id
+          AND b.id <> NEW.id
+          AND b.status IN ('accepted', 'in_progress')
+          AND COALESCE(b.commission_recorded, false) = false
+          AND b.commission_reserved_at IS NULL
+          AND COALESCE(b.payment_method, 'cash') = 'cash'
+          AND b.price > 0;
+
+        v_new_commission := ROUND(NEW.price * v_rate / 100, 2);
+        IF v_current_debt + v_reserved_commission + v_new_commission > 500 THEN
+            RAISE EXCEPTION 'لا يمكن قبول الزيارة. الحد الأقصى لمديونية الممرض 500 جنيه.';
+        END IF;
+
+        UPDATE public.nurse_wallets
+        SET commission_debt = commission_debt + v_new_commission,
+            updated_at = now()
+        WHERE nurse_id = NEW.nurse_id;
+
+        NEW.commission_reserved_at := transaction_timestamp();
+        NEW.commission_rate := v_rate;
+        NEW.commission_amount := v_new_commission;
+    END IF;
+
+    -- Release a cash reservation exactly once when an accepted booking is cancelled.
+    IF OLD.status = 'accepted'
+       AND NEW.status = 'cancelled'
+       AND OLD.commission_reserved_at IS NOT NULL
+       AND COALESCE(OLD.payment_method, 'cash') = 'cash'
+       AND OLD.nurse_id IS NOT NULL
+    THEN
+        UPDATE public.nurse_wallets
+        SET commission_debt = GREATEST(0, commission_debt - COALESCE(OLD.commission_amount, 0)),
+            updated_at = now()
+        WHERE nurse_id = OLD.nurse_id;
+        NEW.commission_reserved_at := NULL;
+    END IF;
+
+    IF public.is_admin() THEN
+        RETURN NEW;
+    END IF;
+
+    IF OLD.status = 'pending'
+       AND NEW.status IN ('accepted', 'rejected', 'cancelled') THEN
+        RETURN NEW;
+    END IF;
+
+    IF OLD.status = 'accepted' AND NEW.status = 'cancelled' THEN
+        RETURN NEW;
+    END IF;
+
+    RAISE EXCEPTION 'انتقال حالة الحجز غير مسموح من % إلى %', OLD.status, NEW.status;
+END;
+$function$;
+
+ALTER FUNCTION public.protect_booking_updates() OWNER TO postgres;
