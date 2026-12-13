@@ -277,7 +277,7 @@
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; margin-bottom:24px;">
             <div>
               <h3 style="font-size:1.3rem; font-weight:800; color:var(--gray-900); margin:0;">💰 حساباتي المالية والعمولات</h3>
-              <p style="color:var(--gray-500); font-size:0.9rem; margin-top:4px;">متابعة إيرادات الزيارات، عمولات منصة رعاية، وتسوية المديونيات النقدية والمستحقات.</p>
+              <p style="color:var(--gray-500); font-size:0.9rem; margin-top:4px;">عرض الحركات المالية المسجلة فقط. أرصدة ومستحقات أخصائي العلاج الطبيعي ستظهر بعد تفعيل المحفظة المستقلة.</p>
             </div>
             <button type="button" class="btn btn-primary" id="open-settle-modal-btn" style="display:inline-flex; align-items:center; gap:8px;">
               <span>💸</span> سداد عمولة للمنصة
@@ -290,7 +290,7 @@
               <div style="font-weight:800; font-size:0.95rem; color:var(--gray-900); display:flex; align-items:center; gap:8px;">
                 <span>💳</span> حسابات منصة CareNest المعتمدة لسداد العمولات والمستحقات
               </div>
-              <span style="font-size:0.8rem; color:var(--primary); font-weight:700;">نسبة عمولة المنصة: 15%</span>
+              <span style="font-size:0.8rem; color:var(--primary); font-weight:700;">بيانات العمولة حسب إعدادات المنصة</span>
             </div>
             <div id="physio-finances-pay-methods" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:12px;">
               <span style="color:var(--gray-500); font-size:0.85rem;">⏳ جاري تحميل بيانات حسابات المنصة...</span>
@@ -1427,133 +1427,37 @@
   async function loadPhysioFinances() {
     if (!currentProfile) return;
     try {
-      const wallet = await DB.getPhysiotherapistWallet(currentProfile.id);
-      currentWalletData = wallet;
+      // Do not show calculated balances as real money: there is currently no
+      // dedicated physiotherapist wallet or verified payout/settlement RPC.
+      currentWalletData = null;
+      const unavailable = 'غير متاح حاليًا';
+      [
+        'wallet-visits-revenue',
+        'wallet-commissions-due',
+        'wallet-commission-debt',
+        'wallet-pending-payouts',
+        'wallet-settled-commissions',
+        'wallet-paid-payouts',
+        'wallet-net-balance'
+      ].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = unavailable;
+      });
 
-      const rev = Number(wallet?.total_visits_revenue || 0);
-      const commDue = Number(wallet?.total_commissions_due || 0);
-      const debt = Number(wallet?.commission_debt || 0);
-      const pendingPayouts = Number(wallet?.pending_payouts || 0);
-      const settled = Number(wallet?.total_settled_commissions || 0);
-      const paid = Number(wallet?.total_paid_payouts || 0);
-      const net = Number(wallet?.balance || 0);
+      const settleButton = document.getElementById('open-settle-modal-btn');
+      if (settleButton) {
+        settleButton.disabled = true;
+        settleButton.style.display = 'none';
+      }
 
-      document.getElementById('wallet-visits-revenue').textContent = `${rev.toLocaleString('ar-EG')} ج.م`;
-      document.getElementById('wallet-commissions-due').textContent = `${commDue.toLocaleString('ar-EG')} ج.م`;
-      document.getElementById('wallet-commission-debt').textContent = `${debt.toLocaleString('ar-EG')} ج.م`;
-      document.getElementById('wallet-pending-payouts').textContent = `${pendingPayouts.toLocaleString('ar-EG')} ج.م`;
-      document.getElementById('wallet-settled-commissions').textContent = `${settled.toLocaleString('ar-EG')} ج.م`;
-      document.getElementById('wallet-paid-payouts').textContent = `${paid.toLocaleString('ar-EG')} ج.م`;
-
-      const netEl = document.getElementById('wallet-net-balance');
-      netEl.textContent = `${net >= 0 ? '+' : ''}${net.toLocaleString('ar-EG')} ج.م`;
-      netEl.style.color = net < 0 ? '#ef4444' : '#10b981';
-
-      // Render Official Platform Payment Accounts
       const payMethodsContainer = document.getElementById('physio-finances-pay-methods');
       if (payMethodsContainer) {
-        try {
-          const pubSettings = await DB.getPublicPlatformSettings();
-          const methods = pubSettings.payment_methods || {};
-          const vfPhone = methods.vodafone_cash?.phone || methods.vodafone_cash?.number || '';
-          const vfName = methods.vodafone_cash?.name || 'منصة CareNest';
-          const vfEnabled = methods.vodafone_cash?.enabled !== false;
-
-          const ipHandle = methods.instapay?.handle || methods.instapay?.account || '';
-          const ipName = methods.instapay?.name || 'منصة CareNest';
-          const ipEnabled = methods.instapay?.enabled !== false;
-
-          let cardsHtml = '';
-
-          if (vfEnabled && vfPhone) {
-            cardsHtml += `
-              <div style="background:white; border:1px solid #fecaca; border-radius:var(--radius); padding:14px; display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
-                <div>
-                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                    <span style="font-weight:700; color:#991b1b; display:flex; align-items:center; gap:6px; font-size:0.9rem;">
-                      <span style="font-size:1.1rem;">📱</span> فودافون كاش (Vodafone Cash)
-                    </span>
-                    <span style="background:#fee2e2; color:#991b1b; font-size:0.72rem; padding:2px 6px; border-radius:4px; font-weight:700;">محفظة إلكترونية</span>
-                  </div>
-                  <div style="font-size:0.8rem; color:var(--gray-600); margin-bottom:4px;">
-                    اسم صاحب الحساب: <strong style="color:var(--gray-800);">${escapeHtml(vfName)}</strong>
-                  </div>
-                </div>
-                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:#fef2f2; padding:8px 12px; border-radius:var(--radius-sm); border:1px solid #fca5a5;">
-                  <span id="physio-dash-vf-val" dir="ltr" style="font-family:monospace; font-weight:800; font-size:1.05rem; color:#b91c1c; letter-spacing:0.5px;">${escapeHtml(vfPhone)}</span>
-                  <button type="button" class="btn btn-outline btn-sm physio-copy-btn" data-target="physio-dash-vf-val" style="padding:3px 10px; font-size:0.75rem; border-color:#f87171; color:#991b1b; background:white;">
-                    📋 نسخ الرقم
-                  </button>
-                </div>
-              </div>
-            `;
-          }
-
-          if (ipEnabled && ipHandle) {
-            cardsHtml += `
-              <div style="background:white; border:1px solid #e9d5ff; border-radius:var(--radius); padding:14px; display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
-                <div>
-                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                    <span style="font-weight:700; color:#6b21a8; display:flex; align-items:center; gap:6px; font-size:0.9rem;">
-                      <span style="font-size:1.1rem;">⚡</span> إنستاباي (InstaPay)
-                    </span>
-                    <span style="background:#f3e8ff; color:#6b21a8; font-size:0.72rem; padding:2px 6px; border-radius:4px; font-weight:700;">تحويل لحظي IPA</span>
-                  </div>
-                  <div style="font-size:0.8rem; color:var(--gray-600); margin-bottom:4px;">
-                    اسم صاحب الحساب: <strong style="color:var(--gray-800);">${escapeHtml(ipName)}</strong>
-                  </div>
-                </div>
-                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:#faf5ff; padding:8px 12px; border-radius:var(--radius-sm); border:1px solid #d8b4fe;">
-                  <span id="physio-dash-ip-val" dir="ltr" style="font-family:monospace; font-weight:800; font-size:1.05rem; color:#7e22ce; letter-spacing:0.5px;">${escapeHtml(ipHandle)}</span>
-                  <button type="button" class="btn btn-outline btn-sm physio-copy-btn" data-target="physio-dash-ip-val" style="padding:3px 10px; font-size:0.75rem; border-color:#c084fc; color:#6b21a8; background:white;">
-                    📋 نسخ المعرف
-                  </button>
-                </div>
-              </div>
-            `;
-          }
-
-          if (!cardsHtml) {
-            payMethodsContainer.innerHTML = `
-              <div style="grid-column:1 / -1; background:#f8fafc; border:1px dashed var(--gray-300); border-radius:var(--radius); padding:16px; text-align:center; color:var(--gray-600); font-size:0.88rem;">
-                ℹ️ لم يتم تسجيل بيانات حسابات الدفع بعد من إدارة المنصة. يرجى مراجعة إدارة CareNest عند سداد العمولات.
-              </div>
-            `;
-          } else {
-            payMethodsContainer.innerHTML = cardsHtml;
-            payMethodsContainer.querySelectorAll('.physio-copy-btn').forEach(btn => {
-              btn.addEventListener('click', (e) => {
-                const targetId = e.currentTarget.getAttribute('data-target');
-                const targetEl = document.getElementById(targetId);
-                if (!targetEl) return;
-                const text = targetEl.textContent.trim();
-                navigator.clipboard.writeText(text).then(() => {
-                  const oldHtml = btn.innerHTML;
-                  btn.innerHTML = '✅ تم النسخ!';
-                  btn.style.background = '#dcfce7';
-                  btn.style.borderColor = '#86efac';
-                  btn.style.color = '#15803d';
-                  if (typeof Toast !== 'undefined') Toast.success('تم نسخ الرقم بنجاح');
-                  setTimeout(() => {
-                    btn.innerHTML = oldHtml;
-                    btn.style.background = 'white';
-                    btn.style.borderColor = '';
-                    btn.style.color = '';
-                  }, 2000);
-                }).catch(() => {
-                  if (typeof Toast !== 'undefined') Toast.error('تعذر نسخ الرقم تلقائياً');
-                });
-              });
-            });
-          }
-        } catch (err) {
-          console.warn('Could not load platform payment methods for physio dashboard:', err);
-          payMethodsContainer.innerHTML = `
-            <div style="grid-column:1 / -1; color:#b91c1c; font-size:0.85rem; padding:8px;">
-              ⚠️ تعذر تحميل حسابات الدفع: ${escapeHtml(err.message || 'خطأ غير متوقع')}
-            </div>
-          `;
-        }
+        payMethodsContainer.innerHTML = `
+          <div style="grid-column:1 / -1; background:#fff7ed; border:1px solid #fdba74; border-radius:var(--radius); padding:16px; color:#9a3412; line-height:1.8;">
+            ⚠️ المحفظة المالية المستقلة لأخصائي العلاج الطبيعي ونظام صرف المستحقات قيد التجهيز.
+            الأرقام المالية وطلبات سداد العمولة غير مفعّلة حاليًا، ولن يتم عرض أرصدة تقديرية على أنها أموال فعلية.
+          </div>
+        `;
       }
 
       // Load Transactions Ledger
@@ -1573,7 +1477,7 @@
 
       const typeLabels = {
         patient_payment: 'دفع إلكتروني من مريض',
-        platform_commission: 'عمولة رعاية مستحقة',
+        platform_commission: 'عمولة مسجلة للمنصة (ليست مستحقات صرف)',
         commission_settlement: 'سداد عمولة للإدارة',
         nurse_payout: 'تحويل مستحقات من المنصة'
       };
