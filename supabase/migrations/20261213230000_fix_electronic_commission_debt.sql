@@ -365,3 +365,236 @@ BEGIN
   RETURN NEW;
 END;
 $function$;
+
+
+-- Do not let a nurse settle cash commissions that are still reserved by
+-- accepted/in-progress bookings. Otherwise a later cancellation could subtract
+-- a reservation that was already settled against unrelated debt.
+CREATE OR REPLACE FUNCTION public.submit_commission_settlement(
+    p_amount numeric,
+    p_payment_method text,
+    p_receipt_path text DEFAULT NULL,
+    p_notes text DEFAULT NULL
+)
+RETURNS uuid
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, storage, pg_temp
+AS $function$
+DECLARE
+    v_user_id uuid;
+    v_nurse_id uuid;
+    v_debt numeric(12,2);
+    v_reserved numeric(12,2);
+    v_pending numeric(12,2);
+    v_transaction_id uuid;
+    v_method text;
+    v_receipt_path text;
+BEGIN
+    v_user_id := auth.uid();
+    IF v_user_id IS NULL THEN
+        RAISE EXCEPTION 'يجب تسجيل الدخول أولاً';
+    END IF;
+    IF p_amount IS NULL OR p_amount <= 0 THEN
+        RAISE EXCEPTION 'أدخل مبلغاً صحيحاً';
+    END IF;
+
+    v_method := lower(trim(coalesce(p_payment_method, '')));
+    IF v_method NOT IN ('vodafone_cash', 'instapay') THEN
+        RAISE EXCEPTION 'طريقة السداد غير مدعومة';
+    END IF;
+
+    v_receipt_path := trim(coalesce(p_receipt_path, ''));
+    IF v_receipt_path = ''
+       OR v_receipt_path NOT LIKE v_user_id::text || '/commission-settlements/%'
+       OR v_receipt_path LIKE '%..%'
+       OR v_receipt_path LIKE '%//%' THEN
+        RAISE EXCEPTION 'مسار الإيصال غير صالح أو لا يخص حسابك';
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM storage.objects o
+        WHERE o.bucket_id = 'private-docs' AND o.name = v_receipt_path
+    ) THEN
+        RAISE EXCEPTION 'ملف الإيصال غير موجود في التخزين الخاص';
+    END IF;
+
+    SELECT id INTO v_nurse_id
+    FROM public.nurse_profiles
+    WHERE user_id = v_user_id;
+    IF v_nurse_id IS NULL THEN
+        RAISE EXCEPTION 'حساب الممرض غير موجود';
+    END IF;
+
+    INSERT INTO public.nurse_wallets (nurse_id, nurse_user_id)
+    VALUES (v_nurse_id, v_user_id)
+    ON CONFLICT (nurse_id) DO NOTHING;
+
+    SELECT commission_debt INTO v_debt
+    FROM public.nurse_wallets
+    WHERE nurse_id = v_nurse_id
+    FOR UPDATE;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'محفظة الممرض غير موجودة';
+    END IF;
+
+    SELECT COALESCE(SUM(
+        CASE WHEN COALESCE(b.commission_amount, 0) > 0
+             THEN b.commission_amount
+             ELSE ROUND(b.price * COALESCE(b.commission_rate, 15) / 100, 2)
+        END
+    ), 0)
+    INTO v_reserved
+    FROM public.bookings b
+    WHERE b.nurse_id = v_nurse_id
+      AND b.status IN ('accepted', 'in_progress')
+      AND b.commission_reserved_at IS NOT NULL
+      AND COALESCE(b.payment_method, 'cash') = 'cash';
+
+    SELECT COALESCE(SUM(ft.amount), 0)
+    INTO v_pending
+    FROM public.financial_transactions ft
+    WHERE ft.nurse_user_id = v_user_id
+      AND ft.type = 'commission_settlement'
+      AND ft.status = 'pending_review';
+
+    IF p_amount > COALESCE(v_debt, 0) - v_reserved - v_pending THEN
+        RAISE EXCEPTION
+          'المبلغ أكبر من العمولة المتاحة بعد خصم حجوزات الكاش وطلبات السداد المعلقة';
+    END IF;
+
+    INSERT INTO public.financial_transactions (
+        nurse_id, nurse_user_id, user_id, type, amount, status,
+        payment_method, receipt_path, notes
+    )
+    VALUES (
+        v_nurse_id, v_user_id, v_user_id, 'commission_settlement',
+        p_amount, 'pending_review', v_method, v_receipt_path, p_notes
+    )
+    RETURNING id INTO v_transaction_id;
+
+    RETURN v_transaction_id;
+END;
+$function$;
+
+
+-- Recheck available (unreserved) debt at approval time as well. A new booking
+-- may have reserved debt after a settlement request was submitted.
+CREATE OR REPLACE FUNCTION public.admin_review_commission_settlement(
+    p_transaction_id uuid,
+    p_decision text,
+    p_notes text DEFAULT NULL
+)
+RETURNS boolean
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+    v_transaction record;
+    v_nurse_user_id uuid;
+    v_nurse_id uuid;
+    v_debt numeric(12,2);
+    v_reserved numeric(12,2);
+    v_other_pending numeric(12,2);
+    v_decision text;
+BEGIN
+    IF auth.uid() IS NULL OR NOT EXISTS (
+        SELECT 1 FROM public.profiles
+        WHERE id = auth.uid() AND role = 'admin'
+    ) THEN
+        RAISE EXCEPTION 'غير مصرح لك بتنفيذ هذا الإجراء';
+    END IF;
+
+    v_decision := lower(trim(coalesce(p_decision, '')));
+    IF v_decision NOT IN ('approved', 'rejected') THEN
+        RAISE EXCEPTION 'قرار المراجعة غير صحيح';
+    END IF;
+
+    SELECT nurse_user_id INTO v_nurse_user_id
+    FROM public.financial_transactions
+    WHERE id = p_transaction_id AND type = 'commission_settlement';
+    IF NOT FOUND OR v_nurse_user_id IS NULL THEN
+        RAISE EXCEPTION 'طلب السداد غير موجود أو غير مرتبط بممرض';
+    END IF;
+
+    SELECT id INTO v_nurse_id
+    FROM public.nurse_profiles
+    WHERE user_id = v_nurse_user_id;
+    IF v_nurse_id IS NULL THEN
+        RAISE EXCEPTION 'ملف الممرض غير موجود';
+    END IF;
+
+    SELECT commission_debt INTO v_debt
+    FROM public.nurse_wallets
+    WHERE nurse_id = v_nurse_id AND nurse_user_id = v_nurse_user_id
+    FOR UPDATE;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'محفظة الممرض غير موجودة';
+    END IF;
+
+    SELECT * INTO v_transaction
+    FROM public.financial_transactions
+    WHERE id = p_transaction_id AND type = 'commission_settlement'
+    FOR UPDATE;
+    IF NOT FOUND OR v_transaction.status <> 'pending_review' THEN
+        RAISE EXCEPTION 'طلب السداد غير موجود أو تمت مراجعته من قبل';
+    END IF;
+    IF v_transaction.nurse_user_id <> v_nurse_user_id
+       OR v_transaction.amount IS NULL OR v_transaction.amount <= 0 THEN
+        RAISE EXCEPTION 'بيانات طلب السداد غير صحيحة';
+    END IF;
+
+    IF v_decision = 'approved' THEN
+        SELECT COALESCE(SUM(
+            CASE WHEN COALESCE(b.commission_amount, 0) > 0
+                 THEN b.commission_amount
+                 ELSE ROUND(b.price * COALESCE(b.commission_rate, 15) / 100, 2)
+            END
+        ), 0)
+        INTO v_reserved
+        FROM public.bookings b
+        WHERE b.nurse_id = v_nurse_id
+          AND b.status IN ('accepted', 'in_progress')
+          AND b.commission_reserved_at IS NOT NULL
+          AND COALESCE(b.payment_method, 'cash') = 'cash';
+
+        SELECT COALESCE(SUM(ft.amount), 0)
+        INTO v_other_pending
+        FROM public.financial_transactions ft
+        WHERE ft.nurse_user_id = v_nurse_user_id
+          AND ft.type = 'commission_settlement'
+          AND ft.status = 'pending_review'
+          AND ft.id <> p_transaction_id;
+
+        IF COALESCE(v_debt, 0) - v_reserved - v_other_pending < v_transaction.amount THEN
+            RAISE EXCEPTION 'الرصيد المتاح غير كافٍ بعد استبعاد حجوزات الكاش وطلبات السداد الأخرى';
+        END IF;
+
+        UPDATE public.nurse_wallets
+        SET commission_debt = commission_debt - v_transaction.amount,
+            total_settled_commissions = total_settled_commissions + v_transaction.amount,
+            updated_at = pg_catalog.now()
+        WHERE nurse_id = v_nurse_id
+          AND nurse_user_id = v_nurse_user_id;
+
+        UPDATE public.financial_transactions
+        SET status = 'approved',
+            reviewed_by = auth.uid(),
+            reviewed_at = pg_catalog.now(),
+            notes = coalesce(p_notes, notes),
+            updated_at = pg_catalog.now()
+        WHERE id = p_transaction_id;
+    ELSE
+        UPDATE public.financial_transactions
+        SET status = 'rejected',
+            reviewed_by = auth.uid(),
+            reviewed_at = pg_catalog.now(),
+            rejection_reason = p_notes,
+            updated_at = pg_catalog.now()
+        WHERE id = p_transaction_id;
+    END IF;
+
+    RETURN true;
+END;
+$function$;
