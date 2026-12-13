@@ -1343,7 +1343,7 @@
 
         const statNursesEl = document.getElementById('stat-nurses');
         if (statNursesEl) {
-          statNursesEl.textContent = nurseCount > 0 ? `${nurseCount}+` : 'نخبة';
+          statNursesEl.textContent = nurseCount > 0 ? `${nurseCount}+` : (i18n.currentLang === 'ar' ? 'نخبة' : 'Qualified Care Team');
         }
       } catch (e) {
         // Keep initial truthful fallback
