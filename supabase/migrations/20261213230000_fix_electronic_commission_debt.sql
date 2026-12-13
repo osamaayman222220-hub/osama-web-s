@@ -315,3 +315,94 @@ END;
 $function$;
 
 ALTER FUNCTION public.protect_booking_updates() OWNER TO postgres;
+
+
+-- The current completion trigger already records platform_commission and
+-- flips commission_recorded. Do not call record_visit_commission() afterward:
+-- that RPC is a second ledger path and its legacy payout flag is not present
+-- in the current bookings schema.
+--
+-- Add a narrowly-scoped helper for electronic payouts. It can only be invoked
+-- by an authenticated provider/admin after the patient payment is approved.
+CREATE OR REPLACE FUNCTION public.credit_verified_electronic_provider_payout(p_booking_id uuid)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $function$
+DECLARE
+    v_booking public.bookings%ROWTYPE;
+    v_user_id uuid := auth.uid();
+    v_nurse_user_id uuid;
+    v_nurse_profile_id uuid;
+    v_net numeric(12,2);
+    v_is_admin boolean := false;
+BEGIN
+    IF v_user_id IS NULL THEN
+        RAISE EXCEPTION 'يجب تسجيل الدخول أولاً.';
+    END IF;
+
+    SELECT * INTO v_booking
+    FROM public.bookings
+    WHERE id = p_booking_id
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'الحجز غير موجود.';
+    END IF;
+
+    IF v_booking.status <> 'completed' OR NOT COALESCE(v_booking.commission_recorded, false) THEN
+        RAISE EXCEPTION 'لا يمكن صرف مستحقات زيارة غير مكتملة أو غير مسجلة العمولة.';
+    END IF;
+
+    IF v_booking.payment_method NOT IN ('vodafone_cash','instapay')
+       OR v_booking.payment_status NOT IN ('approved','verified') THEN
+        RAISE EXCEPTION 'الدفع الإلكتروني لم يتم اعتماده.';
+    END IF;
+
+    v_is_admin := public.is_admin();
+
+    IF v_booking.provider_type = 'physiotherapist' OR
+       (v_booking.nurse_id IS NULL AND v_booking.physio_id IS NOT NULL) THEN
+        SELECT pp.user_id INTO v_nurse_user_id
+        FROM public.physiotherapist_profiles pp
+        WHERE pp.id = v_booking.physio_id OR pp.user_id = v_booking.physio_id
+        LIMIT 1;
+    ELSE
+        SELECT np.id,np.user_id INTO v_nurse_profile_id,v_nurse_user_id
+        FROM public.nurse_profiles np
+        WHERE np.id = v_booking.nurse_id OR np.user_id = v_booking.nurse_id
+        LIMIT 1;
+    END IF;
+
+    IF v_nurse_user_id IS NULL THEN
+        RAISE EXCEPTION 'تعذر تحديد مقدم الخدمة.';
+    END IF;
+
+    IF NOT v_is_admin AND v_nurse_user_id <> v_user_id THEN
+        RAISE EXCEPTION 'غير مصرح لك بصرف مستحقات هذا الحجز.';
+    END IF;
+
+    v_net := COALESCE(v_booking.nurse_net_amount,
+        GREATEST(0, COALESCE(v_booking.price,0) - COALESCE(v_booking.commission_amount,0))
+        + COALESCE(v_booking.supplies_cost,0));
+
+    IF v_booking.provider_type = 'physiotherapist' OR
+       (v_booking.nurse_id IS NULL AND v_booking.physio_id IS NOT NULL) THEN
+        -- This schema has no physiotherapist wallet table in this migration;
+        -- do not route physio funds into nurse wallets.
+        RAISE EXCEPTION 'صرف مستحقات العلاج الطبيعي يحتاج محفظة الأخصائي المخصصة.';
+    END IF;
+
+    INSERT INTO public.nurse_wallets(nurse_id,nurse_user_id,pending_payouts)
+    VALUES (v_nurse_profile_id,v_nurse_user_id,v_net)
+    ON CONFLICT (nurse_id) DO UPDATE
+    SET pending_payouts = public.nurse_wallets.pending_payouts + EXCLUDED.pending_payouts,
+        updated_at = now();
+
+    RETURN jsonb_build_object('success',true,'amount',v_net,'message','تم إضافة مستحقات مقدم الخدمة مرة واحدة.');
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.credit_verified_electronic_provider_payout(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.credit_verified_electronic_provider_payout(uuid) TO authenticated;
