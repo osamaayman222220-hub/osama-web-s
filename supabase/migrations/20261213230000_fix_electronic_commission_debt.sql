@@ -220,7 +220,6 @@ BEGIN
     -- and physiotherapy bookings do not use the nurse commission-debt wallet.
     IF OLD.status = 'pending'
        AND NEW.status = 'accepted'
-       AND NOT public.is_admin()
        AND NEW.provider_type IS DISTINCT FROM 'physiotherapist'
        AND NEW.physio_id IS NULL
        AND COALESCE(NEW.payment_method, 'cash') = 'cash'
