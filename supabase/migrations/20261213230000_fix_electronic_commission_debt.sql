@@ -447,8 +447,7 @@ BEGIN
     FROM public.bookings b
     WHERE b.nurse_id = v_nurse_id
       AND b.status IN ('accepted', 'in_progress')
-      AND b.commission_reserved_at IS NOT NULL
-      AND COALESCE(b.payment_method, 'cash') = 'cash';
+            AND COALESCE(b.payment_method, 'cash') = 'cash';
 
     SELECT COALESCE(SUM(ft.amount), 0)
     INTO v_pending
@@ -555,8 +554,7 @@ BEGIN
         FROM public.bookings b
         WHERE b.nurse_id = v_nurse_id
           AND b.status IN ('accepted', 'in_progress')
-          AND b.commission_reserved_at IS NOT NULL
-          AND COALESCE(b.payment_method, 'cash') = 'cash';
+                    AND COALESCE(b.payment_method, 'cash') = 'cash';
 
         SELECT COALESCE(SUM(ft.amount), 0)
         INTO v_other_pending
