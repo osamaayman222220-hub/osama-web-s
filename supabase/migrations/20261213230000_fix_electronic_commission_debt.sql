@@ -317,3 +317,41 @@ $function$;
 ALTER FUNCTION public.protect_booking_updates() OWNER TO postgres;
 
 
+
+
+-- Prevent clients from forging/clearing the internal reservation marker.
+CREATE OR REPLACE FUNCTION public.guard_booking_financial_columns()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = pg_catalog, public, pg_temp
+AS $function$
+BEGIN
+  IF current_user NOT IN ('authenticated', 'anon') THEN
+    RETURN NEW;
+  END IF;
+  IF public.is_admin() THEN
+    RETURN NEW;
+  END IF;
+
+  IF NEW.price                   IS DISTINCT FROM OLD.price
+  OR NEW.total_price             IS DISTINCT FROM OLD.total_price
+  OR NEW.supplies_cost           IS DISTINCT FROM OLD.supplies_cost
+  OR NEW.promo_code_id           IS DISTINCT FROM OLD.promo_code_id
+  OR NEW.promo_discount          IS DISTINCT FROM OLD.promo_discount
+  OR NEW.payment_discount        IS DISTINCT FROM OLD.payment_discount
+  OR NEW.commission_rate         IS DISTINCT FROM OLD.commission_rate
+  OR NEW.commission_amount       IS DISTINCT FROM OLD.commission_amount
+  OR NEW.nurse_net_amount        IS DISTINCT FROM OLD.nurse_net_amount
+  OR NEW.commission_recorded     IS DISTINCT FROM OLD.commission_recorded
+  OR NEW.commission_reserved_at  IS DISTINCT FROM OLD.commission_reserved_at
+  OR NEW.patient_id              IS DISTINCT FROM OLD.patient_id
+  OR NEW.nurse_id                IS DISTINCT FROM OLD.nurse_id
+  OR NEW.physio_id               IS DISTINCT FROM OLD.physio_id
+  OR NEW.provider_type           IS DISTINCT FROM OLD.provider_type
+  THEN
+    RAISE EXCEPTION 'لا يمكن تعديل البيانات المالية أو أطراف الحجز مباشرة.';
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
