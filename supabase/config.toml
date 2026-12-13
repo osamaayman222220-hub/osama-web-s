@@ -13,13 +13,13 @@ jwt_expiry = 3600
 enable_signup = true
 
 [functions.save-national-id]
-verify_jwt = false
+verify_jwt = true
 
 [functions.get-national-id]
-verify_jwt = false
+verify_jwt = true
 
 [functions.verify-visit-code]
-verify_jwt = false
+verify_jwt = true
 
 [functions.excel-sync]
 verify_jwt = false
