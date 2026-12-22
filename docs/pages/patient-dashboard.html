@@ -1006,44 +1006,35 @@
         const priceText = escapeHtml(window.EgyptLocations ? window.EgyptLocations.formatPrice(b.total_price) : `${b.total_price || 0} ج.م`);
         const payMethod = payMethodLabels[b.payment_method] || '💵 كاش';
 
-        let payStatusBadge = '';
-        if (b.payment_method === 'vodafone_cash' || b.payment_method === 'instapay') {
-          if (!b.payment_receipt_path || b.payment_status === 'unpaid' || b.payment_status === 'pending') {
-            payStatusBadge = `
-              <div style="margin-top:4px;">
-                <span style="display:inline-block; font-size:0.72rem; background:#f1f5f9; color:#475569; padding:2px 6px; border-radius:4px; font-weight:700;">💳 في انتظار التحويل ورفع الإيصال</span>
-                <div>
-                  <button class="btn btn-primary btn-sm reupload-btn" data-id="${b.id}" data-method="${b.payment_method}" data-action="upload" style="padding:2px 8px; font-size:0.72rem; margin-top:4px; display:inline-block;">📤 رفع إيصال التحويل</button>
-                </div>
-              </div>
-            `;
-          } else if (b.payment_status === 'approved' || b.payment_status === 'verified') {
-            payStatusBadge = `
-              <div>
-                <span style="display:inline-block; font-size:0.72rem; background:#dcfce7; color:#15803d; padding:2px 6px; border-radius:4px; font-weight:700; margin-top:4px;">✅ تم تأكيد استلام الدفع</span>
-                ${b.payment_receipt_path ? `<div><button class="btn btn-outline btn-sm view-own-receipt-btn" data-path="${escapeHtml(b.payment_receipt_path)}" style="padding:1px 6px; font-size:0.68rem; margin-top:3px;">👁️ عرض الإيصال</button></div>` : ''}
-              </div>
-            `;
-          } else if (b.payment_status === 'rejected') {
-            payStatusBadge = `
-              <div style="margin-top:4px;">
-                <span style="display:inline-block; font-size:0.72rem; background:#fee2e2; color:#b91c1c; padding:2px 6px; border-radius:4px; font-weight:700;">❌ إيصال دفع مرفوض</span>
-                ${b.payment_rejection_reason ? `<div style="font-size:0.7rem; color:#b91c1c; margin-top:2px;">السبب: ${escapeHtml(b.payment_rejection_reason)}</div>` : ''}
-                <div style="display:flex; gap:4px; margin-top:4px; flex-wrap:wrap;">
-                  <button class="btn btn-outline btn-sm reupload-btn" data-id="${b.id}" data-method="${b.payment_method}" data-action="reupload" style="padding:2px 6px; font-size:0.7rem; color:var(--primary); border-color:var(--primary);">📤 إعادة رفع الإيصال</button>
-                  ${b.payment_receipt_path ? `<button class="btn btn-outline btn-sm view-own-receipt-btn" data-path="${escapeHtml(b.payment_receipt_path)}" style="padding:1px 6px; font-size:0.68rem;">👁️ السابق</button>` : ''}
-                </div>
-              </div>
-            `;
-          } else {
-            payStatusBadge = `
-              <div>
-                <span style="display:inline-block; font-size:0.72rem; background:#fef3c7; color:#b45309; padding:2px 6px; border-radius:4px; font-weight:700; margin-top:4px;">⏳ قيد مراجعة الإيصال</span>
-                ${b.payment_receipt_path ? `<div><button class="btn btn-outline btn-sm view-own-receipt-btn" data-path="${escapeHtml(b.payment_receipt_path)}" style="padding:1px 6px; font-size:0.68rem; margin-top:3px;">👁️ عرض الإيصال المرفوع</button></div>` : ''}
-              </div>
-            `;
-          }
+        // زر الرجوع لصفحة الدفع في أي وقت: اللينك مبني على رقم الحجز نفسه،
+        // فبيشتغل بعد الريفريش أو لو رجع تاني بعد يوم، من غير أي حالة محفوظة في الصفحة.
+        const payPageUrl = `payment.html?booking=${encodeURIComponent(b.id)}`;
+        const payStatus = String(b.payment_status || 'pending');
+        const isPaid = payStatus === 'approved' || payStatus === 'verified' || payStatus === 'paid';
+        const underReview = payStatus === 'pending_review' && !!b.payment_receipt_path;
+        const isRejected = payStatus === 'rejected';
+        let payBtnLabel = '💳 اختار طريقة الدفع';
+        let payBtnStyle = 'background:#fff; color:var(--primary); border:1px solid var(--primary);';
+        if (isPaid) {
+          payBtnLabel = '✅ تم الدفع — عرض صفحة الدفع';
+          payBtnStyle = 'background:#dcfce7; color:#15803d; border:1px solid #86efac;';
+        } else if (underReview) {
+          payBtnLabel = '⏳ الإيصال قيد المراجعة — عرض';
+          payBtnStyle = 'background:#fef3c7; color:#b45309; border:1px solid #fcd34d;';
+        } else if (isRejected) {
+          payBtnLabel = '❌ الإيصال مرفوض — ارفع إيصال تاني';
+          payBtnStyle = 'background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5;';
+        } else if (b.payment_receipt_path) {
+          payBtnLabel = '📤 عندك إيصال مرفوع — عرض أو تحديث';
         }
+
+        const payStatusBadge = `
+          <div style="margin-top:6px;">
+            <a class="btn btn-sm pay-page-btn" href="${payPageUrl}" style="display:inline-block; padding:3px 8px; font-size:0.72rem; border-radius:6px; text-decoration:none; font-weight:700; ${payBtnStyle}">${payBtnLabel}</a>
+            ${isRejected && b.payment_rejection_reason ? `<div style="font-size:0.7rem; color:#b91c1c; margin-top:2px;">السبب: ${escapeHtml(b.payment_rejection_reason)}</div>` : ''}
+            ${b.payment_receipt_path ? `<div><button class="btn btn-outline btn-sm view-own-receipt-btn" data-path="${escapeHtml(b.payment_receipt_path)}" style="padding:1px 6px; font-size:0.68rem; margin-top:3px;">👁️ عرض الإيصال المرفوع</button></div>` : ''}
+          </div>
+        `;
 
         const actionButtons = [];
         if (canCancel) {
