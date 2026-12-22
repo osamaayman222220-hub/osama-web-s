@@ -89,6 +89,8 @@
     // بدون رقم حجز مفيش ربط بحجز معيّن، فبنقول للمريض صريح مايحوّلش قبل ما يوصله الرقم.
     async function renderPublicTransferInfo(){
       try{
+        // لو الصفحة رمت الخطأ بسرعة، عميل سوبابيز ممكن لسه ما اتهيأش؛ نستناه شوية.
+        for(let i=0;i<24 && !window.supabaseClient;i++) await new Promise(r=>setTimeout(r,150));
         const sb=window.supabaseClient;
         if(!sb) return;
         const res=await sb.from('platform_settings').select('value').eq('key','payment_methods').maybeSingle();
