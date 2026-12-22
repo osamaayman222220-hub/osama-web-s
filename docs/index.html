@@ -461,7 +461,7 @@
             </button>
             <div class="faq-answer" id="faq-ans-3" role="region" aria-labelledby="faq-btn-3">
               <div class="faq-answer-inner" id="faq3-a" data-i18n="faq3_a">
-                المنصة تعمل حالياً في خمس محافظات: الفيوم، الدقهلية، الغربية، بني سويف، البحيرة. والتوسع لمحافظات أخرى قادم حسب الكوادر المعتمدة.
+                الحجز متاح حالياً في الفيوم، والتوسع لمحافظات تانية قادم مع انضمام كوادر معتمدة.
               </div>
             </div>
           </div>
@@ -1285,12 +1285,15 @@
         }
 
         // عدد المحافظات المغطاة = قائمة التغطية الرسمية (مصدر واحد: js/egypt-locations.js)
+        // عدد المحافظات اللي فيها كوادر فعلية — من نفس صفوف الكوادر المعروضة،
+        // مش من قائمة محافظات التسجيل (دي خطة توسع، مش تغطية).
         const statGovEl = document.getElementById('stat-patients');
         if (statGovEl) {
-          const govs = (window.EgyptLocations && window.EgyptLocations.getGovernorates)
-            ? window.EgyptLocations.getGovernorates()
-            : null;
-          statGovEl.textContent = String(Array.isArray(govs) && govs.length ? govs.length : 5);
+          const govSet = new Set();
+          [...nurses, ...physios].forEach(r => {
+            if (r && r.governorate) govSet.add(String(r.governorate).trim());
+          });
+          statGovEl.textContent = govSet.size ? String(govSet.size) : '—';
         }
       } catch (e) {
         // Keep initial truthful fallback

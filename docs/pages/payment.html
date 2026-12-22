@@ -56,7 +56,7 @@
 <body>
   <nav class="navbar"><div class="container"><div class="navbar-inner"><a class="navbar-brand" href="../index.html"><span class="brand-ar">رعايه</span><span class="brand-en">CareNest</span></a><div class="navbar-actions"><button class="lang-toggle" id="lang-toggle-btn" type="button">English</button></div></div></div></nav>
   <main class="pay-wrap">
-    <section class="pay-card" style="border:2px solid #bbf7d0; background:#f0fdf4;">
+    <section class="pay-card" id="booking-success" hidden style="border:2px solid #bbf7d0; background:#f0fdf4;">
       <div style="text-align:center;">
         <div style="font-size:2.2rem; line-height:1;">✅</div>
         <h1 class="pay-title" style="color:#166534; margin-top:8px;">تم حجز الزيارة</h1>
@@ -95,6 +95,7 @@
         .eq('id',bookingId).eq('patient_id',user.id).maybeSingle();
       if(error) throw error;
       if(!booking) throw new Error('الحجز غير موجود أو لا تملك صلاحية عرضه.');
+      const successBox=$('booking-success'); if(successBox) successBox.hidden=false;
       const ref='CN-'+String(booking.id).slice(0,8).toUpperCase();
       info.innerHTML='<div class="row"><span>الرقم المرجعي</span><strong>'+esc(ref)+'</strong></div>'+
         '<div class="row"><span>الخدمة</span><strong>'+esc(booking.service_name||'خدمة رعاية')+'</strong></div>'+
