@@ -23,7 +23,7 @@
     // تنفس وأكسجين
     [/تنفس|cpap|high flow|ventilat|oxygen|أكسجين/i, 'lungs'],
     // قسطرة
-    [/قسطرة|catheter/i, 'hand-holding-water'],
+    [/قسطرة|catheter/i, 'hand-holding-droplet'],
     // مضاد حيوي
     [/مضاد حيوي|antibiotic/i, 'pills'],
     // محاليل وحقن وحديد وكانيولا
