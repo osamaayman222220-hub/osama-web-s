@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="UTF-8">
+
+  <!-- Security: GitHub Pages لا يدعم ملف _headers، لذلك سياسة الأمان الفعلية تُطبَّق هنا.
+       frame-ancestors لا يعمل داخل meta؛ منع التضمين في iframe يحتاج استضافة تدعم الرؤوس. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://nominatim.openstreetmap.org; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org; frame-src 'self' https://*.supabase.co blob:; form-action 'self'">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%A5%3C/text%3E%3C/svg%3E">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2878B5">
+  <meta name="description"
+    content="رعايه CareNest: احجز ممرضاً أو أخصائي علاج طبيعي لزيارة منزلية في الفيوم، الدقهلية، الغربية، بني سويف، البحيرة.">
+  <meta name="keywords"
+    content="رعايه, CareNest, تمريض منزلي, رعاية منزلية, ممرض, حجز ممرض, علاج طبيعي منزلي, الفيوم, الدقهلية, الغربية, بني سويف, البحيرة, home nursing Egypt">
+  <meta name="robots" content="index, follow">
+  <title>رعايه - رعاية تمريضية منزلية احترافية في مصر</title>
+  <!-- Social sharing (absolute URLs) -->
+  <link rel="canonical" href="https://osamaayman222220-hub.github.io/osama-web-s/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="رعايه CareNest">
+  <meta property="og:locale" content="ar_EG">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:url" content="https://osamaayman222220-hub.github.io/osama-web-s/">
+  <meta property="og:title" content="رعايه - رعاية تمريضية منزلية احترافية في مصر">
+  <meta property="og:description" content="رعايه CareNest: احجز ممرضاً أو أخصائي علاج طبيعي لزيارة منزلية في الفيوم، الدقهلية، الغربية، بني سويف، البحيرة.">
+  <meta property="og:image" content="https://osamaayman222220-hub.github.io/osama-web-s/assets/hero-nurse.jpg">
+  <meta property="og:image:secure_url" content="https://osamaayman222220-hub.github.io/osama-web-s/assets/hero-nurse.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1536">
+  <meta property="og:image:height" content="1024">
+  <meta property="og:image:alt" content="ممرضة من رعايه CareNest في زيارة منزلية">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="رعايه - رعاية تمريضية منزلية احترافية في مصر">
+  <meta name="twitter:description" content="رعايه CareNest: احجز ممرضاً أو أخصائي علاج طبيعي لزيارة منزلية في الفيوم، الدقهلية، الغربية، بني سويف، البحيرة.">
+  <meta name="twitter:image" content="https://osamaayman222220-hub.github.io/osama-web-s/assets/hero-nurse.jpg">
+  <meta name="twitter:image:alt" content="ممرضة من رعايه CareNest في زيارة منزلية">
+
+  <!-- IBM Plex Sans Arabic: preload the two faces that paint first -->
+  <!-- Icons: Font Awesome 6.5.2, self-hosted (only the icons this site uses) -->
+  <link rel="stylesheet" href="assets/fontawesome/css/fa-local.css">
+  <link rel="preload" href="assets/fonts/ibm-plex-sans-arabic-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/ibm-plex-sans-arabic-arabic-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/main.css">
+  <style>
+    .homepage-services-details {
+      max-width: 100%;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      background: var(--off-white);
+    }
+    .homepage-services-details > summary {
+      cursor: pointer;
+      text-align: center;
+      color: var(--primary);
+      font-weight: 800;
+      padding: 10px;
+      list-style: none;
+    }
+    .homepage-services-details > summary::-webkit-details-marker { display: none; }
+    .homepage-services-details[open] > summary { margin-bottom: 12px; }
+  </style>
+
+<style id="reaya-3d-motion-scene">
+.reaya-3d-stage{position:relative!important;min-height:470px;display:flex!important;align-items:center;justify-content:center;perspective:1100px;isolation:isolate;overflow:visible}
+.reaya-scene-glow{position:absolute;width:78%;height:78%;border-radius:50%;background:radial-gradient(circle,rgba(63,224,199,.28),rgba(23,116,104,.08) 58%,transparent 72%);filter:blur(8px);animation:reayaGlow 5s ease-in-out infinite alternate}
+.reaya-scene{position:relative;width:min(100%,520px);height:390px;transform-style:preserve-3d;transform:rotateY(-9deg) rotateX(3deg);animation:reayaSceneFloat 6s ease-in-out infinite}
+.reaya-room-window{position:absolute;right:11%;top:8%;width:145px;height:145px;border:8px solid rgba(225,255,249,.2);border-radius:18px;background:linear-gradient(145deg,rgba(184,255,239,.18),rgba(255,255,255,.04));box-shadow:inset 0 0 28px rgba(255,255,255,.08);transform:translateZ(-45px)}
+.reaya-room-window span{position:absolute;background:rgba(225,255,249,.2)}.reaya-room-window span:nth-child(1){width:5px;height:100%;left:50%}.reaya-room-window span:nth-child(2){height:5px;width:100%;top:50%}.reaya-room-window span:nth-child(3){width:30px;height:30px;right:12px;top:12px;border-radius:50%;background:rgba(255,230,155,.55);filter:blur(5px)}
+.reaya-bed{position:absolute;left:4%;top:48%;width:72%;height:150px;transform:translateZ(35px);transform-style:preserve-3d}
+.reaya-bed-head{position:absolute;left:0;top:8px;width:22px;height:110px;border-radius:12px;background:linear-gradient(90deg,#d6f6ee,#7ec9b8);box-shadow:5px 8px 12px #063f3b55}
+.reaya-patient{position:absolute;left:17px;right:0;top:0;height:90px;transform:translateZ(14px)}
+.reaya-patient-head{position:absolute;left:5px;top:5px;width:49px;height:49px;border-radius:50%;background:linear-gradient(145deg,#f5c8a5,#d99876);box-shadow:inset -7px -5px 0 #b8755d33}
+.reaya-patient-body{position:absolute;left:46px;top:18px;width:170px;height:58px;border-radius:35px 24px 20px 35px;background:linear-gradient(145deg,#f5fffc,#b9e8dc);transform:rotate(-3deg);box-shadow:0 10px 18px #073e3a30}
+.reaya-patient-blanket{position:absolute;left:110px;top:14px;width:132px;height:69px;border-radius:30px 22px 15px 25px;background:linear-gradient(135deg,#39c9b2,#168f82);transform:rotate(-3deg);box-shadow:inset 0 5px 0 #a9fff044}
+.reaya-bed-frame{position:absolute;left:12px;right:-8px;top:83px;height:17px;border-radius:10px;background:linear-gradient(#e9fffa,#86c8b9);box-shadow:0 9px 15px #063f3b55}
+.reaya-bed-leg{position:absolute;top:96px;width:12px;height:48px;background:linear-gradient(90deg,#b8e9df,#548e84);border-radius:5px}.reaya-bed-leg.leg-one{left:32px}.reaya-bed-leg.leg-two{right:32px}
+.reaya-nurse{position:absolute;right:10%;top:20%;width:145px;height:260px;transform:translateZ(95px);animation:reayaNurseMove 4.5s ease-in-out infinite;transform-origin:50% 90%}
+.reaya-nurse-head{position:absolute;left:48px;top:25px;width:58px;height:67px;border-radius:46% 46% 48% 48%;background:linear-gradient(145deg,#ffd8b8,#d99b7c);z-index:3;box-shadow:inset -7px -5px 0 #9e5f4c20}
+.reaya-nurse-hair{position:absolute;left:45px;top:17px;width:64px;height:43px;border-radius:45% 48% 20% 20%;background:linear-gradient(120deg,#283d48,#122a35);z-index:4}
+.reaya-nurse-neck{position:absolute;left:69px;top:83px;width:18px;height:20px;background:#e9b18f;z-index:2}
+.reaya-nurse-body{position:absolute;left:28px;top:96px;width:98px;height:112px;border-radius:25px 25px 12px 12px;background:linear-gradient(110deg,#f5fffd,#c8eee6 55%,#8dcfc2);box-shadow:12px 12px 20px #063f3b40;z-index:2}
+.reaya-nurse-pocket{position:absolute;right:15px;top:28px;width:23px;height:25px;border:2px solid #78b9ad;border-radius:4px}
+.reaya-stethoscope{position:absolute;left:34px;top:0;width:30px;height:49px;border:3px solid #238f88;border-top:0;border-radius:0 0 18px 18px}
+.reaya-stethoscope:after{content:"";position:absolute;left:9px;bottom:-8px;width:9px;height:9px;border-radius:50%;background:#238f88}
+.reaya-nurse-arm{position:absolute;top:108px;width:25px;height:93px;border-radius:18px;background:linear-gradient(90deg,#d7f5ed,#9ed7ca);z-index:3;transform-origin:top center}
+.reaya-nurse-arm.arm-left{left:20px;transform:rotate(28deg)}.reaya-nurse-arm.arm-right{right:10px;transform:rotate(-42deg);height:105px}
+.reaya-nurse-leg{position:absolute;top:198px;width:34px;height:62px;border-radius:8px 8px 13px 13px;background:linear-gradient(90deg,#e7f7f4,#b2ded5);z-index:1}.reaya-nurse-leg.leg-left{left:43px}.reaya-nurse-leg.leg-right{left:83px}
+.reaya-care-monitor{position:absolute;left:3%;top:25%;width:58px;height:80px;transform:translateZ(65px);animation:reayaMonitorFloat 4s ease-in-out infinite}
+.monitor-screen{height:48px;border:5px solid #d4f7ef;border-radius:9px;background:#0d5c59;box-shadow:0 7px 15px #003d3944;position:relative;overflow:hidden}
+.monitor-screen:after{content:"";position:absolute;left:6px;right:6px;top:22px;height:12px;border-top:2px solid #54f4d5;border-radius:50%;transform:skewY(-18deg)}
+.monitor-stand{width:8px;height:24px;background:#b8e9df;margin:auto}
+.reaya-floor-shadow{position:absolute;left:10%;right:6%;bottom:3%;height:34px;border-radius:50%;background:#002e2a55;filter:blur(13px);transform:rotateX(65deg)}
+.reaya-orbit{position:absolute;border:1px solid rgba(184,255,241,.3);border-radius:50%;pointer-events:none}
+.reaya-orbit-one{width:390px;height:150px;transform:rotate(-18deg);animation:reayaOrbit 15s linear infinite}
+.reaya-orbit-two{width:340px;height:125px;transform:rotate(52deg);animation:reayaOrbit 19s linear infinite reverse}
+.reaya-medical-cross{position:absolute;right:8%;top:10%;font-size:42px;font-weight:300;color:#9effe8;text-shadow:0 0 20px #72ffdd88;animation:reayaPulse 2.8s ease-in-out infinite}
+.reaya-scene-label{position:absolute;bottom:0;left:50%;transform:translateX(-50%);white-space:nowrap;padding:10px 17px;border:1px solid #d9fff044;border-radius:30px;background:#eafff01c;color:#eafff7;font-size:.9rem;backdrop-filter:blur(10px)}
+.reaya-live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#60f5c8;margin-left:8px;box-shadow:0 0 10px #60f5c8}
+.reaya-float-chip{position:absolute;z-index:5;display:flex;align-items:center;gap:9px;padding:12px 15px;border:1px solid #ffffff80;border-radius:14px;background:linear-gradient(145deg,#fff,#eafaf6);color:#28534e;box-shadow:0 12px 28px #003b3540;font-size:.82rem;animation:reayaChipFloat 4s ease-in-out infinite}
+.reaya-float-chip span{display:grid;place-items:center;width:29px;height:29px;border-radius:9px;background:#d6f7ef;color:#139b8a;font-size:1.1rem}.chip-care{left:0;top:20%}.chip-safe{right:0;bottom:18%;animation-delay:-2s}
+@keyframes reayaSceneFloat{0%,100%{transform:rotateY(-9deg) rotateX(3deg) translateY(0)}50%{transform:rotateY(-5deg) rotateX(1deg) translateY(-9px)}}
+@keyframes reayaNurseMove{0%,100%{transform:translateZ(95px) rotate(0)}50%{transform:translateZ(95px) rotate(-2deg) translateY(-5px)}}
+@keyframes reayaMonitorFloat{0%,100%{transform:translateZ(65px) translateY(0)}50%{transform:translateZ(65px) translateY(-7px)}}
+@keyframes reayaChipFloat{0%,100%{translate:0 0}50%{translate:0 -9px}}
+@keyframes reayaOrbit{to{rotate:360deg}}
+@keyframes reayaGlow{to{opacity:.55;scale:1.08}}
+@keyframes reayaPulse{50%{opacity:.55;scale:1.12}}
+@media(max-width:900px){.reaya-3d-stage{min-height:390px;margin-top:10px}.reaya-scene{scale:.88}.reaya-orbit-one{width:310px}.reaya-orbit-two{width:285px}.reaya-float-chip{font-size:.72rem;padding:9px 11px}}
+@media(max-width:600px){.reaya-3d-stage{min-height:330px;max-width:100%;overflow:hidden}.reaya-scene{scale:.72;transform-origin:center center}.reaya-orbit-one{width:260px;height:110px}.reaya-orbit-two{width:230px;height:95px}.reaya-scene-label{font-size:.72rem;bottom:0}.reaya-medical-cross{font-size:30px}.reaya-float-chip{padding:7px 9px;font-size:.66rem}.chip-care{left:1%;top:13%}.chip-safe{right:1%;bottom:15%}}
+@media(prefers-reduced-motion:reduce){.reaya-3d-stage *,.reaya-3d-stage:before{animation:none!important;transition:none!important}}
+</style>
+</head>
+
+<body>
+
+  <!-- ══════════════════════════════════════
+     SKIP TO MAIN CONTENT (Accessibility)
+══════════════════════════════════════ -->
+  <a href="#main-content" class="skip-to-content">تخطي إلى المحتوى الرئيسي</a>
+
+  <!-- ══════════════════════════════════════
+     NAVBAR
+══════════════════════════════════════ -->
+  <nav class="navbar" role="navigation" aria-label="التنقل الرئيسي">
+    <div class="container">
+      <div class="navbar-inner">
+        <!-- Brand -->
+        <a href="index.html" class="navbar-brand" aria-label="رعايه - الصفحة الرئيسية">
+          <div class="logo-icon" aria-hidden="true">🏥</div>
+          <div class="brand-text">
+            <span class="brand-ar">رعايه</span>
+            <span class="brand-en">CareNest</span>
+          </div>
+        </a>
+
+        <!-- Nav Links -->
+        <ul class="navbar-nav" id="main-nav" role="menubar">
+          <li role="none"><a href="#hero" class="nav-link" role="menuitem" data-i18n="nav_home">الرئيسية</a></li>
+          <li role="none"><a href="pages/nurses.html" class="nav-link" role="menuitem"
+              data-i18n="nav_nurses">الممرضون</a></li>
+          <li role="none"><a href="#services" class="nav-link" role="menuitem" data-i18n="services_title">خدماتنا</a>
+          </li>
+          <li role="none"><a href="#how-it-works" class="nav-link" role="menuitem" data-i18n="nav_how_it_works">كيف
+              يعمل</a></li>
+          <li role="none"><a href="pages/faq.html" class="nav-link" role="menuitem" data-i18n="nav_faq">الأسئلة
+              الشائعة</a></li>
+          <li role="none"><a href="#contact" class="nav-link" role="menuitem" data-i18n="nav_contact">تواصل معنا</a>
+          </li>
+          <!-- Mobile-only quick actions -->
+          <li class="mobile-auth-links" role="none">
+            <a href="pages/login.html" class="btn btn-ghost btn-sm mobile-auth-item" id="mobile-login-link"
+              data-i18n="nav_login">تسجيل الدخول</a>
+            <a href="pages/register.html" class="btn btn-primary btn-sm mobile-auth-item" id="mobile-register-link"
+              data-i18n="nav_register">إنشاء حساب</a>
+            <a href="#" class="btn btn-outline btn-sm mobile-auth-item hidden" id="mobile-dashboard-link"
+              data-i18n="nav_dashboard">لوحة التحكم</a>
+          </li>
+        </ul>
+
+        <!-- Actions (Desktop) -->
+        <div class="navbar-actions">
+          <button class="lang-toggle" id="lang-toggle-btn" aria-label="تغيير اللغة" type="button">English</button>
+          <a href="pages/login.html" class="btn btn-ghost btn-sm" id="nav-login-link" data-i18n="nav_login">تسجيل
+            الدخول</a>
+          <a href="pages/register.html" class="btn btn-primary btn-sm" id="nav-register-link"
+            data-i18n="nav_register">إنشاء حساب</a>
+          <!-- Shown only when logged in -->
+          <a href="#" class="btn btn-outline btn-sm hidden" id="nav-dashboard-btn" data-i18n="nav_dashboard">لوحة
+            التحكم</a>
+          <button class="btn btn-ghost btn-sm hidden" id="nav-logout-btn" style="color:var(--error);"
+            data-i18n="nav_logout">تسجيل الخروج</button>
+        </div>
+
+        <!-- Hamburger (Mobile) -->
+        <button class="hamburger" id="hamburger" aria-label="فتح القائمة" aria-expanded="false"
+          aria-controls="main-nav">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ══════════════════════════════════════
+     EMERGENCY NOTICE BANNER
+══════════════════════════════════════ -->
+  <div class="emergency-banner" role="alert" aria-live="polite">
+    <div class="container emergency-inner">
+      <span class="emergency-badge">🚨 <span data-i18n="emergency_label">تنبيه طبي عاجل</span></span>
+      <p class="emergency-text" data-i18n="emergency_notice">
+        منصة رعايه للرعاية التمريضية المجدولة فقط، ولا تحل محل خدمات الطوارئ. في الطوارئ اتصل بالإسعاف فوراً.
+      </p>
+      <a href="tel:123" class="emergency-call-btn" aria-label="الاتصال بالإسعاف المصري على الرقم 123">
+        📞 <span data-i18n="emergency_call">إسعاف مصر 123</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+     MAIN CONTENT
+══════════════════════════════════════ -->
+  <main id="main-content">
+
+    <!-- ══════════════════════════════════════
+       HERO
+  ══════════════════════════════════════ -->
+    <section class="hero" id="hero" aria-label="القسم التعريفي بالمنصة">
+      <div class="hero-particles" aria-hidden="true">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+      </div>
+
+      <div class="container">
+        <div class="hero-content">
+          <div class="hero-text">
+            <div class="hero-badge">
+              <span aria-hidden="true">✨</span>
+              <span id="hero-badge-text" data-i18n="hero_badge">منصة التمريض المنزلي والرعاية الصحية في مصر</span>
+            </div>
+            <h1 class="hero-title">
+              <span data-i18n="hero_title">رعاية تمريضية</span><br>
+              <span class="highlight" data-i18n="hero_title_2">احترافية في منزلك</span>
+            </h1>
+            <p class="hero-description" data-i18n="hero_subtitle">
+              نربطك بممرضين مؤهلين لرعاية آمنة في بيتك.
+            </p>
+            
+<div class="hero-actions">
+  <a href="pages/nurses.html" class="btn btn-secondary btn-lg" id="hero-book-btn"
+    data-i18n="hero_book_nurse">
+    📅 احجز ممرضاً
+  </a>
+  
+  <a href="tel:+201040371639" class="btn btn-outline-white btn-lg"
+    id="hero-customer-service-btn" data-support-phone>
+    <i class="fa-solid fa-headset"></i>
+    خدمة العملاء
+  </a>
+</div>
+
+            <div class="hero-stats">
+              <div class="hero-stat">
+                <span class="number" id="stat-nurses">—</span>
+                <span class="label" id="stat-nurses-label" data-i18n="stat_nurses">كوادر تمريضية</span>
+              </div>
+              <div class="hero-stat">
+                <span class="number" id="stat-patients">—</span>
+                <span class="label" id="stat-patients-label" data-i18n="stat_governorates">محافظات مغطاة</span>
+              </div>
+              <div class="hero-stat">
+                <span class="number" id="stat-rating">100%</span>
+                <span class="label" id="stat-rating-label" data-i18n="stat_home_care">رعاية منزلية</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-visual reaya-3d-stage" aria-label="مشهد متحرك ثلاثي الأبعاد لممرضة تقدم الرعاية لمريض في المنزل">
+            <div class="reaya-scene-glow"></div>
+            <div class="reaya-orbit reaya-orbit-one"></div>
+            <div class="reaya-orbit reaya-orbit-two"></div>
+            <div class="reaya-medical-cross" aria-hidden="true">+</div>
+            <div class="reaya-scene">
+              <div class="reaya-room-window"><span></span><span></span><span></span></div>
+              <div class="reaya-bed">
+                <div class="reaya-bed-head"></div>
+                <div class="reaya-patient">
+                  <div class="reaya-patient-head"></div>
+                  <div class="reaya-patient-body"></div>
+                  <div class="reaya-patient-blanket"></div>
+                </div>
+                <div class="reaya-bed-frame"></div>
+                <div class="reaya-bed-leg leg-one"></div><div class="reaya-bed-leg leg-two"></div>
+              </div>
+              <div class="reaya-nurse">
+                <div class="reaya-nurse-hair"></div>
+                <div class="reaya-nurse-head"><span class="reaya-nurse-smile"></span></div>
+                <div class="reaya-nurse-neck"></div>
+                <div class="reaya-nurse-body"><span class="reaya-nurse-pocket"></span><span class="reaya-stethoscope"></span></div>
+                <div class="reaya-nurse-arm arm-left"></div><div class="reaya-nurse-arm arm-right"></div>
+                <div class="reaya-nurse-leg leg-left"></div><div class="reaya-nurse-leg leg-right"></div>
+              </div>
+              <div class="reaya-care-monitor"><div class="monitor-screen"><span></span></div><div class="monitor-stand"></div></div>
+              <div class="reaya-floor-shadow"></div>
+            </div>
+            <div class="reaya-scene-label"><span class="reaya-live-dot"></span> رعاية منزلية باهتمام وأمان</div>
+            <div class="reaya-float-chip chip-care"><span>✚</span><b>رعاية متخصصة</b></div>
+            <div class="reaya-float-chip chip-safe"><span>✓</span><b>متابعة واهتمام</b></div>
+          </div>
+  </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+       SERVICES
+  ══════════════════════════════════════ -->
+    <section class="section" id="services" aria-label="خدمات التمريض المنزلي">
+      <div class="container">
+        <div class="section-header reveal">
+          <h2 data-i18n="services_title">خدماتنا التمريضية</h2>
+          <p data-i18n="services_subtitle">خدمات تمريضية منزلية بأيدي كوادر مؤهلة.
+          </p>
+        </div>
+        <details class="homepage-services-details">
+          <summary>عرض قائمة الخدمات الطبية</summary>
+          <div class="services-grid">
+          <a href="pages/book.html?category=الجروح+والغيارات" class="service-card reveal" aria-label="خدمة رعاية الجروح">
+            <div class="service-icon" aria-hidden="true">🩹</div>
+            <h3 data-i18n="service_wound">رعاية الجروح</h3>
+            <p data-i18n="service_wound_desc">تغيير الضمادات ورعاية الجروح والقرح السريرية.</p>
+            <div class="service-card-meta">
+              <span class="service-badge badge-popular">الأكثر طلباً</span>
+              <span class="service-duration">⏱️ 30–60 دقيقة</span>
+            </div>
+          </a>
+          <a href="pages/book.html?category=الحقن+وسحب+العينات" class="service-card reveal" aria-label="خدمة الحقن والأدوية">
+            <div class="service-icon" aria-hidden="true">💉</div>
+            <h3 data-i18n="service_injection">الحقن والأدوية</h3>
+            <p data-i18n="service_injection_desc">حقن عضلية ووريدية وتركيب محاليل.</p>
+            <div class="service-card-meta">
+              <span class="service-duration">⏱️ 15–30 دقيقة</span>
+            </div>
+          </a>
+          <a href="pages/book.html?q=كبار+السن" class="service-card reveal" aria-label="خدمة رعاية كبار السن">
+            <div class="service-icon" aria-hidden="true">👴</div>
+            <h3 data-i18n="service_elderly">رعاية كبار السن</h3>
+            <p data-i18n="service_elderly_desc">رعاية يومية ومتابعة صحية لكبار السن في البيت.</p>
+            <div class="service-card-meta">
+              <span class="service-duration">⏱️ جلسات مرنة</span>
+            </div>
+          </a>
+          <a href="pages/book.html?q=ما+بعد+العمليات" class="service-card reveal" aria-label="خدمة ما بعد العمليات">
+            <div class="service-icon" aria-hidden="true">🏥</div>
+            <h3 data-i18n="service_postop">ما بعد العمليات</h3>
+            <p data-i18n="service_postop_desc">متابعة التعافي والمؤشرات الحيوية بعد العمليات.</p>
+            <div class="service-card-meta">
+              <span class="service-badge badge-new">متخصص</span>
+              <span class="service-duration">⏱️ 45–90 دقيقة</span>
+            </div>
+          </a>
+          <a href="pages/book.html?q=الأم+وحديثي+الولادة" class="service-card reveal" aria-label="خدمة رعاية الأطفال">
+            <div class="service-icon" aria-hidden="true">👶</div>
+            <h3 data-i18n="service_baby">رعاية الأطفال</h3>
+            <p data-i18n="service_baby_desc">رعاية لحديثي الولادة والأطفال وإرشاد الأمهات.</p>
+            <div class="service-card-meta">
+              <span class="service-duration">⏱️ جلسات مرنة</span>
+            </div>
+          </a>
+          <a href="pages/physiotherapists.html" class="service-card reveal" aria-label="خدمة العلاج الطبيعي">
+            <div class="service-icon" aria-hidden="true">🦽</div>
+            <h3 data-i18n="service_physiotherapy">العلاج الطبيعي</h3>
+            <p data-i18n="service_physiotherapy_desc">جلسات علاج طبيعي وتأهيل حركي مع أخصائيين.</p>
+            <div class="service-card-meta">
+              <span class="service-badge badge-popular">الأكثر طلباً</span>
+              <span class="service-duration">⏱️ 45–60 دقيقة</span>
+            </div>
+          </a>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+       HOW IT WORKS
+  ══════════════════════════════════════ -->
+    <section class="section how-section" id="how-it-works" aria-label="كيف تعمل منصة رعايه">
+      <div class="container">
+        <div class="section-header reveal">
+          <h2 style="color:white;" data-i18n="how_title">كيف تعمل منصة رعايه؟</h2>
+        </div>
+        <div class="steps-grid">
+          <div class="step-card reveal">
+            <div class="step-number" aria-hidden="true">
+              <span class="step-icon">👤</span>
+            </div>
+            <h3 data-i18n="how_step1_title">سجّل حسابك</h3>
+            <p data-i18n="how_step1_desc">سجّل كمريض لتطلب الخدمة، أو كممرض لتقدّمها.</p>
+          </div>
+          <div class="step-card reveal">
+            <div class="step-number" aria-hidden="true">
+              <span class="step-icon">🔍</span>
+            </div>
+            <h3 data-i18n="how_step2_title">اختر الممرض</h3>
+            <p data-i18n="how_step2_desc">تصفح حسب المحافظة والتخصص والتقييمات.</p>
+          </div>
+          <div class="step-card reveal">
+            <div class="step-number" aria-hidden="true">
+              <span class="step-icon">📅</span>
+            </div>
+            <h3 data-i18n="how_step3_title">حدد الموعد والعنوان</h3>
+            <p data-i18n="how_step3_desc">اختر الخدمة والوقت وأرسل طلب الزيارة.</p>
+          </div>
+          <div class="step-card reveal">
+            <div class="step-number" aria-hidden="true">
+              <span class="step-icon">❤️</span>
+            </div>
+            <h3 data-i18n="how_step4_title">استقبل الرعاية</h3>
+            <p data-i18n="how_step4_desc">يصلك الممرض المؤهل في موعده.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    
+
+    <!-- ══════════════════════════════════════
+       REVIEWS (Authentic DB data only)
+  ══════════════════════════════════════ -->
+    <section class="section" id="reviews" style="background: var(--gray-50);" aria-label="تقييمات وتجارب المرضى">
+      <div class="container">
+        <div class="section-header reveal">
+          <h2 data-i18n="reviews_title">تقييمات وتجارب المرضى</h2>
+          <p data-i18n="reviews_subtitle">تقييمات حقيقية من المرضى بعد كل زيارة.</p>
+        </div>
+        <div class="reviews-grid" id="homepage-reviews">
+          <!-- Loaded dynamically from real reviews table -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+       FAQ PREVIEW
+  ══════════════════════════════════════ -->
+    <section class="section" id="faq-preview" aria-label="الأسئلة الشائعة">
+      <div class="container">
+        <div class="section-header reveal">
+          <h2 data-i18n="faq_title">الأسئلة الشائعة</h2>
+        </div>
+        <div class="faq-list">
+          <div class="faq-item reveal">
+            <button type="button" class="faq-question" id="faq-btn-1" aria-expanded="false" aria-controls="faq-ans-1">
+              <span id="faq1-q" data-i18n="faq1_q">كيف أسجل حساباً في منصة رعايه؟</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-answer" id="faq-ans-1" role="region" aria-labelledby="faq-btn-1">
+              <div class="faq-answer-inner" id="faq1-a" data-i18n="faq1_a">
+                اضغط «إنشاء حساب»، واختر نوع الحساب (مريض أو ممرض)، وأدخل بياناتك ورقم هاتفك المصري.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item reveal">
+            <button type="button" class="faq-question" id="faq-btn-2" aria-expanded="false" aria-controls="faq-ans-2">
+              <span id="faq2-q" data-i18n="faq2_q">كيف يتم حجز زيارة تمريضية؟</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-answer" id="faq-ans-2" role="region" aria-labelledby="faq-btn-2">
+              <div class="faq-answer-inner" id="faq2-a" data-i18n="faq2_a">
+                بعد تسجيل الدخول، اختر الممرض المناسب لمحافظتك، واضغط «احجز زيارة» لتحديد الموعد والعنوان.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item reveal">
+            <button type="button" class="faq-question" id="faq-btn-3" aria-expanded="false" aria-controls="faq-ans-3">
+              <span id="faq3-q" data-i18n="faq3_q">في أي محافظات تعمل المنصة؟</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-answer" id="faq-ans-3" role="region" aria-labelledby="faq-btn-3">
+              <div class="faq-answer-inner" id="faq3-a" data-i18n="faq3_a">
+                المنصة تعمل حالياً في خمس محافظات: الفيوم، الدقهلية، الغربية، بني سويف، البحيرة. والتوسع لمحافظات أخرى قادم حسب الكوادر المعتمدة.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item reveal">
+            <button type="button" class="faq-question" id="faq-btn-4" aria-expanded="false" aria-controls="faq-ans-4">
+              <span id="faq4-q" data-i18n="faq4_q">هل المنصة بديل عن خدمات الطوارئ؟</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-answer" id="faq-ans-4" role="region" aria-labelledby="faq-btn-4">
+              <div class="faq-answer-inner" id="faq4-a" data-i18n="faq4_a">
+                لا. رعايه للزيارات المجدولة فقط. في الطوارئ اتصل بالإسعاف على 123.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item reveal">
+            <button type="button" class="faq-question" id="faq-btn-5" aria-expanded="false" aria-controls="faq-ans-5">
+              <span id="faq5-q" data-i18n="faq5_q">كيف يتم التحقق من مؤهلات الممرض؟</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-answer" id="faq-ans-5" role="region" aria-labelledby="faq-btn-5">
+              <div class="faq-answer-inner" id="faq5-a" data-i18n="faq5_a">
+                تُراجع بيانات الاعتماد والتسجيل المهني قبل منح شارة التوثيق، والخبرة ظاهرة في الملف الشخصي.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="text-align:center; margin-top:32px;">
+          <a href="pages/faq.html" class="btn btn-outline" data-i18n="view_all_faqs">عرض جميع الأسئلة الشائعة ←</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+       CONTACT / INQUIRY SECTION
+  ══════════════════════════════════════ -->
+    <section class="section" id="contact" style="background: var(--gray-50);" aria-label="تواصل معنا">
+      <div class="container">
+        <div class="contact-grid">
+          <!-- Contact Information -->
+          <div class="contact-info reveal">
+            <h2 data-i18n="contact_title">تواصل معنا</h2>
+            <p data-i18n="contact_subtitle" style="color:var(--gray-500); margin-bottom:32px; font-size:1.05rem;">
+              لأي استفسار عن خدماتنا.
+            </p>
+
+            <div class="contact-item">
+              <div class="contact-item-icon" aria-hidden="true">📧</div>
+              <div class="contact-item-text">
+                <h4 data-i18n="contact_email">البريد الإلكتروني الرسمي</h4>
+                <p><a href="mailto:reayahomecare11@gmail.com" id="contact-email-link">reayahomecare11@gmail.com</a></p>
+              </div>
+            </div>
+
+            <div class="contact-item">
+              <div class="contact-item-icon" aria-hidden="true">📍</div>
+              <div class="contact-item-text">
+                <h4 data-i18n="contact_address">نطاق الخدمة</h4>
+                <p id="contact-address-text" data-i18n="contact_address_val">الفيوم، الدقهلية، الغربية، بني سويف، البحيرة</p>
+              </div>
+            </div>
+
+            <div class="contact-item">
+              <div class="contact-item-icon" aria-hidden="true">🚨</div>
+              <div class="contact-item-text">
+                <h4 data-i18n="emergency_label">طوارئ الرعاية الصحية</h4>
+                <p>الاتصال الفوري بالإسعاف المصري: <a href="tel:123"
+                    style="font-weight:700; color:var(--error);">123</a></p>
+              </div>
+            </div>
+
+            <!-- Social Links (Shown only if validly configured) -->
+            <div class="social-links" id="contact-social-links" style="display:none;">
+              <a href="https://wa.me/201040371639?text=مرحباً، أريد الاستفسار عن خدمات رعاية" class="social-link whatsapp hidden" id="whatsapp-link" aria-label="WhatsApp" target="_blank"
+                rel="noopener noreferrer">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z" />
+                  <path
+                    d="M11.998 0C5.373 0 0 5.373 0 12c0 2.116.554 4.104 1.523 5.826L0 24l6.335-1.652A11.953 11.953 0 0012 24c6.627 0 12-5.373 12-12S18.625 0 11.998 0zm.002 21.818a9.808 9.808 0 01-5.001-1.366l-.358-.213-3.761.982.998-3.654-.234-.374A9.79 9.79 0 012.182 12c0-5.414 4.402-9.818 9.818-9.818 5.415 0 9.818 4.404 9.818 9.818 0 5.415-4.403 9.818-9.818 9.818z" />
+                </svg>
+              </a>
+              <a href="#" class="social-link facebook hidden" id="facebook-link" aria-label="Facebook" target="_blank"
+                rel="noopener">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+                </svg>
+              </a>
+              <a href="#" class="social-link instagram hidden" id="instagram-link" aria-label="Instagram"
+                target="_blank" rel="noopener">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z" />
+                </svg>
+              </a>
+            </div>
+          </div>
+
+          <!-- Validated Inquiry Form -->
+          <div class="reveal">
+            <div class="card" style="box-shadow:var(--shadow-md);">
+              <div class="card-body">
+                <h3 style="margin-bottom:8px; font-size:1.3rem;" data-i18n="contact_form_title">أرسل استفسارك</h3>
+                <p style="color:var(--gray-500); margin-bottom:20px; font-size:0.9rem;" data-i18n="contact_form_desc">
+                  اكتب سؤالك وسنرد عليك.
+                </p>
+
+                <form id="home-contact-form" novalidate>
+                  <div class="form-group">
+                    <label class="form-label" for="contact-name">
+                      <span data-i18n="contact_name">الاسم بالكامل</span> <span class="required">*</span>
+                    </label>
+                    <input type="text" id="contact-name" class="form-control" data-validate="required,min:3"
+                      placeholder="أدخل اسمك الكريم" required>
+                    <div class="form-error"></div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="contact-phone">
+                      <span data-i18n="contact_phone_field">رقم الهاتف (مصري)</span> <span class="required">*</span>
+                    </label>
+                    <input type="tel" id="contact-phone" class="form-control" data-validate="required,phone"
+                      placeholder="01023456789" dir="ltr" required>
+                    <div class="form-error"></div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="contact-subject" data-i18n="contact_subject">موضوع الاستفسار</label>
+                    <select id="contact-subject" class="form-control">
+                      <option value="inquiry" data-i18n="contact_subj_general">استفسار عام عن الخدمات</option>
+                      <option value="nurse" data-i18n="contact_subj_nurse">الانضمام ككادر تمريضي</option>
+                      <option value="booking" data-i18n="contact_subj_booking">مساعدة في حجز زيارة</option>
+                      <option value="feedback" data-i18n="contact_subj_complaint">اقتراح أو ملاحظة</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="contact-msg">
+                      <span data-i18n="contact_message">نص الرسالة أو الاستفسار</span> <span class="required">*</span>
+                    </label>
+                    <textarea id="contact-msg" rows="3" class="form-control" data-validate="required,min:10"
+                      placeholder="اكتب تفاصيل طلبك أو استفسارك هنا..." required></textarea>
+                    <div class="form-error"></div>
+                  </div>
+
+                  <button type="submit" class="btn btn-primary w-full" id="contact-submit-btn" data-i18n="contact_send">
+                    إرسال الاستفسار
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+       CTA SECTION
+  ══════════════════════════════════════ -->
+    <section class="section" style="background:white; border-top:1px solid var(--gray-100);" aria-label="دعوة للانضمام">
+      <div class="container">
+        <div style="max-width:700px; margin:0 auto; text-align:center;">
+          <h2 style="font-size:1.8rem; margin-bottom:12px;" data-i18n="cta_nurse_title">هل أنت ممرض/ة مؤهل/ة؟</h2>
+          <p style="color:var(--gray-500); margin-bottom:24px; line-height:1.8;" data-i18n="cta_nurse_desc">
+            انضم لشبكة رعايه، وقدّم الرعاية في محافظتك، وزد دخلك.
+          </p>
+          <div style="display:flex; gap:16px; justify-content:center; flex-wrap:wrap;">
+            <a href="pages/register.html?type=nurse" class="btn btn-primary" id="cta-nurse-btn"
+              data-i18n="cta_join_nurse">
+              🏥 انضم ككادر تمريضي الآن
+            </a>
+            <a href="pages/register.html?type=patient" class="btn btn-outline" id="cta-patient-btn"
+              data-i18n="cta_join_patient">
+              👤 سجّل كمريض
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ══════════════════════════════════════
+     FOOTER
+══════════════════════════════════════ -->
+  <footer class="footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="footer-logo">
+            <div class="logo-icon" aria-hidden="true">🏥</div>
+            <span class="brand-text">رعايه</span>
+          </div>
+          <p class="footer-desc" data-i18n="footer_desc">
+            منصة رعايه تربط المرضى بممرضين مؤهلين لرعاية منزلية آمنة.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4 data-i18n="footer_services">الخدمات التمريضية</h4>
+          <nav class="footer-links" aria-label="روابط الخدمات">
+            <a href="pages/book.html?category=الجروح+والغيارات" class="footer-link" data-i18n="service_wound">رعاية
+              الجروح</a>
+            <a href="pages/book.html?category=الحقن+وسحب+العينات" class="footer-link"
+              data-i18n="service_injection">الحقن والأدوية</a>
+            <a href="pages/book.html?q=كبار+السن" class="footer-link" data-i18n="service_elderly">رعاية
+              كبار السن</a>
+            <a href="pages/book.html?q=ما+بعد+العمليات" class="footer-link"
+              data-i18n="service_postop">ما بعد العمليات</a>
+            <a href="pages/book.html?q=الأم+وحديثي+الولادة" class="footer-link"
+              data-i18n="service_baby">رعاية الأطفال</a>
+          </nav>
+        </div>
+
+        <div class="footer-col">
+          <h4 data-i18n="footer_useful_links">روابط هامة</h4>
+          <nav class="footer-links" aria-label="روابط هامة">
+            <a href="#hero" class="footer-link" data-i18n="nav_home">الرئيسية</a>
+            <a href="pages/about.html" class="footer-link">من نحن</a>
+            <a href="pages/nurses.html" class="footer-link" data-i18n="nav_nurses">الممرضون</a>
+            <a href="pages/physiotherapists.html" class="footer-link" data-i18n="nav_physiotherapists">العلاج الطبيعي</a>
+            <a href="pages/faq.html" class="footer-link" data-i18n="nav_faq">الأسئلة الشائعة</a>
+            <a href="#contact" class="footer-link" data-i18n="nav_contact">تواصل معنا</a>
+            <a href="pages/book.html" class="footer-link" data-i18n="hero_book_nurse">احجز ممرضاً</a>
+          </nav>
+        </div>
+
+        <div class="footer-col">
+          <h4 data-i18n="footer_account">الحساب والسياسات</h4>
+          <nav class="footer-links" aria-label="روابط الحساب والسياسات">
+            <a href="pages/login.html" class="footer-link" data-i18n="nav_login">تسجيل الدخول</a>
+            <a href="pages/register.html" class="footer-link" data-i18n="nav_register">إنشاء حساب</a>
+            <a href="pages/patient-dashboard.html" class="footer-link" data-i18n="patient_dashboard">لوحة المريض</a>
+            <a href="pages/nurse-dashboard.html" class="footer-link" data-i18n="nurse_dashboard">لوحة الممرض</a>
+            <a href="pages/cancellation.html" class="footer-link">سياسة الإلغاء والاسترداد</a>
+            <a href="pages/privacy.html" class="footer-link" data-i18n="footer_privacy">سياسة الخصوصية</a>
+          </nav>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div class="footer-bottom-left">
+           <span id="footer-year">2026</span> منصة رعايه. <span data-i18n="footer_rights">جميع الحقوق محفوظة.</span>
+        </div>
+        <div class="footer-bottom-right">
+          <a href="pages/about.html">من نحن</a>
+          <a href="pages/cancellation.html">سياسة الإلغاء</a>
+          <a href="pages/privacy.html" data-i18n="footer_privacy">سياسة الخصوصية</a>
+          <a href="pages/terms.html" data-i18n="footer_terms">الشروط والأحكام</a>
+        </div>
+      </div>
+    </div>
+    
+<!-- قائمة تواصل موحدة في أقصى اليسار أسفل الشاشة -->
+<div class="reaya-contact-dock" id="reaya-contact-dock" dir="rtl">
+  <div class="reaya-contact-menu" id="reaya-contact-menu" aria-hidden="true">
+    <a href="https://wa.me/201040371639?text=مرحباً، أريد الاستفسار عن خدمات رعاية" class="reaya-contact-item reaya-whatsapp" target="_blank" rel="noopener noreferrer" aria-label="واتساب" title="واتساب">
+      <i class="fa-brands fa-whatsapp" aria-hidden="true"></i><span>واتساب</span>
+    </a>
+    <a href="https://www.facebook.com/share/1CcDC3kHQy/" class="reaya-contact-item reaya-facebook" target="_blank" rel="noopener noreferrer" aria-label="فيسبوك" title="فيسبوك">
+      <i class="fa-brands fa-facebook-f" aria-hidden="true"></i><span>فيسبوك</span>
+    </a>
+    <a href="https://www.instagram.com/re3aya.eg?exln=bXB3OWpmMnpkNXpl" class="reaya-contact-item reaya-instagram" target="_blank" rel="noopener noreferrer" aria-label="إنستجرام" title="إنستجرام">
+      <i class="fa-brands fa-instagram" aria-hidden="true"></i><span>إنستجرام</span>
+    </a>
+  </div>
+  <button type="button" class="reaya-contact-toggle" id="reaya-contact-toggle" aria-label="فتح وسائل التواصل" aria-expanded="false" aria-controls="reaya-contact-menu" title="تواصل معنا">
+    <i class="fa-solid fa-comments" aria-hidden="true"></i>
+  </button>
+</div>
+
+<style>
+  .reaya-contact-dock {
+    position: fixed !important;
+    left: 30px !important;
+    right: auto !important;
+    bottom: 30px !important;
+    z-index: 2147483647 !important;
+    display: flex !important;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    direction: ltr;
+  }
+  .reaya-contact-toggle {
+    box-sizing: border-box !important;
+    width: 64px !important;
+    height: 64px !important;
+    min-width: 64px !important;
+    min-height: 64px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    aspect-ratio: 1 / 1 !important;
+    background: #2878B5 !important;
+    color: #fff !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 25px !important;
+    line-height: 1 !important;
+    cursor: pointer !important;
+    box-shadow: 0 5px 18px rgba(0,0,0,.24) !important;
+    transition: transform .2s ease, background .2s ease;
+  }
+  .reaya-contact-toggle:hover { transform: scale(1.07); background: #17649e !important; }
+  .reaya-contact-menu {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(10px);
+    transition: opacity .2s ease, transform .2s ease, visibility .2s ease;
+  }
+  .reaya-contact-dock.is-open .reaya-contact-menu {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+  .reaya-contact-item {
+    min-width: 142px;
+    min-height: 44px;
+    padding: 8px 13px;
+    border-radius: 24px;
+    color: #fff !important;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    text-decoration: none !important;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: 0 3px 12px rgba(0,0,0,.2);
+  }
+  .reaya-contact-item i { width: 20px; text-align: center; font-size: 19px; }
+  .reaya-whatsapp { background: #25D366; }
+  .reaya-facebook { background: #1877F2; }
+  .reaya-instagram { background: linear-gradient(45deg,#FEDA75,#FA7E1E,#D62976,#962FBF,#4F5BD5); }
+  @media (max-width: 600px) {
+    .reaya-contact-dock { left: 22px !important; right: auto !important; bottom: 22px !important; }
+    .reaya-contact-toggle {
+      width: 58px !important; height: 58px !important;
+      min-width: 58px !important; min-height: 58px !important;
+      aspect-ratio: 1 / 1 !important; border-radius: 50% !important;
+      padding: 0 !important; font-size: 23px !important;
+    }
+  }
+  /* إخفاء الأزرار القديمة حتى لا تتكرر */
+  .reaya-social-icons, a.floating-whatsapp { display: none !important; }
+
+/* الصفحة الرئيسية: أيقونات التواصل دوائر منفصلة بدون أشرطة */
+#reaya-contact-dock .reaya-contact-menu { align-items: flex-start !important; }
+#reaya-contact-dock .reaya-contact-item {
+  width: 50px !important; height: 50px !important;
+  min-width: 50px !important; min-height: 50px !important;
+  padding: 0 !important; border-radius: 50% !important;
+  display: flex !important; align-items: center !important;
+  justify-content: center !important;
+}
+#reaya-contact-dock .reaya-contact-item span { display: none !important; }
+#reaya-contact-dock .reaya-contact-item i { width: auto !important; font-size: 23px !important; }
+
+</style>
+
+<script>
+  (() => {
+    const dock = document.getElementById('reaya-contact-dock');
+    const toggle = document.getElementById('reaya-contact-toggle');
+    const menu = document.getElementById('reaya-contact-menu');
+    if (!dock || !toggle || !menu || dock.dataset.ready === 'true') return;
+    dock.dataset.ready = 'true';
+    const closeMenu = () => {
+      dock.classList.remove('is-open');
+      toggle.setAttribute('aria-expanded', 'false');
+      menu.setAttribute('aria-hidden', 'true');
+      toggle.setAttribute('aria-label', 'فتح وسائل التواصل');
+      toggle.innerHTML = '<i class="fa-solid fa-comments" aria-hidden="true"></i>';
+    };
+    toggle.addEventListener('click', () => {
+      const opening = !dock.classList.contains('is-open');
+      dock.classList.toggle('is-open', opening);
+      toggle.setAttribute('aria-expanded', String(opening));
+      menu.setAttribute('aria-hidden', String(!opening));
+      toggle.setAttribute('aria-label', opening ? 'إغلاق وسائل التواصل' : 'فتح وسائل التواصل');
+      toggle.innerHTML = opening
+        ? '<i class="fa-solid fa-xmark" aria-hidden="true"></i>'
+        : '<i class="fa-solid fa-comments" aria-hidden="true"></i>';
+    });
+    document.addEventListener('click', event => {
+      if (!dock.contains(event.target)) closeMenu();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') closeMenu();
+    });
+  })();
+</script>
+
+  </footer>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/egypt-locations.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/i18n.js?v=20261212-fix2"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/reviews.js"></script>
+  <script>
+    const Auth = window.Auth;
+    const DB = window.DB;
+
+    // ── Set Year ──
+    document.getElementById('footer-year').textContent = new Date().getFullYear();
+
+    // ── Language Toggle ──
+        document.addEventListener('langChanged', () => updateLangDependentContent());
+
+    function updateLangDependentContent() {
+      const isAr = window.i18n ? window.i18n.currentLang === 'ar' : true;
+      const viewAllBtn = document.getElementById('view-all-nurses');
+      if (viewAllBtn) {
+        viewAllBtn.textContent = isAr ? 'عرض جميع الممرضين ←' : 'View All Nurses →';
+      }
+    }
+
+    // ── Check Auth State (Robust: never hides booking buttons) ──
+    async function checkAuthState() {
+      if (!Auth || typeof Auth.getUserProfile !== 'function') return;
+      try {
+        const profile = await Auth.getUserProfile();
+        if (profile) {
+          // Hide only navbar/mobile login and register buttons
+          ['nav-login-link', 'nav-register-link', 'mobile-login-link', 'mobile-register-link'].forEach(id => {
+            document.getElementById(id)?.classList.add('hidden');
+          });
+
+          // Configure Dashboard buttons
+          const targetDashboard = profile.role === 'nurse' ? 'pages/nurse-dashboard.html' : 'pages/patient-dashboard.html';
+
+          const dashBtn = document.getElementById('nav-dashboard-btn');
+          if (dashBtn) {
+            dashBtn.classList.remove('hidden');
+            dashBtn.href = targetDashboard;
+          }
+
+          const mobileDash = document.getElementById('mobile-dashboard-link');
+          if (mobileDash) {
+            mobileDash.classList.remove('hidden');
+            mobileDash.href = targetDashboard;
+          }
+
+          // Profile Button in Navbar
+          let profileBtn = document.getElementById('nav-profile-btn');
+          if (!profileBtn && dashBtn?.parentNode) {
+            profileBtn = document.createElement('a');
+            profileBtn.id = 'nav-profile-btn';
+            profileBtn.href = 'pages/profile.html';
+            profileBtn.className = 'btn btn-ghost btn-sm';
+            profileBtn.textContent = profile.role === 'nurse' ? '👨‍⚕️ حسابي' : '👤 حسابي';
+            dashBtn.parentNode.insertBefore(profileBtn, dashBtn.nextSibling);
+          } else if (profileBtn) {
+            profileBtn.classList.remove('hidden');
+          }
+
+          // Logout Button
+          const logoutBtn = document.getElementById('nav-logout-btn');
+          if (logoutBtn) {
+            logoutBtn.classList.remove('hidden');
+            logoutBtn.onclick = async () => {
+              await Auth.signOut();
+              window.location.reload();
+            };
+          }
+
+          // Hero book button: adapt to logged-in user role
+          const heroBookBtn = document.getElementById('hero-book-btn');
+          if (heroBookBtn) {
+            if (profile.role === 'nurse') {
+              heroBookBtn.href = 'pages/nurse-dashboard.html';
+              heroBookBtn.textContent = '📋 لوحة الممرض';
+            } else {
+              heroBookBtn.href = 'pages/nurses.html';
+              heroBookBtn.textContent = '📅 احجز ممرضاً';
+            }
+          }
+
+          // CTA buttons
+          const ctaNurse = document.getElementById('cta-nurse-btn');
+          const ctaPatient = document.getElementById('cta-patient-btn');
+          if (profile.role === 'nurse') {
+            if (ctaNurse) {
+              ctaNurse.href = 'pages/nurse-dashboard.html';
+              ctaNurse.textContent = '📋 الانتقال إلى لوحة الممرض';
+            }
+            if (ctaPatient) ctaPatient.classList.add('hidden');
+          } else {
+            if (ctaPatient) {
+              ctaPatient.href = 'pages/patient-dashboard.html';
+              ctaPatient.textContent = '📋 متابعة حجوزاتي';
+            }
+          }
+        }
+      } catch (err) {
+        // User is visitor - default state is preserved
+      }
+    }
+
+    // ── Load Featured Nurses (Safe DOM Construction: NO XSS) ──
+    async function loadFeaturedNurses() {
+      const container = document.getElementById('featured-nurses');
+      if (!container) return;
+
+      try {
+        if (!DB || typeof DB.getVerifiedNurses !== 'function') {
+          throw new Error('Database service not available');
+        }
+
+        const nurses = await DB.getVerifiedNurses();
+        const featured = (nurses || []).slice(0, 6);
+
+        // Clear container safely
+        container.textContent = '';
+
+        if (featured.length === 0) {
+          const emptyBox = document.createElement('div');
+          emptyBox.className = 'empty-state';
+          emptyBox.style.cssText = 'grid-column: 1/-1; text-align:center; padding:50px 20px; background:white; border-radius:var(--radius-lg); box-shadow:var(--shadow-sm);';
+
+          const icon = document.createElement('div');
+          icon.style.cssText = 'font-size:3rem; margin-bottom:12px;';
+          icon.textContent = '👩‍⚕️';
+          emptyBox.appendChild(icon);
+
+          const h3 = document.createElement('h3');
+          h3.style.cssText = 'font-size:1.2rem; margin-bottom:8px;';
+          h3.textContent = i18n.t('no_data');
+          emptyBox.appendChild(h3);
+
+          const p = document.createElement('p');
+          p.style.cssText = 'color:var(--gray-500); max-width:400px; margin:0 auto 16px;';
+          p.textContent = i18n.currentLang === 'ar'
+            ? 'لا يوجد ممرضون متاحون حالياً. يمكنك الانضمام والتسجيل ككادر تمريضي.'
+            : 'No nurses available right now. You can register as a nursing provider.';
+          emptyBox.appendChild(p);
+
+          const joinLink = document.createElement('a');
+          joinLink.href = 'pages/register.html?type=nurse';
+          joinLink.className = 'btn btn-primary btn-sm';
+          joinLink.textContent = i18n.currentLang === 'ar' ? 'انضم ككادر تمريضي' : 'Join as Nurse';
+          emptyBox.appendChild(joinLink);
+
+          container.appendChild(emptyBox);
+          return;
+        }
+
+        featured.forEach(nurse => {
+          const name = nurse.profiles?.full_name || (i18n.currentLang === 'ar' ? 'ممرض معتمد' : 'Qualified Nurse');
+          const exp = nurse.experience_years || nurse.years_experience || 2;
+          const rate = Number(nurse.visit_price || nurse.hourly_rate || 200);
+          const spec = nurse.specialization || (Array.isArray(nurse.specialties) ? nurse.specialties[0] : (i18n.currentLang === 'ar' ? 'تمريض منزلي عام' : 'General Home Care'));
+          const gov = nurse.governorate || (nurse.profiles?.governorate || 'مصر');
+          const loc = nurse.city ? `${gov} - ${nurse.city}` : gov;
+          const priceTag = window.EgyptLocations
+            ? window.EgyptLocations.formatEGP(rate, i18n.currentLang) + (i18n.currentLang === 'ar' ? ' / زيارة' : ' / visit')
+            : `${rate} ج.م / زيارة`;
+
+          // Card wrapper
+          const card = document.createElement('div');
+          card.className = 'nurse-card reveal visible';
+
+          // Header
+          const cardHeader = document.createElement('div');
+          cardHeader.className = 'nurse-card-header';
+
+          const avatarWrapper = document.createElement('div');
+          avatarWrapper.className = 'nurse-avatar';
+          avatarWrapper.style.overflow = 'hidden';
+
+          const avatarUrl = nurse.profiles?.avatar_url;
+          if (avatarUrl && (avatarUrl.startsWith('https://') || avatarUrl.startsWith('http://') || avatarUrl.startsWith('data:image/'))) {
+            const img = document.createElement('img');
+            img.src = avatarUrl;
+            img.alt = name;
+            img.style.cssText = 'width:100%; height:100%; object-fit:cover;';
+            img.loading = 'lazy';
+            avatarWrapper.appendChild(img);
+          } else {
+            const emojiSpan = document.createElement('span');
+            emojiSpan.style.cssText = 'font-size:2.5rem; display:flex; align-items:center; justify-content:center; width:100%; height:100%;';
+            emojiSpan.textContent = '👩‍⚕️';
+            avatarWrapper.appendChild(emojiSpan);
+          }
+          cardHeader.appendChild(avatarWrapper);
+
+          const nameEl = document.createElement('h3');
+          nameEl.style.cssText = 'color:white; font-size:1.1rem; margin-bottom:4px;';
+          nameEl.textContent = name;
+          cardHeader.appendChild(nameEl);
+
+          // Verification Badge (Only if verified in DB)
+          if (nurse.verified === true || nurse.is_verified === true) {
+            const badge = document.createElement('div');
+            badge.className = 'nurse-verified-badge';
+            badge.style.margin = '0 auto';
+            badge.textContent = i18n.currentLang === 'ar' ? '✓ تم التحقق من الهوية' : '✓ ID Verified';
+            cardHeader.appendChild(badge);
+          } else {
+            const badge = document.createElement('div');
+            badge.className = 'badge badge-primary';
+            badge.style.cssText = 'margin:0 auto; background:rgba(255,255,255,0.25); color:white;';
+            badge.textContent = i18n.currentLang === 'ar' ? 'كادر مسجل' : 'Registered';
+            cardHeader.appendChild(badge);
+          }
+          card.appendChild(cardHeader);
+
+          // Body
+          const cardBody = document.createElement('div');
+          cardBody.className = 'nurse-card-body';
+
+          // Meta (Experience & Rating)
+          const metaRow = document.createElement('div');
+          metaRow.style.cssText = 'display:flex; justify-content:space-between; margin-bottom:8px;';
+
+          const expSpan = document.createElement('span');
+          expSpan.style.cssText = 'font-size:0.875rem; color:var(--gray-500);';
+          expSpan.textContent = `${i18n.currentLang === 'ar' ? 'الخبرة:' : 'Experience:'} ${exp} ${i18n.currentLang === 'ar' ? 'سنوات' : 'yrs'}`;
+          metaRow.appendChild(expSpan);
+
+          if (nurse.rating || nurse.average_rating) {
+            const starSpan = document.createElement('span');
+            starSpan.style.cssText = 'font-size:0.875rem; color:var(--warning); font-weight:700;';
+            starSpan.textContent = `⭐ ${Number(nurse.rating || nurse.average_rating).toFixed(1)}`;
+            metaRow.appendChild(starSpan);
+          } else {
+            const noReviewSpan = document.createElement('span');
+            noReviewSpan.style.cssText = 'font-size:0.78rem; color:var(--gray-400);';
+            noReviewSpan.textContent = i18n.currentLang === 'ar' ? 'عضو جديد' : 'New Member';
+            metaRow.appendChild(noReviewSpan);
+          }
+          cardBody.appendChild(metaRow);
+
+          // Location
+          const locDiv = document.createElement('div');
+          locDiv.style.cssText = 'font-size:0.82rem; color:var(--gray-600); margin-bottom:10px;';
+          locDiv.textContent = `📍 ${loc}`;
+          cardBody.appendChild(locDiv);
+
+          // Price
+          const priceDiv = document.createElement('div');
+          priceDiv.style.cssText = 'font-size:0.95rem; font-weight:700; color:var(--primary); margin-bottom:12px;';
+          priceDiv.textContent = priceTag;
+          cardBody.appendChild(priceDiv);
+
+          // Specialty
+          const specDiv = document.createElement('div');
+          specDiv.style.marginBottom = '16px';
+          const specBadge = document.createElement('span');
+          specBadge.className = 'badge badge-primary';
+          specBadge.textContent = spec;
+          specDiv.appendChild(specBadge);
+          cardBody.appendChild(specDiv);
+
+          // Book Link
+          const bookLink = document.createElement('a');
+          const nurseId = encodeURIComponent(nurse.user_id || nurse.id || '');
+          bookLink.href = `pages/book.html?nurse=${nurseId}`;
+          bookLink.className = 'btn btn-primary w-full';
+          bookLink.style.display = 'block';
+          bookLink.style.textAlign = 'center';
+          bookLink.textContent = i18n.currentLang === 'ar' ? '📅 احجز زيارة' : '📅 Book Visit';
+          cardBody.appendChild(bookLink);
+
+          card.appendChild(cardBody);
+          container.appendChild(card);
+        });
+      } catch (err) {
+        console.error('Failed to load featured nurses:', err);
+        container.textContent = '';
+        const errBox = document.createElement('div');
+        errBox.className = 'empty-state';
+        errBox.style.cssText = 'grid-column: 1/-1; text-align:center; padding:40px 20px; background:white; border-radius:var(--radius-lg); box-shadow:var(--shadow-sm);';
+
+        const icon = document.createElement('div');
+        icon.style.cssText = 'font-size:2.5rem; margin-bottom:10px;';
+        icon.textContent = 'ℹ️';
+        errBox.appendChild(icon);
+
+        const p1 = document.createElement('p');
+        p1.style.cssText = 'color:var(--gray-700); font-weight:600;';
+        p1.textContent = i18n.currentLang === 'ar' ? 'يمكنك تصفح قائمة الممرضين والبحث حسب المحافظة' : 'You can browse the nurses catalog by governorate';
+        errBox.appendChild(p1);
+
+        const nursesLink = document.createElement('a');
+        nursesLink.href = 'pages/nurses.html';
+        nursesLink.className = 'btn btn-outline btn-sm';
+        nursesLink.style.marginTop = '12px';
+        nursesLink.textContent = i18n.currentLang === 'ar' ? 'دليل الممرضين' : 'Nurses Directory';
+        errBox.appendChild(nursesLink);
+
+        container.appendChild(errBox);
+      }
+    }
+
+    // ── Load Authentic Reviews (real rows from the reviews table) ──
+    // كان الاستعلام يضمّن جدول profiles غير المقروء للزائر، فيفشل الطلب كله
+    // ولا يظهر أي تقييم. الآن نقرأ من js/reviews.js ونعرض البيانات الحقيقية.
+    async function loadReviews() {
+      const container = document.getElementById('homepage-reviews');
+      if (!container) return;
+
+      try {
+        const all = window.CareReviews ? await window.CareReviews.load() : [];
+        const reviews = all.slice(0, 3);
+
+        container.textContent = '';
+
+        if (reviews.length === 0) {
+          const emptyState = document.createElement('div');
+          emptyState.className = 'empty-state';
+          emptyState.style.cssText = 'grid-column: 1/-1; text-align:center; padding:40px 20px; background:white; border-radius:var(--radius-lg); box-shadow:var(--shadow-sm);';
+
+          const starIcon = document.createElement('div');
+          starIcon.style.cssText = 'font-size:2.5rem; margin-bottom:8px;';
+          starIcon.textContent = '⭐';
+          emptyState.appendChild(starIcon);
+
+          const h3 = document.createElement('h3');
+          h3.style.cssText = 'font-size:1.15rem; margin-bottom:6px; color:var(--gray-800);';
+          h3.textContent = i18n.currentLang === 'ar' ? 'تقييمات واقعية وموثقة' : 'Verified Authentic Reviews';
+          emptyState.appendChild(h3);
+
+          const p = document.createElement('p');
+          p.style.cssText = 'color:var(--gray-500); max-width:520px; margin:0 auto; font-size:0.92rem; line-height:1.7;';
+          p.textContent = i18n.currentLang === 'ar'
+            ? 'تُنشر التقييمات تلقائياً من قبل المرضى المسجلين بعد إتمام الزيارات المنزلية لضمان الشفافية والمصداقية التامة.'
+            : 'Reviews are published automatically by registered patients following completed home visits for full transparency.';
+          emptyState.appendChild(p);
+
+          container.appendChild(emptyState);
+          return;
+        }
+
+        reviews.forEach(r => {
+          const card = document.createElement('div');
+          card.className = 'review-card reveal visible';
+
+          const starDiv = document.createElement('div');
+          starDiv.className = 'review-stars';
+          starDiv.textContent = '⭐'.repeat(r.rating);
+          card.appendChild(starDiv);
+
+          const textP = document.createElement('p');
+          textP.className = 'review-text';
+          textP.textContent = r.comment
+            ? `"${r.comment}"`
+            : (i18n.currentLang === 'ar' ? 'تقييم من زيارة منزلية مكتملة.' : 'Rated after a completed home visit.');
+          card.appendChild(textP);
+
+          const authorDiv = document.createElement('div');
+          authorDiv.className = 'review-author';
+
+          const avatar = document.createElement('div');
+          avatar.className = 'review-avatar';
+          avatar.textContent = 'م';
+          authorDiv.appendChild(avatar);
+
+          const metaDiv = document.createElement('div');
+          const nameDiv = document.createElement('div');
+          nameDiv.className = 'review-name';
+          nameDiv.textContent = i18n.currentLang === 'ar' ? 'مريض موثّق' : 'Verified patient';
+          metaDiv.appendChild(nameDiv);
+
+          if (r.created_at) {
+            const dateDiv = document.createElement('div');
+            dateDiv.className = 'review-date';
+            dateDiv.textContent = new Date(r.created_at).toLocaleDateString(i18n.currentLang === 'ar' ? 'ar-EG' : 'en-US');
+            metaDiv.appendChild(dateDiv);
+          }
+          authorDiv.appendChild(metaDiv);
+
+          card.appendChild(authorDiv);
+          container.appendChild(card);
+        });
+      } catch (err) {
+        console.warn('Reviews notice:', err);
+      }
+    }
+
+    // ── Platform Metrics (Truthful: replaces fake 5000+ / 4.9) ──
+    async function loadPlatformStats() {
+      try {
+        const sb = window.getSupabase ? window.getSupabase() : null;
+        let nurses = [];
+        let physios = [];
+
+        if (sb) {
+          // public_nurses و public_physiotherapists هما العرضان المسموح للزائر بقراءتهما
+          const [nurseRes, physioRes] = await Promise.all([
+            sb.from('public_nurses').select('governorate').eq('verified', true).eq('is_active', true),
+            sb.from('public_physiotherapists').select('governorate').limit(200)
+          ]);
+          if (!nurseRes.error && Array.isArray(nurseRes.data)) nurses = nurseRes.data;
+          if (!physioRes.error && Array.isArray(physioRes.data)) physios = physioRes.data;
+        }
+
+        const statNursesEl = document.getElementById('stat-nurses');
+        if (statNursesEl) {
+          statNursesEl.textContent = nurses.length > 0 ? `${nurses.length}` : 'نخبة';
+        }
+
+        // عدد المحافظات المغطاة = قائمة التغطية الرسمية (مصدر واحد: js/egypt-locations.js)
+        const statGovEl = document.getElementById('stat-patients');
+        if (statGovEl) {
+          const govs = (window.EgyptLocations && window.EgyptLocations.getGovernorates)
+            ? window.EgyptLocations.getGovernorates()
+            : null;
+          statGovEl.textContent = String(Array.isArray(govs) && govs.length ? govs.length : 5);
+        }
+      } catch (e) {
+        // Keep initial truthful fallback
+      }
+    }
+
+    // ── رقم خدمة العملاء الموحد (مصدره js/config.js) ──
+    function applySupportNumber() {
+      const cfg = window.CARENEST_CONFIG || {};
+      const phone = (cfg.app && cfg.app.support && cfg.app.support.phone) || '';
+      if (!phone) return;
+      document.querySelectorAll('[data-support-phone]').forEach(el => {
+        if (el.tagName === 'A') el.href = 'tel:' + String(phone).replace(/\s+/g, '');
+        const label = el.querySelector('[data-support-label]');
+        if (label) label.textContent = phone;
+      });
+    }
+
+    // ── Social Media Configuration (Hides unconfigured links) ──
+    function applySocialLinks() {
+      const config = window.CARENEST_CONFIG?.social || {};
+      let hasAnyValid = false;
+
+      const links = [
+        { id: 'whatsapp-link', url: config.whatsapp },
+        { id: 'facebook-link', url: config.facebook },
+        { id: 'instagram-link', url: config.instagram },
+      ];
+
+      links.forEach(({ id, url }) => {
+        const el = document.getElementById(id);
+        if (el) {
+          if (url && typeof url === 'string' && url.trim().length > 5 && !url.includes('YOUR_') && !url.includes('000000000')) {
+            if (id === 'whatsapp-link' && !url.trim().startsWith('http')) {
+              el.href = `https://wa.me/${url.replace(/\D/g, '')}?text=${encodeURIComponent('مرحباً، أريد الاستفسار عن خدمات رعاية')}`;
+            } else {
+              el.href = url.trim();
+            }
+            el.classList.remove('hidden');
+            hasAnyValid = true;
+          } else {
+            el.classList.add('hidden');
+          }
+        }
+      });
+
+      // الأيقونات العائمة على اليسار (reaya-social-icons) تُغطي هذا الغرض
+      // نُخفي مجموعة الفوتر دائمًا لتجنب التكرار
+      const wrapper = document.getElementById('contact-social-links');
+      if (wrapper) {
+        wrapper.style.display = 'none';
+      }
+    }
+
+    // ── Validated Inquiry Form ──
+function initInquiryForm() {
+  const form = document.getElementById('home-contact-form');
+
+  if (!form) {
+    console.warn('Contact form was not found.');
+    return;
+  }
+
+  // Prevent registering the same event more than once.
+  if (form.dataset.initialized === 'true') return;
+  form.dataset.initialized = 'true';
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+
+    if (window.Validator && !window.Validator.validate(form)) {
+      return;
+    }
+
+    const submitBtn = document.getElementById('contact-submit-btn');
+    const name = document.getElementById('contact-name')?.value.trim() || '';
+    const phone = document.getElementById('contact-phone')?.value.trim() || ''; 
+    const email = document.getElementById('contact-email')?.value.trim() || '';
+    const subject = document.getElementById('contact-subject')?.value || 'inquiry';
+    const message = document.getElementById('contact-msg')?.value.trim() || '';
+
+    if (!name || !phone || !message) {
+      alert('من فضلك املأ الاسم ورقم الهاتف والرسالة.');
+      return;
+    }
+
+    let loadingStarted = false;
+
+    try {
+      if (submitBtn && typeof window.setButtonLoading === 'function') {
+        window.setButtonLoading(submitBtn, true);
+        loadingStarted = true;
+      } else if (submitBtn) {
+        submitBtn.disabled = true;
+      }
+
+      const client =
+        window.ReayaSupabase?.client ||
+        window.supabaseClient ||
+        (typeof window.getSupabase === 'function'
+          ? window.getSupabase()
+          : null);
+
+      if (!client || typeof client.from !== 'function') {
+        throw new Error('Supabase client is not available.');
+      }
+
+      const { error } = await client
+        .from('contact_messages')
+        .insert({
+          sender_name: name,
+          sender_phone: phone,
+          sender_email: email || null,
+          subject: subject || 'inquiry',
+          message: message,
+          status: 'new'
+        });
+
+      if (error) {
+        throw error;
+      }
+
+      form.reset();
+
+      if (window.Validator &&
+          typeof window.Validator.clearErrors === 'function') {
+        window.Validator.clearErrors(form);
+      }
+
+      const isArabic =
+        !window.i18n || window.i18n.currentLang === 'ar';
+
+      if (window.Toast &&
+          typeof window.Toast.success === 'function') {
+        window.Toast.success(
+          isArabic
+            ? 'تم استلام رسالتك، وسنرد عليك في أقرب وقت.'
+            : 'Your message has been saved successfully.'
+        );
+      } else {
+        alert(
+          isArabic
+            ? 'تم حفظ رسالتك بنجاح.'
+            : 'Your message has been saved successfully.'
+        );
+      }
+
+    } catch (error) {
+      console.error('Contact form submission failed:', error);
+
+      alert(
+        'لم نتمكن من حفظ الرسالة. افتح Console وابعتلي الخطأ الجديد.'
+      );
+
+    } finally {
+      if (submitBtn) {
+        if (loadingStarted &&
+            typeof window.setButtonLoading === 'function') {
+          window.setButtonLoading(submitBtn, false);
+        } else {
+          submitBtn.disabled = false;
+        }
+      }
+    }
+  });
+}
+
+    // ── Execution Flow ──
+    checkAuthState();
+    loadFeaturedNurses();
+    loadReviews();
+    loadPlatformStats();
+    applySupportNumber();
+    applySocialLinks();
+    initInquiryForm();
+
+    document.addEventListener('langChanged', () => {
+      loadFeaturedNurses();
+      loadReviews();
+      updateLangDependentContent();
+    });
+ </script>
+  <script src="js/whatsapp.js"></script>
+</body>

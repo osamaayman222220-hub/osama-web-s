@@ -1,0 +1,25 @@
+# robots.txt for CareNest | رعايه
+User-agent: *
+Allow: /
+Allow: /index.html
+Allow: /pages/nurses.html
+Allow: /pages/physiotherapists.html
+Allow: /pages/faq.html
+Allow: /pages/about.html
+Allow: /pages/privacy.html
+Allow: /pages/terms.html
+Allow: /pages/cancellation.html
+Allow: /pages/login.html
+Allow: /pages/register.html
+
+# Disallow private dashboards and auth-only pages
+Disallow: /pages/admin-dashboard.html
+Disallow: /pages/nurse-dashboard.html
+Disallow: /pages/physiotherapist-dashboard.html
+Disallow: /pages/patient-dashboard.html
+Disallow: /pages/profile.html
+Disallow: /pages/book.html
+Disallow: /pages/payment.html
+Disallow: /pages/reset-password.html
+
+Sitemap: https://osamaayman222220-hub.github.io/osama-web-s/sitemap.xml

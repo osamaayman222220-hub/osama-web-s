@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+
+  <!-- Security: GitHub Pages لا يدعم ملف _headers، لذلك سياسة الأمان الفعلية تُطبَّق هنا.
+       frame-ancestors لا يعمل داخل meta؛ منع التضمين في iframe يحتاج استضافة تدعم الرؤوس. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://nominatim.openstreetmap.org; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org; frame-src 'self' https://*.supabase.co blob:; form-action 'self'">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%A5%3C/text%3E%3C/svg%3E">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الدفع | رعايه CareNest</title>
+  <!-- Social sharing (absolute URLs) -->
+  <link rel="canonical" href="https://osamaayman222220-hub.github.io/osama-web-s/pages/payment.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="رعايه CareNest">
+  <meta property="og:locale" content="ar_EG">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:url" content="https://osamaayman222220-hub.github.io/osama-web-s/pages/payment.html">
+  <meta property="og:title" content="الدفع - رعاية">
+  <meta property="og:description" content="إتمام دفع زيارة رعايه.">
+  <meta property="og:image" content="https://osamaayman222220-hub.github.io/osama-web-s/assets/hero-nurse.jpg">
+  <meta property="og:image:secure_url" content="https://osamaayman222220-hub.github.io/osama-web-s/assets/hero-nurse.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1536">
+  <meta property="og:image:height" content="1024">
+  <meta property="og:image:alt" content="ممرضة من رعايه CareNest في زيارة منزلية">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="الدفع - رعاية">
+  <meta name="twitter:description" content="إتمام دفع زيارة رعايه.">
+  <meta name="twitter:image" content="https://osamaayman222220-hub.github.io/osama-web-s/assets/hero-nurse.jpg">
+  <meta name="twitter:image:alt" content="ممرضة من رعايه CareNest في زيارة منزلية">
+
+  <meta name="description" content="إتمام دفع زيارة رعايه.">
+  <!-- IBM Plex Sans Arabic: preload the two faces that paint first -->
+  <!-- Icons: Font Awesome 6.5.2, self-hosted (only the icons this site uses) -->
+  <link rel="stylesheet" href="../assets/fontawesome/css/fa-local.css">
+  <link rel="preload" href="../assets/fonts/ibm-plex-sans-arabic-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/ibm-plex-sans-arabic-arabic-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../css/main.css">
+  <style>
+    body{background:#f4f7fb}
+    .pay-wrap{max-width:760px;margin:calc(var(--nav-h) + 16px) auto 32px;padding:16px}
+    .pay-card{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:24px;margin-bottom:16px;box-shadow:0 8px 28px rgba(15,23,42,.06)}
+    .pay-title{font-size:clamp(1.25rem, 4.4vw, 1.45rem);font-weight:700;line-height:1.45;margin:0 0 8px}
+    .muted{color:#64748b;line-height:1.7}
+    .row{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid #eef2f7}
+    .row:last-child{border:0}.amount{font-size:1.35rem;color:#1678b9;font-weight:700;font-variant-numeric:tabular-nums}
+    .method-box{border:1px dashed #cbd5e1;border-radius:12px;padding:16px;margin:16px 0;line-height:1.9}
+    .form-control{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:12px}
+    .btn{display:block;width:100%;text-align:center;justify-content:center;margin-top:12px;padding:14px;border-radius:999px;border:0;background:#2788c5;color:#fff;font-weight:800;text-decoration:none;cursor:pointer}.btn:disabled{opacity:.6;cursor:wait}
+    .notice{padding:13px;border-radius:12px;background:#eff6ff;color:#1e40af;line-height:1.7}
+    .error{background:#fef2f2;color:#991b1b}.success{background:#f0fdf4;color:#166534}
+  </style>
+</head>
+<body>
+  <nav class="navbar"><div class="container"><div class="navbar-inner"><a class="navbar-brand" href="../index.html"><span class="brand-ar">رعايه</span><span class="brand-en">CareNest</span></a><div class="navbar-actions"><button class="lang-toggle" id="lang-toggle-btn" type="button">English</button></div></div></div></nav>
+  <main class="pay-wrap">
+    <section class="pay-card">
+      <h1 class="pay-title">تم تسجيل حجزك بنجاح 🎉</h1>
+      <p class="muted">أكمل الدفع من هنا.</p>
+      <div id="booking-info" class="muted">جاري تحميل تفاصيل الحجز...</div>
+    </section>
+    <section class="pay-card">
+      <h2 class="pay-title">إتمام الدفع</h2>
+      <div id="payment-content" class="muted">جاري تحميل طرق الدفع...</div>
+      <div id="payment-message" class="notice" role="status" style="display:none"></div>
+      <a class="btn btn-outline" href="patient-dashboard.html">العودة إلى لوحة تحكمي</a>
+    </section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/i18n.js?v=20261212-enfix"></script>
+  <script>
+  (async function(){
+    const $=id=>document.getElementById(id);
+    const params=new URLSearchParams(location.search);
+    const bookingId=params.get('booking');
+    const info=$('booking-info'), content=$('payment-content'), message=$('payment-message');
+    const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    function show(text,kind){message.textContent=text;message.className='notice '+(kind||'');message.style.display='block';}
+    try{
+      if(!bookingId) throw new Error('رقم الحجز غير موجود في الرابط.');
+      const user=await Auth.getUser();
+      if(!user) throw new Error('يرجى تسجيل الدخول أولاً لعرض تفاصيل الحجز.');
+      const sb=window.supabaseClient;
+      if(!sb) throw new Error('تعذر الاتصال بقاعدة البيانات.');
+      const {data:booking,error}=await sb.from('bookings')
+        .select('*')
+        .eq('id',bookingId).eq('patient_id',user.id).maybeSingle();
+      if(error) throw error;
+      if(!booking) throw new Error('الحجز غير موجود أو لا تملك صلاحية عرضه.');
+      const ref='CN-'+String(booking.id).slice(0,8).toUpperCase();
+      info.innerHTML='<div class="row"><span>الرقم المرجعي</span><strong>'+esc(ref)+'</strong></div>'+
+        '<div class="row"><span>الخدمة</span><strong>'+esc(booking.service_name||'خدمة رعاية')+'</strong></div>'+
+        '<div class="row"><span>تاريخ الزيارة</span><strong>'+esc(booking.visit_date||'—')+'</strong></div>'+
+        '<div class="row"><span>وقت الزيارة</span><strong>'+esc(booking.visit_time||'—')+'</strong></div>'+
+        '<div class="row"><span>حالة الحجز</span><strong>'+esc(booking.status||'قيد المراجعة')+'</strong></div>'+
+        '<div class="row"><span>المبلغ المطلوب</span><strong class="amount">'+esc(booking.total_price??booking.price??0)+' جنيه مصري</strong></div>';
+      const method=booking.payment_method||'cash';
+      if(method==='cash'){
+        content.innerHTML='<div class="notice success">طريقة الدفع: نقداً عند الزيارة. تم تسجيل الحجز، ولا يلزم رفع إيصال.</div>';
+        return;
+      }
+      // قراءة إعدادات الدفع العامة من إعدادات المنصة.
+      // لا نشترط is_public هنا: السياسة في القاعدة تسمح بمفاتيح محددة فقط،
+      // والشرط كان يخفي الصف إذا كانت قيمته false فيُربك المريض بلا داعٍ.
+      let settingsRow=null, settingsError=null;
+      try{
+        const res=await sb.from('platform_settings').select('value').eq('key','payment_methods').maybeSingle();
+        settingsRow=res.data; settingsError=res.error;
+      }catch(e){ settingsError=e; }
+      const methods=(settingsRow&&settingsRow.value)||{};
+      const vf=methods.vodafone_cash||{}, ip=methods.instapay||{};
+      const cfgObj=window.CARENEST_CONFIG||{};
+      const supportWa=(cfgObj.app&&cfgObj.app.support&&cfgObj.app.support.whatsapp)||(cfgObj.social&&cfgObj.social.whatsapp)||'';
+      const waHref=supportWa?('https://wa.me/'+String(supportWa).replace(/\D/g,'')+'?text='+encodeURIComponent('محتاج مساعدة في دفع الحجز '+ref)):'';
+      const showFallback=function(reason){
+        content.innerHTML='<div class="notice error">'+esc(reason)+'</div>'+
+          '<div class="method-box">ممكن كمان تدفع نقداً للممرض عند وصوله، أو كلّمنا ونجهّز لك الحجز.</div>'+
+          (waHref?'<a class="btn" href="'+waHref+'" target="_blank" rel="noopener noreferrer">💬 كلّمنا على واتساب</a>':'');
+      };
+      if(settingsError || !settingsRow){
+        showFallback('تعذّر تحميل بيانات التحويل الآن، وحجزك محفوظ باسمك.');
+        return;
+      }
+      if(method==='vodafone_cash' && (vf.enabled===false || !(vf.phone||vf.number))){
+        showFallback('فودافون كاش مش متاح للحجز دلوقتي.');
+        return;
+      }
+      if(method==='instapay' && (ip.enabled===false || !(ip.handle||ip.account))){
+        showFallback('إنستاباي مش متاح للحجز دلوقتي.');
+        return;
+      }
+      let details='';
+      if(method==='vodafone_cash'){
+        details=vf.phone||vf.number
+          ? '<div><strong>محفظة فودافون كاش الرسمية</strong><br>رقم الهاتف: <b dir="ltr">'+esc(vf.phone||vf.number)+'</b><br>اسم الحساب: '+esc(vf.name||'منصة رعاية')+'</div>'
+          : '<div class="notice error">بيانات فودافون كاش غير مضبوطة حالياً. تواصل مع الإدارة قبل التحويل.</div>';
+      }else if(method==='instapay'){
+        details=ip.handle||ip.account
+          ? '<div><strong>حساب إنستاباي الرسمي</strong><br>عنوان الدفع: <b dir="ltr">'+esc(ip.handle||ip.account)+'</b><br>اسم الحساب: '+esc(ip.name||'منصة رعاية')+'</div>'
+          : '<div class="notice error">بيانات إنستاباي غير مضبوطة حالياً. تواصل مع الإدارة قبل التحويل.</div>';
+      }else{
+        throw new Error('طريقة الدفع المسجلة غير مدعومة.');
+      }
+      content.innerHTML='<div class="method-box">'+details+'<hr><strong>المبلغ المطلوب تحويله: '+esc(booking.total_price??booking.price??0)+' جنيه مصري</strong></div>'+
+        '<label for="receipt-file"><strong>ارفع صورة أو PDF لإيصال التحويل</strong></label>'+
+        '<input id="receipt-file" class="form-control" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">'+
+        '<button id="upload-btn" class="btn btn-primary" type="button">تأكيد التحويل ورفع الإيصال</button>';
+      $('upload-btn').addEventListener('click',async()=>{
+        const file=$('receipt-file').files?.[0];
+        if(!file){show('اختار ملف الإيصال أولاً.','error');return;}
+        const btn=$('upload-btn');btn.disabled=true;btn.textContent='جاري رفع الإيصال...';
+        try{
+          await DB.submitPatientPayment(booking.id,method,file);
+          show('تم رفع الإيصال بنجاح، والدفع الآن قيد مراجعة الإدارة.','success');
+          btn.remove();$('receipt-file').disabled=true;
+        }catch(e){show('فشل رفع الإيصال: '+(e.message||'خطأ غير متوقع'),'error');btn.disabled=false;btn.textContent='إعادة المحاولة';}
+      });
+    }catch(e){
+      info.innerHTML='';content.innerHTML='';show(e.message||'تعذر تحميل بيانات الحجز.','error');
+    }
+  })();
+  </script>
+</body>
+</html>
