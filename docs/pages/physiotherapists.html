@@ -260,6 +260,7 @@
 <script src="../js/config.js"></script>
 <script src="../js/egypt-locations.js"></script>
 <script src="../js/supabase.js"></script>
+  <script src="../js/service-icons.js"></script>
 <script src="../js/auth.js"></script>
 <script src="../js/i18n.js?v=20261221-physio"></script>
 <script src="../js/utils.js"></script>
@@ -560,8 +561,9 @@
         card.className = 'physio-service-card';
 
         const icon = document.createElement('div');
-        icon.style.cssText = 'font-size:1.6rem; line-height:1;';
-        icon.textContent = service.icon || '🦽';
+        icon.style.cssText = 'font-size:1.6rem; line-height:1; color:var(--primary);';
+        // أيقونة ثابتة من Font Awesome المستضافة محلياً (بدل إيموجي قاعدة البيانات)
+        icon.innerHTML = window.ServiceIcons ? ServiceIcons.html(service) : (service.icon || '🦽');
         card.appendChild(icon);
 
         const info = document.createElement('div');

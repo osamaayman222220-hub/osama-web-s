@@ -96,6 +96,7 @@
       .service-card-select .service-icon {
         font-size: 1.35rem; width: auto !important; height: auto !important;
         background: none !important; border: 0 !important; padding: 0 !important;
+        color: var(--primary);
       }
       .service-card-select > div:last-child { width: 100%; }
       .service-card-select h4 { font-size: 0.8125rem !important; line-height: 1.35 !important; margin: 0 0 2px !important; }
@@ -332,12 +333,12 @@
         <!-- اختيار نوع الخدمة: تمريض منزلي أو علاج طبيعي -->
         <div class="provider-picker" id="provider-picker">
           <button type="button" class="provider-pick is-active" id="pick-nurse" data-provider="nurse" aria-pressed="true">
-            <span class="provider-pick-icon">🩺</span>
+            <span class="provider-pick-icon"><i class="fa-solid fa-stethoscope" aria-hidden="true"></i></span>
             <span class="provider-pick-title">تمريض منزلي</span>
             <span class="provider-pick-sub">ممرض معتمد لزيارة منزلية</span>
           </button>
           <button type="button" class="provider-pick" id="pick-physio" data-provider="physiotherapist" aria-pressed="false">
-            <span class="provider-pick-icon">🦵</span>
+            <span class="provider-pick-icon"><i class="fa-solid fa-person-walking" aria-hidden="true"></i></span>
             <span class="provider-pick-title">علاج طبيعي</span>
             <span class="provider-pick-sub">أخصائي تأهيل حركي</span>
           </button>
@@ -593,6 +594,7 @@
 <script src="../js/config.js"></script>
 <script src="../js/egypt-locations.js"></script>
 <script src="../js/supabase.js"></script>
+<script src="../js/service-icons.js"></script>
 <script src="../js/auth.js"></script>
 <script src="../js/i18n.js?v=20261212-fix2"></script>
 <script src="../js/utils.js"></script>
@@ -1127,7 +1129,7 @@
 
         container.innerHTML = list.map((s, idx) => `
         <div class="service-card-select ${idx === 0 ? 'selected' : ''}" data-id="${s.id}" data-name="${s.name_ar}" data-price="${s.base_price}">
-          <div class="service-icon">${s.icon || '🩺'}</div>
+          <div class="service-icon">${window.ServiceIcons ? ServiceIcons.html(s) : (s.icon || '🩺')}</div>
           <div>
             <h4 style="font-weight:700; font-size:0.95rem; margin-bottom:2px;">${s.name_ar}</h4>
             <div style="font-size:0.82rem; color:var(--primary); font-weight:700;">
