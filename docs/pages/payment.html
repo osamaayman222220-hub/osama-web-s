@@ -60,6 +60,8 @@
     .pay-method:hover:not(:disabled){border-color:#bcd7ef}
     .pay-method .pm-logo{height:24px;display:flex;align-items:center;justify-content:center;width:100%}
     .pay-method .pm-logo img{max-height:24px;max-width:100%;width:auto;object-fit:contain;display:block}
+    .pay-method[data-method="instapay"] .pm-logo img{max-height:16px}
+    .pay-method[data-method="cash"] .pm-logo img{max-height:22px}
     .pay-method .pm-label{font-size:.875rem;font-weight:700;color:#0f172a}
     .pay-method .pm-off{font-size:.6875rem;font-weight:600;color:#94a3b8}
     .pay-method.is-selected{border-color:#2788c5;background:#eff6ff;box-shadow:0 0 0 3px rgba(39,136,197,.12)}
@@ -71,6 +73,8 @@
     .mb-row.on{background:#eff6ff;border-radius:10px;padding:11px 10px;margin:0 -10px;border-bottom-color:transparent}
     .mb-brand{display:flex;align-items:center;gap:8px;color:#334155}
     .mb-brand img{height:15px;width:auto;display:block}
+    .mb-brand img[src*="instapay"]{height:11px}
+    .mb-brand img[src*="cash"]{height:14px}
     .mb-row strong{font-variant-numeric:tabular-nums;letter-spacing:.4px}
     .mb-acc{font-size:.8125rem;color:#64748b;margin-top:10px}
     .mb-cash{font-size:.8125rem;color:#475569;margin-top:10px;padding-top:10px;border-top:1px dashed #eef2f7;line-height:1.8}
@@ -237,9 +241,6 @@
             '<input id="receipt-file" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" hidden>'+
             '<button id="upload-btn" class="btn btn-primary" type="button">ارفع إيصال الدفع</button></div>';
         }
-      }
-      if(!booking){
-        html+='<div class="notice">متحوّلش أي مبلغ قبل ما يوصلك رقم الحجز. بعد تأكيد الحجز هيظهرلك رقمه هنا، وتقدر ترفع صورة الإيصال.</div>';
       }
       box.innerHTML=html;
       const up=$('upload-btn');
