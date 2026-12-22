@@ -51,6 +51,16 @@
     .btn{display:block;width:100%;text-align:center;justify-content:center;margin-top:12px;padding:14px;border-radius:999px;border:0;background:#2788c5;color:#fff;font-weight:800;text-decoration:none;cursor:pointer}.btn:disabled{opacity:.6;cursor:wait}
     .notice{padding:13px;border-radius:12px;background:#eff6ff;color:#1e40af;line-height:1.7}
     .error{background:#fef2f2;color:#991b1b}.success{background:#f0fdf4;color:#166534}
+    /* اختيار طريقة الدفع */
+    .pay-methods{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 14px}
+    .pay-method{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;border:1.5px solid #e2e8f0;border-radius:14px;background:#fff;color:#0f172a;font:inherit;font-weight:700;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
+    .pay-method:hover:not(:disabled){border-color:#93c5fd}
+    .pay-method.is-selected{border-color:#2788c5;background:#eff6ff;box-shadow:0 0 0 3px rgba(39,136,197,.12)}
+    .pay-method:disabled{opacity:.5;cursor:not-allowed}
+    .pm-ico{font-size:1.25rem;line-height:1}
+    .pm-label{font-size:.9375rem}
+    .pm-off{font-size:.6875rem;font-weight:600;color:#94a3b8}
+    @media(max-width:420px){.pay-methods{gap:8px}.pay-method{padding:12px 4px}.pm-label{font-size:.8125rem}}
     /* الإيصال: مخفي على الشاشة، وظاهر لوحده في الطباعة */
     #receipt-print{display:none}
     #print-receipt{margin-top:14px}
@@ -108,53 +118,157 @@
     }
     function show(text,kind){message.textContent=text;message.className='notice '+(kind||'');message.style.display='block';}
 
-    // بيانات التحويل العامة: بتتعرض حتى لو مفيش رقم حجز، لأنها إعدادات معلنة للمنصة.
-    // بدون رقم حجز مفيش ربط بحجز معيّن، فبنقول للمريض صريح مايحوّلش قبل ما يوصله الرقم.
-    async function renderPublicTransferInfo(){
+    // ── حالة الصفحة: مفيش طريقة دفع مختارة افتراضياً، ومفيش رقم بيظهر غير لما المريض يختار ──
+    let settingsMethods=null, booking=null, user=null, chosenMethod=null, providerName='', ref='';
+    const LABELS={vodafone_cash:'فودافون كاش', instapay:'إنستاباي InstaPay', cash:'كاش'};
+    const FINAL_STATUS=['paid','approved','verified'];
+    function hasReceipt(){ return !!(booking && booking.payment_receipt_path); }
+    function finalPaid(){ return !!(booking && FINAL_STATUS.indexOf(String(booking.payment_status||''))>-1); }
+
+    async function loadMethods(){
       try{
         const sb=getClient();
-        if(!sb) return;
+        if(!sb) return null;
         const res=await sb.from('platform_settings').select('value').eq('key','payment_methods').maybeSingle();
-        const methods=(res&&res.data&&res.data.value)||{};
-        const vf=methods.vodafone_cash||{}, ip=methods.instapay||{};
-        const vfNum=(vf.enabled!==false)?(vf.phone||vf.number||''):'';
-        const ipNum=(ip.enabled!==false)?(ip.handle||ip.account||''):'';
-        if(!vfNum && !ipNum) return;
-        let rows='';
-        if(vfNum) rows+='<div class="row"><span>فودافون كاش</span><strong dir="ltr">'+esc(vfNum)+'</strong></div>';
-        if(ipNum) rows+='<div class="row"><span>إنستاباي InstaPay</span><strong dir="ltr">'+esc(ipNum)+'</strong></div>';
-        const accName=vf.name||ip.name||'';
-        content.innerHTML='<div class="method-box"><strong>بيانات التحويل الرسمية</strong>'+rows+
-          (accName?'<div class="muted" style="margin-top:8px">اسم الحساب: '+esc(accName)+'</div>':'')+'</div>'+
-          '<div class="notice">متحوّلش أي مبلغ قبل ما يوصلك رقم الحجز. بعد تأكيد الحجز هيظهرلك رقمه هنا، وتقدر ترفع صورة الإيصال.</div>';
-      }catch(_){}
+        settingsMethods=(res&&res.data&&res.data.value)||null;
+      }catch(_){ settingsMethods=null; }
+      return settingsMethods;
+    }
+    // قراءة رقم كل طريقة من إعدادات المنصة، وبنعتبرها غير متاحة لو الإدارة قفلتها أو الرقم ناقص.
+    function methodCfg(code){
+      const m=((settingsMethods||{})[code])||{};
+      const number=code==='instapay'?(m.handle||m.account||''):(m.phone||m.number||'');
+      return {raw:m, number:number, name:m.name||'', enabled:(m.enabled!==false)&&!!number};
+    }
+    function chooserHtml(){
+      const items=[['vodafone_cash','📱','فودافون كاش'],['instapay','🏦','إنستاباي'],['cash','💵','كاش']];
+      let html='<div class="pay-methods" role="radiogroup" aria-label="طريقة الدفع">';
+      items.forEach(function(it){
+        const code=it[0];
+        let disabled=false, off='';
+        if(code!=='cash'){
+          if(!methodCfg(code).enabled){ disabled=true; off='<span class="pm-off">مش متاح دلوقتي</span>'; }
+        }
+        html+='<button class="pay-method" type="button" role="radio" aria-checked="false" data-method="'+code+'"'+
+              (disabled?' disabled aria-disabled="true"':'')+'>'+
+              '<span class="pm-ico" aria-hidden="true">'+it[1]+'</span><span class="pm-label">'+esc(it[2])+'</span>'+off+'</button>';
+      });
+      return html+'</div>';
+    }
+    function renderChooser(locked){
+      content.innerHTML='<p class="muted" style="margin:0 0 12px">اختار طريقة الدفع اللي تناسبك، وهنعرضلك بياناتها.'+
+        (locked?'':'')+'</p>'+chooserHtml()+
+        '<div id="method-details"></div><div id="method-save-note" class="muted" style="font-size:.8125rem;margin-top:8px"></div>';
+      content.querySelectorAll('.pay-method').forEach(function(btn){
+        if(locked) btn.disabled=true;
+        btn.addEventListener('click',function(){ if(btn.disabled) return; selectMethod(btn.dataset.method,false); });
+      });
+    }
+    function selectMethod(code,silent){
+      chosenMethod=code;
+      content.querySelectorAll('.pay-method').forEach(function(b){
+        const on=b.dataset.method===code;
+        b.classList.toggle('is-selected',on);
+        b.setAttribute('aria-checked',on?'true':'false');
+      });
+      renderDetails();
+      if(!silent) persistMethod(code);
+    }
+    function renderDetails(){
+      const box=$('method-details');
+      if(!box) return;
+      if(!chosenMethod){ box.innerHTML=''; return; }
+      const amount=booking?(booking.total_price??booking.price??0):null;
+      const amountRow=amount!==null?'<div class="row" style="border:0;padding-top:10px"><span>المبلغ المطلوب</span><strong class="amount">'+esc(amount)+' جنيه مصري</strong></div>':'';
+      if(chosenMethod==='cash'){
+        box.innerHTML='<div class="method-box"><strong>الدفع كاش</strong><div style="margin-top:6px">هتدفع نقداً للكادر وقت الزيارة. مش محتاج تحوّل مبلغ ولا ترفع إيصال.</div>'+amountRow+'</div>';
+        return;
+      }
+      const c=methodCfg(chosenMethod);
+      const title=chosenMethod==='instapay'?'حساب إنستاباي الرسمي':'محفظة فودافون كاش الرسمية';
+      const field=chosenMethod==='instapay'?'عنوان الدفع':'رقم الهاتف';
+      if(!c.enabled){
+        box.innerHTML='<div class="notice error">'+esc(LABELS[chosenMethod])+' مش متاح للحجز دلوقتي. اختار طريقة تانية أو كلّمنا.</div>';
+        return;
+      }
+      let html='<div class="method-box"><strong>'+title+'</strong><br>'+field+': <b dir="ltr">'+esc(c.number)+'</b><br>اسم الحساب: '+esc(c.name||'منصة رعاية')+
+        (c.raw.instructions?'<div class="muted" style="margin-top:8px">'+esc(c.raw.instructions)+'</div>':'')+amountRow+'</div>';
+      if(finalPaid()){
+        html+='<div class="notice success">تم اعتماد دفع هذا الحجز. مش محتاج ترفع إيصال تاني.</div>';
+      }else if(booking){
+        html+='<label for="receipt-file"><strong>'+(hasReceipt()?'إعادة رفع إيصال التحويل':'ارفع صورة أو PDF لإيصال التحويل')+'</strong></label>'+
+          '<input id="receipt-file" class="form-control" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">'+
+          '<button id="upload-btn" class="btn btn-primary" type="button">'+(hasReceipt()?'تحديث الإيصال':'تأكيد التحويل ورفع الإيصال')+'</button>';
+      }else{
+        html+='<div class="notice">متحوّلش أي مبلغ قبل ما يوصلك رقم الحجز. بعد تأكيد الحجز هيظهرلك رقمه هنا، وتقدر ترفع صورة الإيصال.</div>';
+      }
+      box.innerHTML=html;
+      const up=$('upload-btn');
+      if(up) up.addEventListener('click',uploadReceipt);
+    }
+    // حفظ الاختيار على الحجز: مسموح للمريض يعدّل حجزه وهو pending بس، فلو القاعدة رفضت
+    // بنقول له صريح إن الاختيار ظاهر على الصفحة والإيصال بس، والتثبيت بيتم مع رفع الإيصال.
+    async function persistMethod(code){
+      const note=$('method-save-note');
+      if(note) note.textContent='';
+      if(!booking||!user||hasReceipt()||finalPaid()) return;
+      if(String(booking.payment_method||'')===code) return;
+      const sb=getClient();
+      if(!sb) return;
+      try{
+        const res=await sb.from('bookings').update({payment_method:code})
+          .eq('id',booking.id).eq('patient_id',user.id).select('id');
+        if(res.error) throw res.error;
+        if(!res.data||!res.data.length){
+          if(note) note.textContent='اختيارك ظاهر هنا وفي الإيصال. لتثبيته على الحجز ارفع إيصال التحويل.';
+          return;
+        }
+        booking.payment_method=code;
+        if(note) note.textContent='تم حفظ اختيارك على الحجز.';
+      }catch(_){
+        if(note) note.textContent='اختيارك ظاهر هنا وفي الإيصال، لكن مش اتحفظ على الحجز. جرّب تاني أو كلّمنا.';
+      }
+    }
+    async function uploadReceipt(){
+      const file=$('receipt-file').files?.[0];
+      if(!file){ show('اختار ملف الإيصال أولاً.','error'); return; }
+      const btn=$('upload-btn');
+      btn.disabled=true; btn.textContent='جاري رفع الإيصال...';
+      try{
+        await DB.submitPatientPayment(booking.id,chosenMethod,file);
+        show('تم رفع الإيصال بنجاح، والدفع الآن قيد مراجعة الإدارة.','success');
+        btn.remove(); $('receipt-file').disabled=true;
+        booking.payment_receipt_path=booking.payment_receipt_path||'receipts/pending';
+      }catch(e){
+        show('فشل رفع الإيصال: '+(e.message||'خطأ غير متوقع'),'error');
+        btn.disabled=false; btn.textContent='إعادة المحاولة';
+      }
     }
     try{
-      if(!bookingId) throw new Error('رقم الحجز غير موجود في الرابط.');
-      const user=await Auth.getUser();
+      await loadMethods();
+      if(!bookingId){
+        show('رقم الحجز غير موجود في الرابط. تقدر تشوف طرق الدفع هنا، وبعد تأكيد الحجز هيوصلك رقمه في اللينك.','error');
+        renderChooser(false);
+        return;
+      }
+      user=await Auth.getUser();
       if(!user) throw new Error('يرجى تسجيل الدخول أولاً لعرض تفاصيل الحجز.');
       const sb=getClient();
       if(!sb) throw new Error('تعذر الاتصال بقاعدة البيانات.');
-      const {data:booking,error}=await sb.from('bookings')
-        .select('*')
-        .eq('id',bookingId).eq('patient_id',user.id).maybeSingle();
+      const {data:row,error}=await sb.from('bookings').select('*').eq('id',bookingId).eq('patient_id',user.id).maybeSingle();
       if(error) throw error;
-      if(!booking) throw new Error('الحجز غير موجود أو لا تملك صلاحية عرضه.');
+      if(!row) throw new Error('الحجز غير موجود أو لا تملك صلاحية عرضه.');
+      booking=row;
       const successBox=$('booking-success'); if(successBox) successBox.hidden=false;
-      const ref='CN-'+String(booking.id).slice(0,8).toUpperCase();
+      ref='CN-'+String(booking.id).slice(0,8).toUpperCase();
+      const visitTime=booking.start_time?String(booking.start_time).slice(0,5):(booking.visit_time||'—');
+      const serviceName=booking.service_type||booking.service_name||'خدمة رعاية';
       info.innerHTML='<div class="row"><span>الرقم المرجعي</span><strong>'+esc(ref)+'</strong></div>'+
-        '<div class="row"><span>الخدمة</span><strong>'+esc(booking.service_name||'خدمة رعاية')+'</strong></div>'+
+        '<div class="row"><span>الخدمة</span><strong>'+esc(serviceName)+'</strong></div>'+
         '<div class="row"><span>تاريخ الزيارة</span><strong>'+esc(booking.visit_date||'—')+'</strong></div>'+
-        '<div class="row"><span>وقت الزيارة</span><strong>'+esc(booking.visit_time||'—')+'</strong></div>'+
+        '<div class="row"><span>وقت الزيارة</span><strong>'+esc(visitTime)+'</strong></div>'+
         '<div class="row"><span>حالة الحجز</span><strong>'+esc(booking.status||'قيد المراجعة')+'</strong></div>'+
         '<div class="row"><span>المبلغ المطلوب</span><strong class="amount">'+esc(booking.total_price??booking.price??0)+' جنيه مصري</strong></div>';
-      // ── إيصال الطباعة: بيتعبي بعد ما الحجز يتأكد، والزر مخفي قبل كده ──
-      let receiptMethods=null;
-      try{
-        const rs=await sb.from('platform_settings').select('value').eq('key','payment_methods').maybeSingle();
-        receiptMethods=(rs&&rs.data&&rs.data.value)||null;
-      }catch(_){}
-      let providerName='';
       try{
         if(booking.nurse_id){
           const rn=await sb.from('public_nurses').select('full_name').eq('id',booking.nurse_id).maybeSingle();
@@ -164,23 +278,33 @@
           providerName=(rp&&rp.data&&rp.data.full_name)||'';
         }
       }catch(_){}
+      // ── إيصال الطباعة: بيتعبي وقت الطباعة، والزر مخفي قبل ما الحجز يتأكد ──
       function buildReceipt(){
         const box=$('receipt-print');
         if(!box) return;
-        const mm=receiptMethods||{};
-        const vf=mm.vodafone_cash||{}, ip=mm.instapay||{};
         const rows=[];
         rows.push(['رقم الحجز', ref]);
-        rows.push(['الخدمة', booking.service_name||'خدمة رعاية']);
+        rows.push(['الخدمة', serviceName]);
         if(providerName) rows.push(['الكادر', providerName]);
         rows.push(['تاريخ الزيارة', booking.visit_date||'—']);
-        rows.push(['وقت الزيارة', booking.visit_time||'—']);
+        rows.push(['وقت الزيارة', visitTime]);
         rows.push(['حالة الحجز', booking.status||'قيد المراجعة']);
         rows.push(['المبلغ', String(booking.total_price??booking.price??0)+' جنيه مصري']);
-        if(vf.enabled!==false && (vf.phone||vf.number)) rows.push(['فودافون كاش', vf.phone||vf.number]);
-        if(ip.enabled!==false && (ip.handle||ip.account)) rows.push(['إنستاباي InstaPay', ip.handle||ip.account]);
-        const accName=vf.name||ip.name||'';
-        if(accName) rows.push(['اسم الحساب', accName]);
+        const method=chosenMethod||booking.payment_method||'';
+        rows.push(['طريقة الدفع', method?(LABELS[method]||method):'لم يتم الاختيار']);
+        if(method==='vodafone_cash'||method==='instapay'){
+          const c=methodCfg(method);
+          if(c.enabled){
+            rows.push([method==='instapay'?'إنستاباي InstaPay':'فودافون كاش', c.number]);
+            if(c.name) rows.push(['اسم الحساب', c.name]);
+          }
+        }else if(!method){
+          const vf=methodCfg('vodafone_cash'), ip=methodCfg('instapay');
+          if(vf.enabled) rows.push(['فودافون كاش', vf.number]);
+          if(ip.enabled) rows.push(['إنستاباي InstaPay', ip.number]);
+          const accName=vf.name||ip.name;
+          if(accName) rows.push(['اسم الحساب', accName]);
+        }
         box.textContent='';
         const h=document.createElement('h1'); h.textContent='رعايه | REAYA — إيصال حجز'; box.appendChild(h);
         const sub=document.createElement('div'); sub.className='r-sub'; sub.textContent='إيصال إلكتروني صادر من منصة رعايه'; box.appendChild(sub);
@@ -199,71 +323,15 @@
         printBtn.hidden=false;
         printBtn.addEventListener('click',function(){ buildReceipt(); window.print(); });
       }
-
-      const method=booking.payment_method||'cash';
-      if(method==='cash'){
-        content.innerHTML='<div class="notice success">طريقة الدفع: نقداً عند الزيارة. تم تسجيل الحجز، ولا يلزم رفع إيصال.</div>';
-        return;
-      }
-      // قراءة إعدادات الدفع العامة من إعدادات المنصة.
-      // لا نشترط is_public هنا: السياسة في القاعدة تسمح بمفاتيح محددة فقط،
-      // والشرط كان يخفي الصف إذا كانت قيمته false فيُربك المريض بلا داعٍ.
-      let settingsRow=null, settingsError=null;
-      try{
-        const res=await sb.from('platform_settings').select('value').eq('key','payment_methods').maybeSingle();
-        settingsRow=res.data; settingsError=res.error;
-      }catch(e){ settingsError=e; }
-      const methods=(settingsRow&&settingsRow.value)||{};
-      const vf=methods.vodafone_cash||{}, ip=methods.instapay||{};
-      const cfgObj=window.CARENEST_CONFIG||{};
-      const supportWa=(cfgObj.app&&cfgObj.app.support&&cfgObj.app.support.whatsapp)||(cfgObj.social&&cfgObj.social.whatsapp)||'';
-      const waHref=supportWa?('https://wa.me/'+String(supportWa).replace(/\D/g,'')+'?text='+encodeURIComponent('محتاج مساعدة في دفع الحجز '+ref)):'';
-      const showFallback=function(reason){
-        content.innerHTML='<div class="notice error">'+esc(reason)+'</div>'+
-          '<div class="method-box">ممكن كمان تدفع نقداً للممرض عند وصوله، أو كلّمنا ونجهّز لك الحجز.</div>'+
-          (waHref?'<a class="btn" href="'+waHref+'" target="_blank" rel="noopener noreferrer">💬 كلّمنا على واتساب</a>':'');
-      };
-      if(settingsError || !settingsRow){
-        showFallback('تعذّر تحميل بيانات التحويل الآن، وحجزك محفوظ باسمك.');
-        return;
-      }
-      if(method==='vodafone_cash' && (vf.enabled===false || !(vf.phone||vf.number))){
-        showFallback('فودافون كاش مش متاح للحجز دلوقتي.');
-        return;
-      }
-      if(method==='instapay' && (ip.enabled===false || !(ip.handle||ip.account))){
-        showFallback('إنستاباي مش متاح للحجز دلوقتي.');
-        return;
-      }
-      let details='';
-      if(method==='vodafone_cash'){
-        details=vf.phone||vf.number
-          ? '<div><strong>محفظة فودافون كاش الرسمية</strong><br>رقم الهاتف: <b dir="ltr">'+esc(vf.phone||vf.number)+'</b><br>اسم الحساب: '+esc(vf.name||'منصة رعاية')+'</div>'
-          : '<div class="notice error">بيانات فودافون كاش غير مضبوطة حالياً. تواصل مع الإدارة قبل التحويل.</div>';
-      }else if(method==='instapay'){
-        details=ip.handle||ip.account
-          ? '<div><strong>حساب إنستاباي الرسمي</strong><br>عنوان الدفع: <b dir="ltr">'+esc(ip.handle||ip.account)+'</b><br>اسم الحساب: '+esc(ip.name||'منصة رعاية')+'</div>'
-          : '<div class="notice error">بيانات إنستاباي غير مضبوطة حالياً. تواصل مع الإدارة قبل التحويل.</div>';
-      }else{
-        throw new Error('طريقة الدفع المسجلة غير مدعومة.');
-      }
-      content.innerHTML='<div class="method-box">'+details+'<hr><strong>المبلغ المطلوب تحويله: '+esc(booking.total_price??booking.price??0)+' جنيه مصري</strong></div>'+
-        '<label for="receipt-file"><strong>ارفع صورة أو PDF لإيصال التحويل</strong></label>'+
-        '<input id="receipt-file" class="form-control" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">'+
-        '<button id="upload-btn" class="btn btn-primary" type="button">تأكيد التحويل ورفع الإيصال</button>';
-      $('upload-btn').addEventListener('click',async()=>{
-        const file=$('receipt-file').files?.[0];
-        if(!file){show('اختار ملف الإيصال أولاً.','error');return;}
-        const btn=$('upload-btn');btn.disabled=true;btn.textContent='جاري رفع الإيصال...';
-        try{
-          await DB.submitPatientPayment(booking.id,method,file);
-          show('تم رفع الإيصال بنجاح، والدفع الآن قيد مراجعة الإدارة.','success');
-          btn.remove();$('receipt-file').disabled=true;
-        }catch(e){show('فشل رفع الإيصال: '+(e.message||'خطأ غير متوقع'),'error');btn.disabled=false;btn.textContent='إعادة المحاولة';}
-      });
+      // لو الحجز عليه إيصال مرفوع أو الدفع معتمد، بنقفل الاختيار ونعرض الطريقة المسجلة بس.
+      const locked=hasReceipt()||finalPaid();
+      renderChooser(locked);
+      if(locked&&booking.payment_method&&LABELS[booking.payment_method]) selectMethod(booking.payment_method,true);
+      if(finalPaid()) show('تم اعتماد دفع هذا الحجز.','success');
     }catch(e){
-      info.innerHTML='';content.innerHTML='';show(e.message||'تعذر تحميل بيانات الحجز.','error');
-      await renderPublicTransferInfo();
+      info.innerHTML='';
+      show(e.message||'تعذر تحميل بيانات الحجز.','error');
+      renderChooser(false);
     }
   })();
   </script>
