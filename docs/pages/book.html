@@ -87,6 +87,20 @@
       align-items: center;
       gap: 12px;
     }
+    @media (max-width: 600px) {
+      #services-container { grid-template-columns: 1fr 1fr !important; gap: 8px !important; }
+      .service-card-select {
+        padding: 10px 8px; gap: 4px; flex-direction: column; align-items: flex-start;
+        min-height: 0; border-radius: 12px;
+      }
+      .service-card-select .service-icon {
+        font-size: 1.35rem; width: auto !important; height: auto !important;
+        background: none !important; border: 0 !important; padding: 0 !important;
+      }
+      .service-card-select > div:last-child { width: 100%; }
+      .service-card-select h4 { font-size: 0.8125rem !important; line-height: 1.35 !important; margin: 0 0 2px !important; }
+      .service-card-select div > div { font-size: 0.75rem !important; }
+    }
     .service-card-select.selected {
       border-color: var(--primary);
       background: var(--primary-glow);
@@ -174,6 +188,27 @@
     }
 </style>
 
+  <style id="booking-provider-picker">
+    /* اختيار نوع الخدمة: زرّان كبيران، واضحان، ومقاس لمس 44px+ */
+    .provider-picker { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 22px; }
+    .provider-pick {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      padding: 16px 12px; min-height: 96px; cursor: pointer;
+      background: #fff; border: 2px solid var(--gray-200); border-radius: var(--radius-lg);
+      transition: all .2s ease; font-family: inherit; text-align: center;
+    }
+    .provider-pick:hover { border-color: var(--primary-light); }
+    .provider-pick.is-active { border-color: var(--primary); background: var(--primary-50, #eff6ff); box-shadow: 0 4px 14px rgba(40,120,181,.14); }
+    .provider-pick-icon { font-size: 1.6rem; line-height: 1; }
+    .provider-pick-title { font-size: 1rem; font-weight: 700; color: var(--gray-900); }
+    .provider-pick-sub { font-size: 0.78rem; color: var(--gray-500); line-height: 1.4; }
+    @media (max-width: 420px) {
+      .provider-picker { gap: 10px; }
+      .provider-pick { padding: 14px 8px; min-height: 88px; }
+      .provider-pick-title { font-size: 0.9375rem; }
+      .provider-pick-sub { font-size: 0.72rem; }
+    }
+  </style>
   <style id="booking-compact-live-fix">
     /* Compact layout overrides loaded after every existing page stylesheet. */
     html body nav.navbar .navbar-actions > a { display: none !important; }
@@ -277,12 +312,36 @@
       <div style="display:inline-flex; align-items:center; gap:8px; background:rgba(255,255,255,0.18); padding:5px 14px; border-radius:var(--radius-full); margin-bottom:12px; font-size:0.85rem;">
         <span>🇪🇬</span> الرعاية التمريضية المنزلية في جمهورية مصر العربية
       </div>
-      <h1 style="margin-bottom:8px;">حجز زيارة تمريضية منزلية</h1>
-      <p style="opacity:0.9; font-size:1rem;">اختار الخدمة والممرض والموعد، وحدد عنوانك.</p>
+      <h1 id="booking-header-title" style="margin-bottom:8px;">حجز زيارة تمريضية منزلية</h1>
+      <p id="booking-header-sub" style="opacity:0.9; font-size:1rem;">اختار الخدمة والممرض والموعد، وحدد عنوانك.</p>
     </div>
 
     <div class="booking-body">
+      <!-- تأكيد الحجز: يظهر بعد النجاح، ثم ينتقل تلقائياً لصفحة الدفع -->
+      <div id="booking-confirmation" class="hidden" role="status" aria-live="polite"
+           style="text-align:center; padding:28px 18px; border:2px solid #bbf7d0; background:#f0fdf4; border-radius:var(--radius-lg); margin-bottom:20px;">
+        <div style="font-size:2.4rem; line-height:1;">✅</div>
+        <h2 style="font-size:1.25rem; font-weight:700; color:#166534; margin:10px 0 6px;">تم حجز الزيارة</h2>
+        <p style="color:#166534; font-size:0.9375rem; margin:0 0 4px;">رقم الحجز: <strong id="confirmation-ref">—</strong></p>
+        <p style="color:#15803d; font-size:0.875rem; margin:0 0 14px;" id="confirmation-hint">جاري تحويلك لصفحة الدفع…</p>
+        <a id="confirmation-pay-link" class="btn btn-primary" href="payment.html" style="text-decoration:none;">اذهب للدفع الآن</a>
+      </div>
+
       <form id="booking-form" novalidate>
+
+        <!-- اختيار نوع الخدمة: تمريض منزلي أو علاج طبيعي -->
+        <div class="provider-picker" id="provider-picker">
+          <button type="button" class="provider-pick is-active" id="pick-nurse" data-provider="nurse" aria-pressed="true">
+            <span class="provider-pick-icon">🩺</span>
+            <span class="provider-pick-title">تمريض منزلي</span>
+            <span class="provider-pick-sub">ممرض معتمد لزيارة منزلية</span>
+          </button>
+          <button type="button" class="provider-pick" id="pick-physio" data-provider="physiotherapist" aria-pressed="false">
+            <span class="provider-pick-icon">🦵</span>
+            <span class="provider-pick-title">علاج طبيعي</span>
+            <span class="provider-pick-sub">أخصائي تأهيل حركي</span>
+          </button>
+        </div>
         
         <!-- تنبيه عند عدم اكتمال تسجيل المحافظة في ملف المريض -->
         <div id="missing-gov-alert" class="hidden" style="background:#fef2f2; border:1px solid #fecaca; border-radius:var(--radius-lg); padding:16px 20px; margin-bottom:24px; color:#991b1b;">
@@ -314,15 +373,11 @@
           <h3 style="font-size:1.15rem; font-weight:700; color:var(--gray-800); margin-bottom:16px;">
             1. اختر نوع الخدمة المطلوبة <span class="required">*</span>
           </h3>
-          <details class="booking-services-details">
-            <summary>📋 عرض قائمة الخدمات الطبية والأسعار</summary>
             <div id="services-container" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:14px; margin-top:14px;">
             <div style="padding:20px; text-align:center; color:var(--gray-500); grid-column:1/-1;">
               جاري تحميل قائمة الخدمات...
             </div>
-            </div>
-          </details>
-          <input type="hidden" id="selected-service-id" required>
+            </div>          <input type="hidden" id="selected-service-id" required>
           <input type="hidden" id="selected-service-name" required>
           <input type="hidden" id="selected-service-price" value="200">
         </div>
@@ -330,7 +385,7 @@
         <!-- Step 2: Nurse Selection -->
         <div style="margin-bottom:32px;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
-            <h3 style="font-size:1.15rem; font-weight:700; color:var(--gray-800); margin:0;">
+            <h3 id="provider-step-title" style="font-size:1.15rem; font-weight:700; color:var(--gray-800); margin:0;">
               2. اختر الممرض المفضل <span class="required">*</span>
             </h3>
             <span id="nurse-gov-scope-badge" style="font-size:0.82rem; font-weight:700; color:var(--primary); background:var(--primary-50, #eff6ff); padding:4px 10px; border-radius:var(--radius-full); border:1px solid #bfdbfe;">
@@ -339,7 +394,7 @@
           </div>
 
           <!-- Nurse Gender Preference Filter -->
-          <div style="background:var(--off-white); border:1px solid var(--gray-200); border-radius:var(--radius); padding:12px 16px; margin-bottom:12px;">
+          <div id="nurse-gender-pref-block" style="background:var(--off-white); border:1px solid var(--gray-200); border-radius:var(--radius); padding:12px 16px; margin-bottom:12px;">
             <label style="font-size:0.88rem; font-weight:700; color:var(--gray-800); display:block; margin-bottom:8px;">
               ما الذي تفضله لجنس التمريض؟ 🧑‍⚕️👩‍⚕️
             </label>
@@ -477,140 +532,53 @@
           </div>
         </div>
 
-        <!-- Step 4.5: Medical Supplies Selection -->
-        <div class="booking-section" style="margin-top:24px; background:white; border:1px solid var(--gray-200); border-radius:var(--radius-lg); padding:20px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-            <h3 class="section-title" style="margin:0; font-size:1.15rem; font-weight:700; color:var(--gray-900);">
-              <span>🩺</span> هل تريد من الممرض إحضار المستلزمات الطبية؟
-            </h3>
-            <span style="font-size:0.8rem; background:#eff6ff; color:var(--primary); padding:3px 8px; border-radius:var(--radius-sm); font-weight:700;">تسعير استرشادي شفاف</span>
-          </div>
-          <p style="font-size:0.85rem; color:var(--gray-500); margin-bottom:14px;">
-            هات مستلزماتك مجاناً، أو اطلبها مع الممرض معقّمة.
-          </p>
-
-          <div style="display:flex; flex-wrap:wrap; gap:16px; margin-bottom:16px;">
-            <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-size:0.92rem; font-weight:700; color:var(--gray-800);">
-              <input type="radio" name="bring_supplies_option" value="no" checked style="accent-color:var(--primary); transform:scale(1.2);">
-              <span>لا، المستلزمات الطبية متوفرة لدي في المنزل</span>
-            </label>
-            <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-size:0.92rem; font-weight:700; color:var(--gray-800);">
-              <input type="radio" name="bring_supplies_option" value="yes" style="accent-color:var(--primary); transform:scale(1.2);">
-              <span>نعم، أريد من الممرض إحضار المستلزمات المعقمة معه</span>
-            </label>
-          </div>
-
-          <!-- Supplies List Container (shown only if 'yes') -->
-          <div id="supplies-selection-container" style="display:none; background:#f8fafc; border:1px solid var(--gray-200); border-radius:var(--radius); padding:16px;">
-            <div style="font-weight:700; font-size:0.9rem; color:var(--gray-800); margin-bottom:10px;">
-              اختر المستلزمات الطبية المطلوبة وحدد الكمية:
-            </div>
-            <div id="supplies-list-items" style="display:flex; flex-direction:column; gap:10px;">
-              <span style="color:var(--gray-500); font-size:0.85rem;">⏳ جاري تحميل قائمة المستلزمات الطبية...</span>
-            </div>
-            <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px dashed var(--gray-300); padding-top:10px; margin-top:12px;">
-              <span style="font-weight:700; font-size:0.9rem; color:var(--gray-800);">إجمالي تكلفة المستلزمات الطبية:</span>
-              <span id="supplies-subtotal-display" style="font-weight:800; font-size:1.05rem; color:var(--primary);">0 ج.م</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Step 5: Payment Method -->
+                <!-- ملخص الحجز: السعر النهائي قبل التأكيد -->
         <div class="booking-section" style="margin-top:24px;">
           <h3 class="section-title">
-            <span class="step-num">5</span> طريقة الدفع <span class="required">*</span>
+            <span class="step-num">✓</span> ملخص الحجز
           </h3>
-
-          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:14px; margin-bottom:16px;">
-            <!-- 1. Cash -->
-            <label class="payment-method-card" id="card-cash" style="border:2px solid var(--primary); background:var(--primary-50, #eff6ff); border-radius:var(--radius-lg); padding:16px; cursor:pointer; display:flex; align-items:flex-start; gap:12px; transition:all 0.25s ease; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
-              <input type="radio" name="payment_method" value="cash" checked style="accent-color:var(--primary); transform:scale(1.25); margin-top:4px;">
-              <div style="flex:1;">
-                <div style="display:flex; align-items:center; gap:6px; margin-bottom:4px;">
-                  <span style="font-size:1.25rem;">💵</span>
-                  <strong style="font-size:0.98rem; color:var(--gray-900);">الدفع نقداً (كاش)</strong>
-                </div>
-                <div style="font-size:0.82rem; color:var(--gray-600); line-height:1.4;">سداد مباشر للممرض عند وصوله للمنزل بعد الزيارة</div>
-              </div>
-            </label>
-
-            <!-- 2. Vodafone Cash -->
-            <label class="payment-method-card" id="card-vodafone-cash" style="border:1px solid var(--gray-200); background:white; border-radius:var(--radius-lg); padding:16px; cursor:pointer; display:flex; align-items:flex-start; gap:12px; transition:all 0.25s ease; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
-              <input type="radio" name="payment_method" value="vodafone_cash" style="accent-color:var(--primary); transform:scale(1.25); margin-top:4px;">
-              <div style="flex:1;">
-                <div style="display:flex; align-items:center; gap:6px; margin-bottom:4px;">
-                  <span style="font-size:1.25rem;">📱</span>
-                  <strong style="font-size:0.98rem; color:var(--gray-900);">فودافون كاش</strong>
-                </div>
-                <div style="font-size:0.82rem; color:var(--gray-600); line-height:1.4;">محفظة إلكترونية مع رفع إشعار التحويل</div>
-              </div>
-            </label>
-
-            <!-- 3. InstaPay -->
-            <label class="payment-method-card" id="card-instapay" style="border:1px solid var(--gray-200); background:white; border-radius:var(--radius-lg); padding:16px; cursor:pointer; display:flex; align-items:flex-start; gap:12px; transition:all 0.25s ease; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
-              <input type="radio" name="payment_method" value="instapay" style="accent-color:var(--primary); transform:scale(1.25); margin-top:4px;">
-              <div style="flex:1;">
-                <div style="display:flex; align-items:center; gap:6px; margin-bottom:4px;">
-                  <span style="font-size:1.25rem;">⚡</span>
-                  <strong style="font-size:0.98rem; color:var(--gray-900);">إنستاباي InstaPay</strong>
-                </div>
-                <div style="font-size:0.82rem; color:var(--gray-600); line-height:1.4;">تحويل بنكي ولحظي مع رفع إشعار التحويل</div>
-              </div>
-            </label>
-          </div>
-
-          <!-- Dynamic Payment Details Box -->
-          <div id="epay-details-box" style="border-radius:var(--radius-lg); padding:16px 20px; margin-top:12px; font-size:0.9rem; transition:all 0.3s ease;">
-            <!-- Content will be rendered dynamically by JS -->
+          <div id="booking-summary" style="background:var(--off-white); border:1px solid var(--gray-200); border-radius:var(--radius); padding:14px 16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span style="color:var(--gray-600); font-size:0.9375rem;">الخدمة:</span>
+              <span style="font-weight:700;" id="summary-service-name">—</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span style="color:var(--gray-600); font-size:0.9375rem;">الموعد:</span>
+              <span style="font-weight:700;" id="summary-visit-line">—</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--gray-200); padding-top:10px; margin-top:10px;">
+              <span style="font-weight:800; font-size:1.0625rem; color:var(--gray-900);">المبلغ الإجمالي:</span>
+              <span style="font-weight:800; font-size:1.25rem; color:var(--primary);" id="summary-total-price">0 جنيه مصري</span>
+            </div>
+            <p style="font-size:0.8125rem; color:var(--gray-500); margin:10px 0 0; line-height:1.7;">
+              الدفع بيتم في الصفحة التالية بعد تأكيد الحجز.
+            </p>
           </div>
         </div>
 
-        <!-- Price Summary in Egyptian Pounds -->
-        <div class="summary-box">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <span style="color:var(--gray-600); font-size:0.95rem;">الخدمة المحددة:</span>
-            <span style="font-weight:700;" id="summary-service-text">—</span>
-          </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <span style="color:var(--gray-600); font-size:0.95rem;">طريقة التسعير / سعر الساعة:</span>
-            <span style="font-weight:700; color:var(--gray-700);" id="summary-pricing-rate-text">—</span>
-          </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <span style="color:var(--gray-600); font-size:0.95rem;">مدة الزيارة المحددة:</span>
-            <span style="font-weight:700;" id="summary-duration-text">ساعتان</span>
-          </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <span style="color:var(--gray-600); font-size:0.95rem;">وقت البداية والانتهاء:</span>
-            <span style="font-weight:700; color:var(--gray-800);" id="summary-time-range-text">من 10:00 ص إلى 12:00 م</span>
-          </div>
-          <div id="summary-supplies-row" style="display:none; justify-content:space-between; align-items:center; margin-bottom:8px; background:#eff6ff; padding:6px 10px; border-radius:6px; border:1px solid #bfdbfe;">
-            <span style="color:#1e40af; font-size:0.92rem; font-weight:700;">🩺 تكلفة المستلزمات الطبية:</span>
-            <span style="font-weight:800; color:#1e40af;" id="summary-supplies-val">0 ج.م</span>
-          </div>
-          <div id="summary-discount-container" style="display:none; border-top:1px dashed var(--gray-300); padding-top:10px; margin-top:10px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-              <span style="color:var(--gray-600); font-size:0.92rem;">السعر الأصلي للخدمة:</span>
-              <span style="font-weight:700; color:var(--gray-700);" id="summary-original-price">0 جنيه مصري</span>
-            </div>
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-              <span style="color:#059669; font-size:0.92rem; display:flex; align-items:center; gap:6px;">
-                <span>🎁</span> <span id="summary-discount-label">خصم الدفع الإلكتروني:</span>
-              </span>
-              <span style="font-weight:800; color:#059669;" id="summary-discount-val">-0 جنيه مصري</span>
-            </div>
-            <div style="font-size:0.75rem; color:var(--gray-500); line-height:1.4; margin-bottom:4px;" id="summary-discount-note">
-              * يُطبق الخصم نهائياً فور تحويل المبلغ إلكترونياً واعتماد الإيصال من إدارة المنصة.
-            </div>
-          </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--gray-200); padding-top:12px; margin-top:12px;">
-            <span style="font-weight:800; font-size:1.15rem; color:var(--gray-900);" id="summary-total-title">المبلغ الإجمالي المتوقع:</span>
-            <span style="font-weight:800; font-size:1.35rem; color:var(--primary);" id="summary-total-price">0 جنيه مصري</span>
-          </div>
+<!-- Submit Button -->
+        
+        <!-- Hooks محجوبة: كانت خاصة بقسم الدفع والمستلزمات اللي اتشالوا من الصفحة.
+             الدفع بقى صفحة مستقلة، والمستلزمات مش جزء من الحجز السريع. -->
+        <div id="booking-legacy-stubs" hidden aria-hidden="true">
+          <input type="radio" name="payment_method" value="cash" checked>
+          <input type="radio" name="bring_supplies_option" value="no">
+          <div id="supplies-selection-container"></div>
+          <div id="supplies-list-items"></div>
+          <div id="supplies-subtotal-display"></div>
+          <div id="summary-supplies-row"></div>
+          <div id="summary-supplies-val"></div>
+          <div id="summary-discount-container"></div>
+          <div id="summary-original-price"></div>
+          <div id="summary-discount-label"></div>
+          <div id="summary-discount-val"></div>
+          <div id="summary-total-title"></div>
+          <div id="epay-details-box"></div>
+          <div id="payment-methods-grid"></div>
         </div>
 
-        <!-- Submit Button -->
-        <button type="submit" class="btn btn-primary btn-lg w-full" id="confirm-booking-btn" style="margin-top:24px;">
-          <span>✅</span> تأكيد وحفظ الحجز بالجنيه المصري
+<button type="submit" class="btn btn-primary btn-lg w-full" id="confirm-booking-btn" style="margin-top:24px;">
+          <span>✅</span> تأكيد الحجز
         </button>
 
       </form>
@@ -938,9 +906,8 @@
   async function initBookingPage() {
     const bookingDataLoadPromise = Promise.all([
       loadServices(),
-      loadNurses(),
-      loadPaymentConfig(),
-      loadBookingMedicalSupplies()
+      loadNurses()
+      // الدفع والمستلزمات مش جزء من صفحة الحجز: الدفع صفحة مستقلة.
     ]);
 
     // التحقق من حساب المريض والمحافظة المسجلة
@@ -1135,7 +1102,9 @@
     `;
 
     try {
-      servicesList = await DB.getServices();
+      servicesList = bookingProviderType === 'physiotherapist'
+        ? await DB.getPhysioServices()
+        : await DB.getServices();
       servicesList = applyServiceDeepLink(servicesList);
 
       if (!servicesList || servicesList.length === 0) {
@@ -1148,7 +1117,15 @@
         return;
       }
 
-      container.innerHTML = servicesList.map((s, idx) => `
+      // قائمة الخدمات طويلة (38 خدمة): نعرض 6 أولاً مع زر لعرض الباقي
+      const VISIBLE_SERVICES = 6;
+      let showAllServices = false;
+
+      function renderServiceCards() {
+        const list = showAllServices ? servicesList : servicesList.slice(0, VISIBLE_SERVICES);
+        const hiddenCount = servicesList.length - list.length;
+
+        container.innerHTML = list.map((s, idx) => `
         <div class="service-card-select ${idx === 0 ? 'selected' : ''}" data-id="${s.id}" data-name="${s.name_ar}" data-price="${s.base_price}">
           <div class="service-icon">${s.icon || '🩺'}</div>
           <div>
@@ -1156,12 +1133,33 @@
             <div style="font-size:0.82rem; color:var(--primary); font-weight:700;">
               ${EgyptLoc ? EgyptLoc.formatPrice(s.base_price) : s.base_price + ' ج.م'} / زيارة
             </div>
-            ${s.duration_minutes ? `<div style="font-size:0.75rem; color:var(--gray-500);">${s.duration_minutes} دقيقة تقريباً</div>` : ''}
           </div>
         </div>
-      `).join('');
+      `).join('') + (hiddenCount > 0
+          ? `<button type="button" id="services-toggle-btn" class="btn btn-outline btn-sm" style="grid-column:1/-1; margin-top:2px;">عرض كل الخدمات (${servicesList.length})</button>`
+          : (servicesList.length > VISIBLE_SERVICES
+            ? `<button type="button" id="services-toggle-btn" class="btn btn-ghost btn-sm" style="grid-column:1/-1; margin-top:2px;">عرض أقل</button>`
+            : ''));
 
-      // Preselect first service
+        container.querySelectorAll('.service-card-select').forEach(card => {
+          card.addEventListener('click', () => {
+            container.querySelectorAll('.service-card-select').forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+            selectService(card.getAttribute('data-id'), card.getAttribute('data-name'), card.getAttribute('data-price'));
+          });
+        });
+
+        const toggle = document.getElementById('services-toggle-btn');
+        if (toggle) {
+          toggle.addEventListener('click', () => {
+            showAllServices = !showAllServices;
+            renderServiceCards();
+          });
+        }
+      }
+
+      renderServiceCards();
+
       if (servicesList.length > 0) {
         selectService(servicesList[0].id, servicesList[0].name_ar, servicesList[0].base_price);
       }
@@ -1236,7 +1234,8 @@
     document.getElementById('selected-service-id').value = id;
     document.getElementById('selected-service-name').value = name;
     document.getElementById('selected-service-price').value = price;
-    document.getElementById('summary-service-text').textContent = name;
+    const svcNameEl = document.getElementById('summary-service-name');
+    if (svcNameEl) svcNameEl.textContent = name;
     updateSummary();
   }
 
@@ -1966,10 +1965,208 @@
   }
 
   // Form Submission
+  // ============================================================
+  // صفحة حجز واحدة: المريض يختار تمريض منزلي أو علاج طبيعي
+  // ============================================================
+  let bookingProviderType = 'nurse';
+  let physioList = [];
+
+  function setProviderType(type) {
+    bookingProviderType = type === 'physiotherapist' ? 'physiotherapist' : 'nurse';
+    const isPhysio = bookingProviderType === 'physiotherapist';
+
+    const nurseBtn = document.getElementById('pick-nurse');
+    const physioBtn = document.getElementById('pick-physio');
+    if (nurseBtn) { nurseBtn.classList.toggle('is-active', !isPhysio); nurseBtn.setAttribute('aria-pressed', String(!isPhysio)); }
+    if (physioBtn) { physioBtn.classList.toggle('is-active', isPhysio); physioBtn.setAttribute('aria-pressed', String(isPhysio)); }
+
+    const en = !!(window.i18n && i18n.currentLang === 'en');
+
+    const headerTitle = document.getElementById('booking-header-title');
+    const headerSub = document.getElementById('booking-header-sub');
+    if (headerTitle) {
+      headerTitle.textContent = isPhysio
+        ? (en ? 'Book a home physiotherapy session' : 'حجز جلسة علاج طبيعي منزلية')
+        : (en ? 'Book a home nursing visit' : 'حجز زيارة تمريضية منزلية');
+    }
+    if (headerSub) {
+      headerSub.textContent = isPhysio
+        ? (en ? 'Pick the service, the specialist and the time, then set your address.'
+              : 'اختار الخدمة والأخصائي والموعد، وحدد عنوانك.')
+        : (en ? 'Pick the service, the provider and the time, then set your address.'
+              : 'اختار الخدمة والممرض والموعد، وحدد عنوانك.');
+    }
+    document.title = isPhysio
+      ? (en ? 'Book a physiotherapy session | CareNest' : 'حجز جلسة علاج طبيعي | رعايه CareNest')
+      : (en ? 'Book a home visit | CareNest' : 'حجز زيارة تمريضية منزلية | رعايه CareNest');
+
+    const providerTitle = document.getElementById('provider-step-title');
+    if (providerTitle) {
+      providerTitle.textContent = isPhysio
+        ? (en ? '2. Choose your preferred physiotherapist' : '2. اختر أخصائي العلاج الطبيعي المفضل')
+        : (en ? '2. Choose your preferred nurse' : '2. اختر الممرض المفضل');
+    }
+
+    const scopeBadge = document.getElementById('nurse-gov-scope-badge');
+    if (scopeBadge) scopeBadge.textContent = isPhysio ? '🦵 أخصائيو العلاج الطبيعي' : '🇪🇬 ممرضو محافظتك فقط';
+
+    // تفضيل جنس الممرض خاص بالتمريض فقط
+    const genderBlock = document.getElementById('nurse-gender-pref-block');
+    if (genderBlock) genderBlock.style.display = isPhysio ? 'none' : '';
+
+    document.getElementById('selected-service-id').value = '';
+    document.getElementById('selected-service-name').value = '';
+    document.getElementById('selected-service-price').value = '0';
+
+    loadServices();
+    if (isPhysio) loadPhysiotherapists(); else loadNurses();
+    updateSummary();
+  }
+
+  async function loadPhysiotherapists() {
+    const select = document.getElementById('nurse-select');
+    if (!select) return;
+    select.innerHTML = '<option value="">⏳ جاري تحميل أخصائيي العلاج الطبيعي…</option>';
+    document.getElementById('nurse-preview')?.classList.add('hidden');
+
+    try {
+      const sb = window.getSupabase ? window.getSupabase() : null;
+      if (!sb) throw new Error('لا يوجد اتصال بقاعدة البيانات');
+      let res = await sb.from('public_physiotherapists')
+        .select('id, full_name, specialization, session_price, governorate, city');
+      if (res.error) {
+        res = await sb.from('physiotherapist_profiles')
+          .select('id, full_name, specialization, session_price, governorate, city, verified, is_active')
+          .eq('verified', true).eq('is_active', true);
+      }
+      if (res.error) throw res.error;
+      physioList = res.data || [];
+
+      if (!physioList.length) {
+        select.innerHTML = '<option value="">لا يوجد أخصائيو علاج طبيعي متاحون حالياً</option>';
+        return;
+      }
+
+      const patientGov = (currentProfile?.governorate || '').trim();
+      let list = physioList;
+      if (patientGov) {
+        const sameGov = physioList.filter(p => String(p.governorate || '').trim() === patientGov);
+        if (sameGov.length) list = sameGov;
+      }
+
+      select.innerHTML = '<option value="">-- اختر أخصائي العلاج الطبيعي (' + list.length + ') --</option>' +
+        list.map(p => {
+          const spec = p.specialization ? ' — ' + p.specialization : '';
+          const rate = Number(p.session_price || 0);
+          return '<option value="' + p.id + '" data-profile-id="' + p.id + '" data-name="' + String(p.full_name || '').replace(/"/g, '') + '" data-rate="' + rate + '">' +
+            String(p.full_name || 'أخصائي') + spec + (rate > 0 ? ' (' + rate + ' ج.م)' : '') + '</option>';
+        }).join('');
+
+      select.addEventListener('change', updateSummary);
+    } catch (err) {
+      console.error('loadPhysiotherapists error:', err);
+      select.innerHTML = '<option value="">⚠️ تعذّر تحميل الأخصائيين: ' + String(err.message || '') + '</option>';
+    }
+  }
+
+  function showBookingConfirmation(booking) {
+    const refId = booking?.id ? 'CN-' + String(booking.id).substring(0, 8).toUpperCase() : 'CN-PENDING';
+    const panel = document.getElementById('booking-confirmation');
+    const refEl = document.getElementById('confirmation-ref');
+    const link = document.getElementById('confirmation-pay-link');
+    const form = document.getElementById('booking-form');
+
+    const payUrl = new URL('payment.html', window.location.href);
+    if (booking?.id) payUrl.searchParams.set('booking', booking.id);
+
+    if (refEl) refEl.textContent = refId;
+    if (link) link.href = payUrl.toString();
+    if (form) form.style.display = 'none';
+    if (panel) {
+      panel.classList.remove('hidden');
+      panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    // الانتقال التلقائي لصفحة الدفع بعد لحظة يقرأ فيها التأكيد
+    setTimeout(() => { window.location.href = payUrl.toString(); }, 2600);
+  }
+
+  async function submitPhysioBooking() {
+    const btn = document.getElementById('confirm-booking-btn');
+    const select = document.getElementById('nurse-select');
+    const physioId = select?.value || '';
+    const serviceId = document.getElementById('selected-service-id').value;
+    const serviceName = document.getElementById('selected-service-name').value;
+    const basePrice = parseFloat(document.getElementById('selected-service-price').value) || 0;
+    const visitDate = document.getElementById('visit-date').value;
+    const visitTime = document.getElementById('visit-time').value;
+    const hours = parseFloat(document.getElementById('duration-hours').value) || 0;
+    const patientName = document.getElementById('patient-name').value.trim();
+    const patientPhone = document.getElementById('patient-phone').value.trim();
+    const gov = document.getElementById('booking-governorate').value;
+    const city = document.getElementById('booking-city').value;
+    const address = document.getElementById('patient-address').value.trim();
+    const notes = document.getElementById('booking-notes').value.trim();
+
+    if (!serviceId) { Toast.warning('يرجى اختيار خدمة العلاج الطبيعي المطلوبة.'); return; }
+    if (!physioId) { Toast.warning('يرجى اختيار أخصائي العلاج الطبيعي.'); select?.focus(); return; }
+    if (!visitDate) { Toast.warning('يرجى تحديد تاريخ الجلسة.'); return; }
+    if (!hours) { Toast.warning('يرجى تحديد مدة الجلسة.'); return; }
+    if (!patientName || !patientPhone) { Toast.warning('يرجى كتابة اسم المريض ورقم الهاتف.'); return; }
+    if (!gov || !city || !address) { Toast.warning('يرجى استكمال المحافظة والمدينة والعنوان.'); return; }
+
+    const total = basePrice > 0 ? basePrice : 0;
+
+    isSubmitting = true;
+    setButtonLoading(btn, true);
+    try {
+      const createdBooking = await DB.createBooking({
+        provider_type: 'physiotherapist',
+        provider_id: physioId,
+        service_id: serviceId || null,
+        service_name: serviceName,
+        service_type: serviceName,
+        visit_date: visitDate,
+        visit_time: visitTime,
+        start_time: visitTime,
+        duration_hours: hours,
+        total_price: total,
+        price: total,
+        currency: 'EGP',
+        country: 'Egypt',
+        governorate: gov,
+        city: city,
+        patient_name: patientName,
+        patient_phone: patientPhone,
+        patient_address: address,
+        notes: notes || null,
+        patient_notes: notes || null,
+        payment_method: 'cash',
+        payment_status: 'pending',
+        status: 'pending'
+      });
+      showBookingConfirmation(createdBooking);
+    } catch (err) {
+      console.error('Physio booking error:', err);
+      Toast.error('فشل إتمام الحجز: ' + (err.message || 'حدث خطأ غير متوقع'));
+      isSubmitting = false;
+      setButtonLoading(btn, false);
+    }
+  }
+
+  document.querySelectorAll('.provider-pick').forEach(btn => {
+    btn.addEventListener('click', () => setProviderType(btn.getAttribute('data-provider')));
+  });
+
   document.getElementById('booking-form').addEventListener('submit', async (e) => {
     e.preventDefault();
 
     if (isSubmitting) return;
+
+    // العلاج الطبيعي: مسار تأكيد مستقل (بدون قواعد الممرض الخاصة بالمحافظة وتسعير الزيارة)
+    if (bookingProviderType === 'physiotherapist') {
+      return submitPhysioBooking();
+    }
 
     // Validate Nurse Selection
     const nurseSelect = document.getElementById('nurse-select');
@@ -2154,13 +2351,9 @@
       // Display real reference
       const refId = createdBooking?.id ? `CN-${createdBooking.id.substring(0, 8).toUpperCase()}` : 'CN-PENDING';
       
-      // نجاح الحجز ثم الانتقال إلى صفحة الدفع المستقلة.
-      Toast.success(`تم الحجز بنجاح! رقم الحجز: ${refId}. سيتم فتح صفحة الدفع الآن.`);
-      const paymentUrl = new URL('payment.html', window.location.href);
-      paymentUrl.searchParams.set('booking', createdBooking.id);
-      setTimeout(() => {
-        window.location.href = paymentUrl.toString();
-      }, 1200);
+      // تأكيد واضح على الصفحة، ثم انتقال تلقائي لصفحة الدفع.
+      Toast.success(`تم حجز الزيارة. رقم الحجز: ${refId}`);
+      showBookingConfirmation(createdBooking);
 
     } catch (err) {
       console.error('Booking creation error:', err);

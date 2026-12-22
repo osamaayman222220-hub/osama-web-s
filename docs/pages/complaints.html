@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+
+  <!-- Security: GitHub Pages لا يدعم ملف _headers، لذلك سياسة الأمان الفعلية تُطبَّق هنا.
+       frame-ancestors لا يعمل داخل meta؛ منع التضمين في iframe يحتاج استضافة تدعم الرؤوس. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://nominatim.openstreetmap.org; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org; frame-src 'self' https://*.supabase.co blob:; form-action 'self'">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%A5%3C/text%3E%3C/svg%3E">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الشكاوى والمقترحات | رعايه CareNest</title>
+  <meta name="description" content="صفحة مستقلة لتقديم الشكاوى والاقتراحات لمنصة رعايه CareNest ومتابعة الرد الرسمي.">
+  <link rel="canonical" href="https://osamaayman222220-hub.github.io/osama-web-s/pages/complaints.html">
+
+  <link rel="stylesheet" href="../assets/fontawesome/css/fa-local.css">
+  <link rel="preload" href="../assets/fonts/ibm-plex-sans-arabic-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/ibm-plex-sans-arabic-arabic-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../css/main.css">
+  <style>
+    body { background: #f4f7fb; }
+    .cmp-wrap { max-width: 720px; margin: calc(var(--nav-h) + 16px) auto 40px; padding: 16px; }
+    .cmp-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 22px; margin-bottom: 16px; box-shadow: 0 8px 28px rgba(15,23,42,.06); }
+    .cmp-title { font-size: clamp(1.25rem, 4.4vw, 1.5rem); font-weight: 700; line-height: 1.45; margin: 0 0 6px; color: var(--gray-900); }
+    .cmp-sub { color: #64748b; line-height: 1.8; margin: 0 0 18px; }
+    .cmp-type { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .cmp-type label {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 48px; padding: 10px; border: 2px solid var(--gray-200); border-radius: 12px;
+      cursor: pointer; font-weight: 700; font-size: 0.9375rem; color: var(--gray-700); background: #fff;
+    }
+    .cmp-type input { width: 20px; height: 20px; accent-color: var(--primary); }
+    .cmp-type label:has(input:checked) { border-color: var(--primary); background: var(--primary-50, #eff6ff); color: var(--primary); }
+    .cmp-field { margin-bottom: 14px; }
+    .cmp-field label { display: block; font-size: 0.9375rem; font-weight: 600; margin-bottom: 6px; color: var(--gray-800); }
+    .cmp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 520px) { .cmp-row { grid-template-columns: 1fr; } }
+    .cmp-note { font-size: 0.875rem; color: #64748b; line-height: 1.8; }
+    .cmp-ok { display: none; text-align: center; padding: 24px 16px; border: 2px solid #bbf7d0; background: #f0fdf4; border-radius: 16px; }
+    .cmp-ok.show { display: block; }
+    .cmp-ok h2 { color: #166534; font-size: 1.25rem; font-weight: 700; margin: 8px 0 6px; }
+  </style>
+</head>
+<body>
+  <nav class="navbar"><div class="container"><div class="navbar-inner">
+    <a class="navbar-brand" href="../index.html"><span class="brand-ar">رعايه</span><span class="brand-en">CareNest</span></a>
+    <div class="navbar-actions">
+      <button class="lang-toggle" id="lang-toggle-btn" type="button" aria-label="تغيير اللغة / Change language">English</button>
+      <a href="faq.html" class="btn btn-ghost btn-sm">الأسئلة الشائعة</a>
+      <a href="../index.html" class="btn btn-ghost btn-sm">الرئيسية</a>
+    </div>
+  </div></div></nav>
+
+  <main class="cmp-wrap">
+    <section class="cmp-card">
+      <h1 class="cmp-title">الشكاوى والمقترحات</h1>
+      <p class="cmp-sub">
+        الصفحة دي مخصصة للشكاوى والاقتراحات بس، منفصلة عن الحجز والدعم الفني.
+        اكتب شكوتك أو اقتراحك، وفريق رعايه بيرد عليك على رقم الموبايل اللي هتكتبه.
+      </p>
+
+      <form id="complaint-form" novalidate>
+        <div class="cmp-type" role="radiogroup" aria-label="نوع الرسالة">
+          <label><input type="radio" name="cmp_type" value="complaint" checked> شكوى</label>
+          <label><input type="radio" name="cmp_type" value="suggestion"> اقتراح</label>
+        </div>
+
+        <div class="cmp-field">
+          <label for="cmp-subject">الموضوع <span class="required">*</span></label>
+          <input class="form-control" id="cmp-subject" type="text" required maxlength="120" placeholder="مثال: تأخير الممرض عن الموعد">
+        </div>
+
+        <div class="cmp-field">
+          <label for="cmp-message">التفاصيل <span class="required">*</span></label>
+          <textarea class="form-control" id="cmp-message" rows="5" required placeholder="اكتب التفاصيل بالكامل: التاريخ، رقم الحجز إن وجد، واسم الكادر لو تحب."></textarea>
+        </div>
+
+        <div class="cmp-row">
+          <div class="cmp-field">
+            <label for="cmp-name">الاسم <span class="required">*</span></label>
+            <input class="form-control" id="cmp-name" type="text" required autocomplete="name">
+          </div>
+          <div class="cmp-field">
+            <label for="cmp-phone">الموبايل <span class="required">*</span></label>
+            <input class="form-control" id="cmp-phone" type="tel" required inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx">
+          </div>
+        </div>
+
+        <div class="cmp-field">
+          <label for="cmp-booking">رقم الحجز (اختياري)</label>
+          <input class="form-control" id="cmp-booking" type="text" placeholder="CN-XXXXXXXX">
+        </div>
+
+        <button class="btn btn-primary w-full" id="cmp-submit" type="submit" style="margin-top:6px;">إرسال</button>
+        <p class="cmp-note" style="margin-top:12px;">
+          كل الشكاوى بتتراجع من إدارة المنصة، والرد بيوصلك على الموبايل. للطوارئ الطبية اتصل بالإسعاف على 123.
+        </p>
+      </form>
+
+      <div class="cmp-ok" id="cmp-success" role="status" aria-live="polite">
+        <div style="font-size:2.2rem; line-height:1;">✅</div>
+        <h2>تم إرسال رسالتك</h2>
+        <p class="cmp-note">رقم التذكرة: <strong id="cmp-ticket">—</strong><br>هنراجعها ونرد عليك على رقمك.</p>
+        <a class="btn btn-outline" href="../index.html" style="margin-top:10px; text-decoration:none;">الرجوع للرئيسية</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/i18n.js?v=20261222-complaints"></script>
+  <script src="../js/utils.js"></script>
+  <script>
+    (function () {
+      var form = document.getElementById('complaint-form');
+      var btn = document.getElementById('cmp-submit');
+      var ok = document.getElementById('cmp-success');
+
+      function toast(msg, type) {
+        if (window.Toast && Toast[type || 'error']) { Toast[type || 'error'](msg); }
+        else { alert(msg); }
+      }
+
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        var type = (document.querySelector('input[name="cmp_type"]:checked') || {}).value || 'complaint';
+        var subject = document.getElementById('cmp-subject').value.trim();
+        var message = document.getElementById('cmp-message').value.trim();
+        var name = document.getElementById('cmp-name').value.trim();
+        var phone = document.getElementById('cmp-phone').value.trim();
+        var bookingRef = document.getElementById('cmp-booking').value.trim();
+
+        if (!subject) { toast('اكتب موضوع الشكوى أو الاقتراح.'); return; }
+        if (message.length < 10) { toast('اكتب التفاصيل بشكل أوضح (10 حروف على الأقل).'); return; }
+        if (!name) { toast('اكتب اسمك.'); return; }
+        if (!/^0?1[0-9]{9}$/.test(phone.replace(/\s|-/g, ''))) { toast('رقم الموبايل مش صحيح. اكتبه بالشكل 01xxxxxxxxx.'); return; }
+
+        var fullMessage = message + (bookingRef ? ('\n\nرقم الحجز: ' + bookingRef) : '');
+
+        btn.disabled = true;
+        var original = btn.textContent;
+        btn.textContent = 'جاري الإرسال…';
+
+        try {
+          var ticket = await DB.createSupportTicket({
+            subject: subject,
+            category: type === 'suggestion' ? 'suggestion' : 'complaint',
+            message: fullMessage,
+            priority: 'normal',
+            user_name: name,
+            user_phone: phone,
+            user_role: 'patient'
+          });
+
+          var num = (ticket && (ticket.ticket_number || ticket.id)) || '';
+          document.getElementById('cmp-ticket').textContent = num ? String(num).slice(0, 18) : 'تم التسجيل';
+          form.style.display = 'none';
+          ok.classList.add('show');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } catch (err) {
+          console.error('complaint submit error:', err);
+          toast('تعذّر إرسال الرسالة: ' + (err.message || 'حاول تاني'));
+        } finally {
+          btn.disabled = false;
+          btn.textContent = original;
+        }
+      });
+    })();
+  </script>
+  <script src="../js/whatsapp.js"></script>
+</body>
+</html>

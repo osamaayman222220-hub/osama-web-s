@@ -562,6 +562,25 @@
       return data || [];
     },
 
+    // خدمات العلاج الطبيعي (نفس جدول services، نوع مزوّد مختلف)
+    async getPhysioServices() {
+      const sb = getSupabase();
+      if (!sb) throw new Error('تعذّر الاتصال بقاعدة البيانات. راجع إعدادات js/config.js.');
+
+      const { data, error } = await sb
+        .from('services')
+        .select('*')
+        .eq('is_active', true)
+        .in('provider_type', ['physiotherapist', 'both'])
+        .order('base_price', { ascending: true });
+
+      if (error) {
+        console.error('❌ getPhysioServices error:', error);
+        throw new Error(`تعذّر جلب خدمات العلاج الطبيعي: ${error.message}`);
+      }
+      return data || [];
+    },
+
     // ==========================================================
     // Verified Nurses
     // ==========================================================
@@ -800,7 +819,12 @@
       }
 
       // معرّف الممرض المستهدف: nurse_profiles.id حصراً كما هو مؤكد في مخطط قاعدة البيانات
+      // نوع المزوّد: ممرض (افتراضي) أو أخصائي علاج طبيعي من نفس صفحة الحجز
+      const providerType =
+        bookingData.provider_type === 'physiotherapist' ? 'physiotherapist' : 'nurse';
+
       const nurseId =
+        bookingData.provider_id ||
         bookingData.nurse_id ||
         bookingData.nurse_profile_id;
 
@@ -1174,7 +1198,7 @@
           ? 'provider_brings'
           : 'patient_provides');
       const rpcParams = {
-        p_provider_type: 'nurse',
+        p_provider_type: providerType,
         p_provider_id: nurseId,
         p_service_type: serviceType,
         p_visit_date: visitDate,
