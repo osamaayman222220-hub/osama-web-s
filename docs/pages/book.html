@@ -554,6 +554,7 @@
             <p style="font-size:0.8125rem; color:var(--gray-500); margin:10px 0 0; line-height:1.7;">
               الدفع بيتم في الصفحة التالية بعد تأكيد الحجز.
             </p>
+            <div id="pay-transfer-hint" hidden style="margin-top:8px; padding-top:9px; border-top:1px dashed var(--gray-200); font-size:0.8125rem; color:var(--gray-600); line-height:1.9;"></div>
           </div>
         </div>
 
@@ -2375,5 +2376,49 @@
   initBookingPage();
 </script>
 <script src="../js/whatsapp.js"></script>
+
+<script>
+/* بيانات التحويل الرسمية تحت ملخص الحجز — صغيرة، من نفس إعدادات المنصة، وبتظهر بس لو الأرقام متسجلة. */
+(function(){
+  async function renderTransferHint(){
+    var box=document.getElementById('pay-transfer-hint');
+    if(!box) return;
+    try{
+      for(var i=0;i<20 && typeof window.getSupabase!=='function';i++){ await new Promise(function(r){setTimeout(r,150);}); }
+      var sb=window.getSupabase?window.getSupabase():null;
+      if(!sb) return;
+      var res=await sb.from('platform_settings').select('value').eq('key','payment_methods').maybeSingle();
+      var m=(res&&res.data&&res.data.value)||{};
+      var vf=m.vodafone_cash||{}, ip=m.instapay||{};
+      var vfNum=(vf.enabled!==false)?(vf.phone||vf.number||''):'';
+      var ipNum=(ip.enabled!==false)?(ip.handle||ip.account||''):'';
+      if(!vfNum && !ipNum) return;
+      var name=vf.name||ip.name||'';
+      box.textContent='';
+      var line=document.createElement('div');
+      line.appendChild(document.createTextNode('التحويل المباشر: '));
+      if(vfNum){
+        line.appendChild(document.createTextNode('فودافون كاش '));
+        var b=document.createElement('b'); b.setAttribute('dir','ltr'); b.style.color='var(--gray-900)'; b.textContent=vfNum; line.appendChild(b);
+      }
+      if(vfNum && ipNum) line.appendChild(document.createTextNode(' · '));
+      if(ipNum){
+        line.appendChild(document.createTextNode('إنستاباي '));
+        var b2=document.createElement('b'); b2.setAttribute('dir','ltr'); b2.style.color='var(--gray-900)'; b2.textContent=ipNum; line.appendChild(b2);
+      }
+      box.appendChild(line);
+      if(name){
+        var n=document.createElement('div');
+        n.style.fontSize='0.75rem'; n.style.color='var(--gray-500)'; n.style.marginTop='2px';
+        n.textContent='اسم الحساب: '+name;
+        box.appendChild(n);
+      }
+      box.hidden=false;
+    }catch(_){}
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',renderTransferHint);
+  else renderTransferHint();
+})();
+</script>
 </body>
 </html>

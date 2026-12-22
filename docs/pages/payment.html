@@ -51,6 +51,20 @@
     .btn{display:block;width:100%;text-align:center;justify-content:center;margin-top:12px;padding:14px;border-radius:999px;border:0;background:#2788c5;color:#fff;font-weight:800;text-decoration:none;cursor:pointer}.btn:disabled{opacity:.6;cursor:wait}
     .notice{padding:13px;border-radius:12px;background:#eff6ff;color:#1e40af;line-height:1.7}
     .error{background:#fef2f2;color:#991b1b}.success{background:#f0fdf4;color:#166534}
+    /* الإيصال: مخفي على الشاشة، وظاهر لوحده في الطباعة */
+    #receipt-print{display:none}
+    #print-receipt{margin-top:14px}
+    @media print{
+      body{background:#fff !important}
+      body > *{display:none !important}
+      #receipt-print{display:block !important; color:#111; font-size:13px; line-height:1.9}
+      #receipt-print h1{font-size:19px; margin:0 0 2px}
+      #receipt-print .r-sub{color:#555; font-size:12px; margin-bottom:14px}
+      #receipt-print .r-row{display:flex; justify-content:space-between; gap:16px; border-bottom:1px solid #e5e7eb; padding:6px 0}
+      #receipt-print .r-row strong{font-weight:700}
+      #receipt-print .r-total{border-bottom:0; margin-top:6px; font-size:15px}
+      #receipt-print .r-foot{margin-top:16px; font-size:11px; color:#666}
+    }
   </style>
 </head>
 <body>
@@ -63,6 +77,7 @@
         <p class="muted" style="color:#15803d; margin-bottom:14px;">حجزك اتسجل بنجاح. باقي خطوة الدفع عشان يتأكد الموعد.</p>
       </div>
       <div id="booking-info" class="muted" style="background:#fff; border-radius:12px; padding:14px 16px;">جاري تحميل تفاصيل الحجز...</div>
+      <button id="print-receipt" class="btn" type="button" hidden>🖨️ طباعة الإيصال</button>
     </section>
     <section class="pay-card">
       <h2 class="pay-title">إتمام الدفع</h2>
@@ -71,6 +86,7 @@
       <a class="btn btn-outline" href="patient-dashboard.html">العودة إلى لوحة تحكمي</a>
     </section>
   </main>
+  <div id="receipt-print" aria-hidden="true"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../js/config.js"></script>
   <script src="../js/supabase.js"></script>
@@ -132,6 +148,58 @@
         '<div class="row"><span>وقت الزيارة</span><strong>'+esc(booking.visit_time||'—')+'</strong></div>'+
         '<div class="row"><span>حالة الحجز</span><strong>'+esc(booking.status||'قيد المراجعة')+'</strong></div>'+
         '<div class="row"><span>المبلغ المطلوب</span><strong class="amount">'+esc(booking.total_price??booking.price??0)+' جنيه مصري</strong></div>';
+      // ── إيصال الطباعة: بيتعبي بعد ما الحجز يتأكد، والزر مخفي قبل كده ──
+      let receiptMethods=null;
+      try{
+        const rs=await sb.from('platform_settings').select('value').eq('key','payment_methods').maybeSingle();
+        receiptMethods=(rs&&rs.data&&rs.data.value)||null;
+      }catch(_){}
+      let providerName='';
+      try{
+        if(booking.nurse_id){
+          const rn=await sb.from('public_nurses').select('full_name').eq('id',booking.nurse_id).maybeSingle();
+          providerName=(rn&&rn.data&&rn.data.full_name)||'';
+        }else if(booking.physio_id){
+          const rp=await sb.from('public_physiotherapists').select('full_name').eq('id',booking.physio_id).maybeSingle();
+          providerName=(rp&&rp.data&&rp.data.full_name)||'';
+        }
+      }catch(_){}
+      function buildReceipt(){
+        const box=$('receipt-print');
+        if(!box) return;
+        const mm=receiptMethods||{};
+        const vf=mm.vodafone_cash||{}, ip=mm.instapay||{};
+        const rows=[];
+        rows.push(['رقم الحجز', ref]);
+        rows.push(['الخدمة', booking.service_name||'خدمة رعاية']);
+        if(providerName) rows.push(['الكادر', providerName]);
+        rows.push(['تاريخ الزيارة', booking.visit_date||'—']);
+        rows.push(['وقت الزيارة', booking.visit_time||'—']);
+        rows.push(['حالة الحجز', booking.status||'قيد المراجعة']);
+        rows.push(['المبلغ', String(booking.total_price??booking.price??0)+' جنيه مصري']);
+        if(vf.enabled!==false && (vf.phone||vf.number)) rows.push(['فودافون كاش', vf.phone||vf.number]);
+        if(ip.enabled!==false && (ip.handle||ip.account)) rows.push(['إنستاباي InstaPay', ip.handle||ip.account]);
+        const accName=vf.name||ip.name||'';
+        if(accName) rows.push(['اسم الحساب', accName]);
+        box.textContent='';
+        const h=document.createElement('h1'); h.textContent='رعايه | REAYA — إيصال حجز'; box.appendChild(h);
+        const sub=document.createElement('div'); sub.className='r-sub'; sub.textContent='إيصال إلكتروني صادر من منصة رعايه'; box.appendChild(sub);
+        rows.forEach(function(pair){
+          const row=document.createElement('div'); row.className='r-row';
+          const k=document.createElement('span'); k.textContent=pair[0];
+          const v=document.createElement('strong'); v.textContent=pair[1];
+          row.appendChild(k); row.appendChild(v); box.appendChild(row);
+        });
+        const foot=document.createElement('div'); foot.className='r-foot';
+        foot.textContent='تاريخ الطباعة: '+new Date().toLocaleString('ar-EG');
+        box.appendChild(foot);
+      }
+      const printBtn=$('print-receipt');
+      if(printBtn){
+        printBtn.hidden=false;
+        printBtn.addEventListener('click',function(){ buildReceipt(); window.print(); });
+      }
+
       const method=booking.payment_method||'cash';
       if(method==='cash'){
         content.innerHTML='<div class="notice success">طريقة الدفع: نقداً عند الزيارة. تم تسجيل الحجز، ولا يلزم رفع إيصال.</div>';
