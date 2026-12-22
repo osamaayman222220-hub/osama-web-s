@@ -4779,7 +4779,9 @@
           id,
           patient_id,
           nurse_id,
+          physio_id,
           price,
+          total_price,
           visit_date,
           start_time,
           payment_method,
@@ -4788,7 +4790,8 @@
           payment_rejection_reason,
           created_at,
           patient:profiles!bookings_patient_id_fkey(full_name, phone),
-          nurse:nurse_profiles!bookings_nurse_id_fkey(profiles:user_id(full_name, phone))
+          nurse:nurse_profiles!bookings_nurse_id_fkey(profiles:user_id(full_name, phone)),
+          physio:physiotherapist_profiles!bookings_physio_id_fkey(profiles:user_id(full_name, phone))
         `)
         .in('payment_method', ['vodafone_cash', 'instapay'])
         .order('created_at', { ascending: false });
@@ -4815,8 +4818,11 @@
       tbody.innerHTML = bookings.map(b => {
         const pName = escapeHtml(b.patient?.full_name || 'مريض');
         const pPhone = escapeHtml(b.patient?.phone || '—');
-        const nName = escapeHtml(b.nurse?.profiles?.full_name || 'ممرض');
-        const amt = Number(b.price || 0).toLocaleString('ar-EG') + ' ج.م';
+        const nName = escapeHtml(b.nurse?.profiles?.full_name || b.physio?.profiles?.full_name || '—');
+        // المبلغ اللي المريض اتحاسب عليه فعلاً: total_price لو موجود، وإلا price
+        const amtValue = (b.total_price !== null && b.total_price !== undefined && Number(b.total_price) > 0) ? b.total_price : b.price;
+        const amt = Number(amtValue || 0).toLocaleString('ar-EG') + ' ج.م';
+        const visitLine = (b.visit_date ? String(b.visit_date) : '') + (b.start_time ? ' · ' + String(b.start_time).slice(0,5) : '');
         const method = methodNames[b.payment_method] || b.payment_method;
         const stBadge = statusBadges[b.payment_status] || b.payment_status;
 
@@ -4829,7 +4835,9 @@
         }
 
         let actions = '—';
-        if (b.payment_status === 'pending_review') {
+        if (b.payment_status === 'pending_review' && !b.payment_receipt_path) {
+          actions = '<span style="color:var(--gray-400); font-size:0.75rem;">لا يوجد إيصال مرفوع</span>';
+        } else if (b.payment_status === 'pending_review') {
           actions = `
             <div style="display:flex; gap:6px;">
               <button class="btn btn-primary btn-sm approve-patient-pay-btn" data-id="${b.id}" style="padding:3px 8px; font-size:0.75rem; background:#16a34a; border-color:#16a34a;">✅ اعتماد</button>
@@ -4842,7 +4850,9 @@
 
         return `
           <tr>
-            <td style="font-family:var(--font-ar);font-variant-numeric:tabular-nums; font-weight:700; font-size:0.8rem;">#${b.id.substring(0, 8)}</td>
+            <td style="font-family:var(--font-ar);font-variant-numeric:tabular-nums; font-weight:700; font-size:0.8rem;">#${b.id.substring(0, 8)}
+              <div style="font-weight:500; font-size:0.7rem; color:var(--gray-500); margin-top:2px;">${escapeHtml(visitLine)}</div>
+            </td>
             <td>
               <div style="font-weight:700;">${pName}</div>
               <div style="font-size:0.75rem; color:var(--gray-500);">${pPhone}</div>

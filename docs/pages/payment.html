@@ -40,30 +40,61 @@
   <link rel="stylesheet" href="../css/main.css">
   <style>
     body{background:#f4f7fb}
-    .pay-wrap{max-width:760px;margin:calc(var(--nav-h) + 16px) auto 32px;padding:16px}
-    .pay-card{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:24px;margin-bottom:16px;box-shadow:0 8px 28px rgba(15,23,42,.06)}
-    .pay-title{font-size:clamp(1.25rem, 4.4vw, 1.45rem);font-weight:700;line-height:1.45;margin:0 0 8px}
-    .muted{color:#64748b;line-height:1.7}
-    .row{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid #eef2f7}
-    .row:last-child{border:0}.amount{font-size:1.35rem;color:#1678b9;font-weight:700;font-variant-numeric:tabular-nums}
-    .method-box{border:1px dashed #cbd5e1;border-radius:12px;padding:16px;margin:16px 0;line-height:1.9}
+    .pay-wrap{max-width:720px;margin:calc(var(--nav-h) + 20px) auto 40px;padding:0 16px 16px}
+    .pay-card{background:#fff;border:1px solid #e6ecf4;border-radius:20px;padding:22px;margin-bottom:14px;box-shadow:0 10px 30px rgba(15,23,42,.05)}
+    .pay-head{display:flex;gap:12px;align-items:flex-start}
+    .pay-badge{width:42px;height:42px;border-radius:14px;background:#f0fdf4;color:#16a34a;display:grid;place-items:center;font-size:1.25rem;flex:0 0 auto}
+    .pay-title{font-size:1.1875rem;font-weight:800;margin:0 0 4px;line-height:1.5}
+    .pay-sub{margin:0;color:#64748b;font-size:.875rem;line-height:1.7}
+    .pay-ref{display:inline-block;margin-top:12px;padding:6px 12px;border-radius:999px;background:#f1f5f9;color:#0f172a;font-weight:800;font-size:.8125rem;letter-spacing:.4px}
+    .info-list{margin-top:16px;border:1px solid #eef2f7;border-radius:14px;overflow:hidden}
+    .info-row{display:flex;justify-content:space-between;gap:14px;padding:11px 14px;font-size:.9375rem;border-bottom:1px solid #eef2f7}
+    .info-row:last-child{border:0}
+    .info-row .k{color:#64748b}
+    .info-row .v{font-weight:700;color:#0f172a}
+    .info-row.total{background:#f8fbfe}
+    .amount{font-size:1.25rem;color:#1678b9;font-weight:800;font-variant-numeric:tabular-nums}
+    .link-btn{background:none;border:0;padding:0;margin-top:14px;color:#2788c5;font:inherit;font-size:.8125rem;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+    .pay-methods{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 16px}
+    .pay-method{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:88px;padding:12px 8px;border:1.5px solid #e6ecf4;border-radius:16px;background:#fff;font:inherit;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
+    .pay-method:hover:not(:disabled){border-color:#bcd7ef}
+    .pay-method .pm-logo{height:24px;display:flex;align-items:center;justify-content:center;width:100%}
+    .pay-method .pm-logo img{max-height:24px;max-width:100%;width:auto;object-fit:contain;display:block}
+    .pay-method .pm-label{font-size:.875rem;font-weight:700;color:#0f172a}
+    .pay-method .pm-off{font-size:.6875rem;font-weight:600;color:#94a3b8}
+    .pay-method.is-selected{border-color:#2788c5;background:#eff6ff;box-shadow:0 0 0 3px rgba(39,136,197,.12)}
+    .pay-method.is-selected:after{content:'✓';position:absolute;top:-7px;left:-7px;width:20px;height:20px;border-radius:50%;background:#2788c5;color:#fff;font-size:.75rem;line-height:20px;text-align:center;font-weight:700}
+    .pay-method:disabled{opacity:.5;cursor:not-allowed}
+    .method-box{border:1px solid #e6ecf4;border-radius:16px;padding:14px 16px;margin:0 0 14px;background:#fff}
+    .mb-head{font-weight:800;font-size:.9375rem;margin-bottom:4px}
+    .mb-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px dashed #eef2f7;font-size:.9375rem}
+    .mb-row.on{background:#eff6ff;border-radius:10px;padding:11px 10px;margin:0 -10px;border-bottom-color:transparent}
+    .mb-brand{display:flex;align-items:center;gap:8px;color:#334155}
+    .mb-brand img{height:15px;width:auto;display:block}
+    .mb-row strong{font-variant-numeric:tabular-nums;letter-spacing:.4px}
+    .mb-acc{font-size:.8125rem;color:#64748b;margin-top:10px}
+    .mb-cash{font-size:.8125rem;color:#475569;margin-top:10px;padding-top:10px;border-top:1px dashed #eef2f7;line-height:1.8}
+    .mb-cash.on{color:#166534;font-weight:700;border-top-color:transparent;padding-top:4px}
+    .pay-action{border:1px solid #e6ecf4;border-radius:16px;padding:14px 16px;background:#fbfdff}
+    .amount-line{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px dashed #e2e8f0;margin-bottom:12px;font-size:.9375rem;color:#64748b}
+    .dropzone{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border:1.5px dashed #cbd5e1;border-radius:12px;background:#fff;color:#475569;font-size:.875rem;cursor:pointer;text-align:center;line-height:1.6}
+    .dropzone.has{border-color:#86efac;background:#f0fdf4;color:#166534;font-weight:700}
     .form-control{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:12px}
     .btn{display:block;width:100%;text-align:center;justify-content:center;margin-top:12px;padding:14px;border-radius:999px;border:0;background:#2788c5;color:#fff;font-weight:800;text-decoration:none;cursor:pointer}.btn:disabled{opacity:.6;cursor:wait}
-    .notice{padding:13px;border-radius:12px;background:#eff6ff;color:#1e40af;line-height:1.7}
+    .notice{padding:13px;border-radius:12px;background:#eff6ff;color:#1e40af;line-height:1.7;margin-top:12px}
     .error{background:#fef2f2;color:#991b1b}.success{background:#f0fdf4;color:#166534}
-    /* اختيار طريقة الدفع */
-    .pay-methods{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 14px}
-    .pay-method{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;border:1.5px solid #e2e8f0;border-radius:14px;background:#fff;color:#0f172a;font:inherit;font-weight:700;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
-    .pay-method:hover:not(:disabled){border-color:#93c5fd}
-    .pay-method.is-selected{border-color:#2788c5;background:#eff6ff;box-shadow:0 0 0 3px rgba(39,136,197,.12)}
-    .pay-method:disabled{opacity:.5;cursor:not-allowed}
-    .pm-ico{font-size:1.25rem;line-height:1}
-    .pm-label{font-size:.9375rem}
-    .pm-off{font-size:.6875rem;font-weight:600;color:#94a3b8}
-    @media(max-width:420px){.pay-methods{gap:8px}.pay-method{padding:12px 4px}.pm-label{font-size:.8125rem}}
+    @media(max-width:520px){
+      .pay-wrap{margin-top:calc(var(--nav-h) + 14px)}
+      .pay-card{padding:18px;border-radius:18px}
+      .pay-methods{grid-template-columns:1fr;gap:8px}
+      .pay-method{flex-direction:row;justify-content:flex-start;gap:12px;min-height:0;padding:12px 14px}
+      .pay-method .pm-logo{width:96px;height:22px;justify-content:flex-start;flex:0 0 auto}
+      .pay-method .pm-logo img{max-height:22px}
+      .pay-method .pm-label{flex:1;text-align:right}
+      .pay-method.is-selected:after{top:50%;left:auto;right:-6px;transform:translateY(-50%)}
+    }
     /* الإيصال: مخفي على الشاشة، وظاهر لوحده في الطباعة */
     #receipt-print{display:none}
-    #print-receipt{margin-top:14px}
     @media print{
       body{background:#fff !important}
       body > *{display:none !important}
@@ -72,7 +103,6 @@
       #receipt-print .r-sub{color:#555; font-size:12px; margin-bottom:14px}
       #receipt-print .r-row{display:flex; justify-content:space-between; gap:16px; border-bottom:1px solid #e5e7eb; padding:6px 0}
       #receipt-print .r-row strong{font-weight:700}
-      #receipt-print .r-total{border-bottom:0; margin-top:6px; font-size:15px}
       #receipt-print .r-foot{margin-top:16px; font-size:11px; color:#666}
     }
   </style>
@@ -80,20 +110,23 @@
 <body>
   <nav class="navbar"><div class="container"><div class="navbar-inner"><a class="navbar-brand" href="../index.html"><span class="brand-ar">رعايه</span><span class="brand-en">CareNest</span></a><div class="navbar-actions"><button class="lang-toggle" id="lang-toggle-btn" type="button">English</button></div></div></div></nav>
   <main class="pay-wrap">
-    <section class="pay-card" id="booking-success" hidden style="border:2px solid #bbf7d0; background:#f0fdf4;">
-      <div style="text-align:center;">
-        <div style="font-size:2.2rem; line-height:1;">✅</div>
-        <h1 class="pay-title" style="color:#166534; margin-top:8px;">تم حجز الزيارة</h1>
-        <p class="muted" style="color:#15803d; margin-bottom:14px;">حجزك اتسجل بنجاح. باقي خطوة الدفع عشان يتأكد الموعد.</p>
+    <section class="pay-card" id="booking-success" hidden>
+      <div class="pay-head">
+        <div class="pay-badge" aria-hidden="true">✓</div>
+        <div>
+          <h1 class="pay-title">تم حجز الزيارة</h1>
+          <p class="pay-sub">حجزك اتسجل بنجاح. باقي خطوة الدفع عشان يتأكد الموعد.</p>
+        </div>
       </div>
-      <div id="booking-info" class="muted" style="background:#fff; border-radius:12px; padding:14px 16px;">جاري تحميل تفاصيل الحجز...</div>
-      <button id="print-receipt" class="btn" type="button" hidden>🖨️ طباعة الإيصال</button>
+      <div id="booking-info" class="info-list">جاري تحميل تفاصيل الحجز...</div>
+      <button id="print-receipt" class="link-btn" type="button" hidden>طباعة إيصال الحجز</button>
     </section>
     <section class="pay-card">
-      <h2 class="pay-title">إتمام الدفع</h2>
-      <div id="payment-content" class="muted">جاري تحميل طرق الدفع...</div>
+      <h2 class="pay-title">الدفع</h2>
+      <p class="pay-sub" id="pay-sub">اختار الطريقة اللي هتدفع بيها، وبيانات كل الطرق ظاهرة تحت.</p>
+      <div id="payment-content">جاري تحميل طرق الدفع...</div>
       <div id="payment-message" class="notice" role="status" style="display:none"></div>
-      <a class="btn btn-outline" href="patient-dashboard.html">العودة إلى لوحة تحكمي</a>
+      <a class="btn btn-outline" href="patient-dashboard.html" style="margin-top:16px">العودة إلى لوحة تحكمي</a>
     </section>
   </main>
   <div id="receipt-print" aria-hidden="true"></div>
@@ -140,28 +173,29 @@
       const number=code==='instapay'?(m.handle||m.account||''):(m.phone||m.number||'');
       return {raw:m, number:number, name:m.name||'', enabled:(m.enabled!==false)&&!!number};
     }
+    const LOGOS={vodafone_cash:'../assets/brand/vodafone.svg', instapay:'../assets/brand/instapay.png', cash:'../assets/brand/cash.svg'};
     function chooserHtml(){
-      const items=[['vodafone_cash','📱','فودافون كاش'],['instapay','🏦','إنستاباي'],['cash','💵','كاش']];
+      const items=[['vodafone_cash','فودافون كاش'],['instapay','إنستاباي'],['cash','كاش']];
       let html='<div class="pay-methods" role="radiogroup" aria-label="طريقة الدفع">';
       items.forEach(function(it){
         const code=it[0];
         let disabled=false, off='';
-        if(code!=='cash'){
-          if(!methodCfg(code).enabled){ disabled=true; off='<span class="pm-off">مش متاح دلوقتي</span>'; }
-        }
+        if(code!=='cash' && !methodCfg(code).enabled){ disabled=true; off='<span class="pm-off">مش متاح دلوقتي</span>'; }
         html+='<button class="pay-method" type="button" role="radio" aria-checked="false" data-method="'+code+'"'+
               (disabled?' disabled aria-disabled="true"':'')+'>'+
-              '<span class="pm-ico" aria-hidden="true">'+it[1]+'</span><span class="pm-label">'+esc(it[2])+'</span>'+off+'</button>';
+              '<span class="pm-logo"><img src="'+LOGOS[code]+'" alt="" loading="lazy"></span>'+
+              '<span class="pm-label">'+esc(it[1])+'</span>'+off+'</button>';
       });
       return html+'</div>';
     }
     function renderChooser(locked){
-      content.innerHTML='<p class="muted" style="margin:0 0 12px">'+(locked?'طريقة الدفع المسجلة على الحجز:':'اختار الطريقة اللي هتدفع بيها، وبيانات كل الطرق ظاهرة تحت.')+'</p>'+chooserHtml()+
-        '<div id="method-details"></div><div id="method-save-note" class="muted" style="font-size:.8125rem;margin-top:8px"></div>';
+      content.innerHTML=chooserHtml()+'<div id="method-details"></div><div id="method-save-note" class="mb-acc"></div>';
       content.querySelectorAll('.pay-method').forEach(function(btn){
         if(locked) btn.disabled=true;
         btn.addEventListener('click',function(){ if(btn.disabled) return; selectMethod(btn.dataset.method,false); });
       });
+      const sub=$('pay-sub');
+      if(sub && locked) sub.textContent='طريقة الدفع المسجلة على الحجز.';
       renderDetails();
     }
     function selectMethod(code,silent){
@@ -179,18 +213,17 @@
       if(!box) return;
       const vf=methodCfg('vodafone_cash'), ip=methodCfg('instapay');
       const accName=vf.name||ip.name||'';
-      // بيانات التحويل ظاهرة دايماً، والاختيار بيميّز الطريقة اللي المريض بيستخدمها بس.
-      const hl=function(code){ return chosenMethod===code?' style="background:#eff6ff;border-radius:10px;padding:6px 8px;margin:2px 0;border:0"':''; };
-      const tick=function(code){ return chosenMethod===code?' <span style="color:#166534;font-weight:800">✓</span>':''; };
-      let html='<div class="method-box"><strong>بيانات التحويل الرسمية</strong>';
-      if(vf.enabled) html+='<div class="row"'+hl('vodafone_cash')+'><span>فودافون كاش'+tick('vodafone_cash')+'</span><strong dir="ltr">'+esc(vf.number)+'</strong></div>';
-      if(ip.enabled) html+='<div class="row"'+hl('instapay')+'><span>إنستاباي InstaPay'+tick('instapay')+'</span><strong dir="ltr">'+esc(ip.number)+'</strong></div>';
-      if(accName) html+='<div class="muted" style="margin-top:8px">اسم الحساب: '+esc(accName)+'</div>';
-      html+='<div class="muted"'+hl('cash')+'>'+tick('cash')+'أو ادفع كاش للكادر وقت الزيارة، مش محتاج تحوّل مبلغ ولا ترفع إيصال.</div></div>';
+      const on=function(code){ return chosenMethod===code?' on':''; };
+      let html='<div class="method-box"><div class="mb-head">بيانات التحويل الرسمية</div>';
+      if(vf.enabled) html+='<div class="mb-row'+on('vodafone_cash')+'"><span class="mb-brand"><img src="'+LOGOS.vodafone_cash+'" alt="">فودافون كاش</span><strong dir="ltr">'+esc(vf.number)+'</strong></div>';
+      if(ip.enabled) html+='<div class="mb-row'+on('instapay')+'"><span class="mb-brand"><img src="'+LOGOS.instapay+'" alt="">إنستاباي</span><strong dir="ltr">'+esc(ip.number)+'</strong></div>';
+      if(accName) html+='<div class="mb-acc">اسم الحساب: '+esc(accName)+'</div>';
+      html+='<div class="mb-cash'+on('cash')+'">أو ادفع كاش للكادر وقت الزيارة، مش محتاج تحوّل مبلغ ولا ترفع إيصال.</div></div>';
 
       const amount=booking?(booking.total_price??booking.price??0):null;
       if(booking && chosenMethod==='cash'){
-        html+='<div class="method-box" style="border-style:solid"><div class="row" style="border:0;padding:0"><span>المبلغ المستحق عند الزيارة</span><strong class="amount">'+esc(amount)+' جنيه مصري</strong></div></div>';
+        html+='<div class="pay-action"><div class="amount-line"><span>المبلغ المستحق عند الزيارة</span><strong class="amount">'+esc(amount)+' جنيه مصري</strong></div>'+
+          '<div class="mb-acc" style="margin:0">مفيش حاجة ترفعها. الكادر هيستلم المبلغ في الزيارة.</div></div>';
       }
       if(chosenMethod==='vodafone_cash'||chosenMethod==='instapay'){
         const c=chosenMethod==='instapay'?ip:vf;
@@ -199,10 +232,10 @@
         }else if(finalPaid()){
           html+='<div class="notice success">تم اعتماد دفع هذا الحجز. مش محتاج ترفع إيصال تاني.</div>';
         }else if(booking){
-          html+='<div class="method-box" style="border-style:solid"><div class="row" style="border:0;padding:0"><span>المبلغ المطلوب تحويله</span><strong class="amount">'+esc(amount)+' جنيه مصري</strong></div></div>'+
-            '<label for="receipt-file"><strong>'+(hasReceipt()?'إعادة رفع إيصال التحويل':'ارفع صورة أو PDF لإيصال التحويل')+'</strong></label>'+
-            '<input id="receipt-file" class="form-control" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">'+
-            '<button id="upload-btn" class="btn btn-primary" type="button">'+(hasReceipt()?'تحديث الإيصال':'تأكيد التحويل ورفع الإيصال')+'</button>';
+          html+='<div class="pay-action"><div class="amount-line"><span>المبلغ المطلوب تحويله</span><strong class="amount">'+esc(amount)+' جنيه مصري</strong></div>'+
+            '<label class="dropzone" id="dropzone" for="receipt-file"><span id="dz-text">'+(hasReceipt()?'اختار إيصال جديد بدل المرفوع':'اختار صورة أو PDF لإيصال التحويل')+'</span></label>'+
+            '<input id="receipt-file" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" hidden>'+
+            '<button id="upload-btn" class="btn btn-primary" type="button">ارفع إيصال الدفع</button></div>';
         }
       }
       if(!booking){
@@ -211,6 +244,12 @@
       box.innerHTML=html;
       const up=$('upload-btn');
       if(up) up.addEventListener('click',uploadReceipt);
+      const fi=$('receipt-file');
+      if(fi) fi.addEventListener('change',function(){
+        const f=fi.files&&fi.files[0];
+        const dz=$('dropzone'), t=$('dz-text');
+        if(f&&dz&&t){ dz.classList.add('has'); t.textContent=f.name; }
+      });
     }
     // حفظ الاختيار على الحجز: مسموح للمريض يعدّل حجزه وهو pending بس، فلو القاعدة رفضت
     // بنقول له صريح إن الاختيار ظاهر على الصفحة والإيصال بس، والتثبيت بيتم مع رفع الإيصال.
@@ -236,15 +275,18 @@
       }
     }
     async function uploadReceipt(){
-      const file=$('receipt-file').files?.[0];
-      if(!file){ show('اختار ملف الإيصال أولاً.','error'); return; }
+      const input=$('receipt-file');
+      if(!input) return;
+      const file=input.files?.[0];
+      if(!file){ input.click(); return; }
       const btn=$('upload-btn');
       btn.disabled=true; btn.textContent='جاري رفع الإيصال...';
       try{
         await DB.submitPatientPayment(booking.id,chosenMethod,file);
-        show('تم رفع الإيصال بنجاح، والدفع الآن قيد مراجعة الإدارة.','success');
-        btn.remove(); $('receipt-file').disabled=true;
+        show('تم رفع الإيصال، والإدارة هتراجعه وتأكد الدفع.','success');
+        btn.remove(); input.disabled=true;
         booking.payment_receipt_path=booking.payment_receipt_path||'receipts/pending';
+        const dz=$('dropzone'); if(dz){ dz.classList.remove('has'); dz.style.pointerEvents='none'; }
       }catch(e){
         show('فشل رفع الإيصال: '+(e.message||'خطأ غير متوقع'),'error');
         btn.disabled=false; btn.textContent='إعادة المحاولة';
@@ -269,12 +311,15 @@
       ref='CN-'+String(booking.id).slice(0,8).toUpperCase();
       const visitTime=booking.start_time?String(booking.start_time).slice(0,5):(booking.visit_time||'—');
       const serviceName=booking.service_type||booking.service_name||'خدمة رعاية';
-      info.innerHTML='<div class="row"><span>الرقم المرجعي</span><strong>'+esc(ref)+'</strong></div>'+
-        '<div class="row"><span>الخدمة</span><strong>'+esc(serviceName)+'</strong></div>'+
-        '<div class="row"><span>تاريخ الزيارة</span><strong>'+esc(booking.visit_date||'—')+'</strong></div>'+
-        '<div class="row"><span>وقت الزيارة</span><strong>'+esc(visitTime)+'</strong></div>'+
-        '<div class="row"><span>حالة الحجز</span><strong>'+esc(booking.status||'قيد المراجعة')+'</strong></div>'+
-        '<div class="row"><span>المبلغ المطلوب</span><strong class="amount">'+esc(booking.total_price??booking.price??0)+' جنيه مصري</strong></div>';
+      const STATUS={pending:'قيد الانتظار',accepted:'مؤكد ومقبول',in_progress:'جارية الآن',completed:'مكتملة',cancelled:'ملغاة',rejected:'مرفوضة'};
+      const statusText=STATUS[String(booking.status||'pending')]||String(booking.status||'قيد الانتظار');
+      info.innerHTML=
+        '<div class="info-row"><span class="k">الرقم المرجعي</span><span class="v" dir="ltr">'+esc(ref)+'</span></div>'+
+        '<div class="info-row"><span class="k">الخدمة</span><span class="v">'+esc(serviceName)+'</span></div>'+
+        '<div class="info-row"><span class="k">تاريخ الزيارة</span><span class="v">'+esc(booking.visit_date||'—')+'</span></div>'+
+        '<div class="info-row"><span class="k">وقت الزيارة</span><span class="v">'+esc(visitTime)+'</span></div>'+
+        '<div class="info-row"><span class="k">حالة الحجز</span><span class="v">'+esc(statusText)+'</span></div>'+
+        '<div class="info-row total"><span class="k">المبلغ المطلوب</span><span class="amount">'+esc(booking.total_price??booking.price??0)+' جنيه مصري</span></div>';
       try{
         if(booking.nurse_id){
           const rn=await sb.from('public_nurses').select('full_name').eq('id',booking.nurse_id).maybeSingle();
