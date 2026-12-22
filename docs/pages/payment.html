@@ -84,6 +84,28 @@
     const info=$('booking-info'), content=$('payment-content'), message=$('payment-message');
     const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     function show(text,kind){message.textContent=text;message.className='notice '+(kind||'');message.style.display='block';}
+
+    // بيانات التحويل العامة: بتتعرض حتى لو مفيش رقم حجز، لأنها إعدادات معلنة للمنصة.
+    // بدون رقم حجز مفيش ربط بحجز معيّن، فبنقول للمريض صريح مايحوّلش قبل ما يوصله الرقم.
+    async function renderPublicTransferInfo(){
+      try{
+        const sb=window.supabaseClient;
+        if(!sb) return;
+        const res=await sb.from('platform_settings').select('value').eq('key','payment_methods').maybeSingle();
+        const methods=(res&&res.data&&res.data.value)||{};
+        const vf=methods.vodafone_cash||{}, ip=methods.instapay||{};
+        const vfNum=(vf.enabled!==false)?(vf.phone||vf.number||''):'';
+        const ipNum=(ip.enabled!==false)?(ip.handle||ip.account||''):'';
+        if(!vfNum && !ipNum) return;
+        let rows='';
+        if(vfNum) rows+='<div class="row"><span>فودافون كاش</span><strong dir="ltr">'+esc(vfNum)+'</strong></div>';
+        if(ipNum) rows+='<div class="row"><span>إنستاباي InstaPay</span><strong dir="ltr">'+esc(ipNum)+'</strong></div>';
+        const accName=vf.name||ip.name||'';
+        content.innerHTML='<div class="method-box"><strong>بيانات التحويل الرسمية</strong>'+rows+
+          (accName?'<div class="muted" style="margin-top:8px">اسم الحساب: '+esc(accName)+'</div>':'')+'</div>'+
+          '<div class="notice">متحوّلش أي مبلغ قبل ما يوصلك رقم الحجز. بعد تأكيد الحجز هيظهرلك رقمه هنا، وتقدر ترفع صورة الإيصال.</div>';
+      }catch(_){}
+    }
     try{
       if(!bookingId) throw new Error('رقم الحجز غير موجود في الرابط.');
       const user=await Auth.getUser();
@@ -166,6 +188,7 @@
       });
     }catch(e){
       info.innerHTML='';content.innerHTML='';show(e.message||'تعذر تحميل بيانات الحجز.','error');
+      await renderPublicTransferInfo();
     }
   })();
   </script>
