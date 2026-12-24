@@ -856,6 +856,15 @@ html[dir="ltr"] .skip-to-content {
   margin-top: 0;
 }
 
+/* على الموبايل: سطر للشارة والزرار، وسطر للنص — عشان التنبيه يفضل واضح من غير ما ياكل الشاشة. */
+@media (max-width: 600px) {
+  .emergency-banner { padding: 8px 0; font-size: 0.88rem; }
+  .emergency-inner { gap: 8px 10px; }
+  .emergency-badge { font-size: 0.72rem; padding: 3px 8px; order: 1; }
+  .emergency-call-btn { font-size: 0.8rem; padding: 5px 12px; order: 2; margin-inline-start: auto; }
+  .emergency-text { order: 3; flex-basis: 100%; min-width: 0; line-height: 1.55; }
+}
+
 /* التنبيه بيلزق تحت الهيدر الثابت في الصفحات اللي فيها هيدر، وبيكون أول حاجة في غيرها. */
 .navbar + .emergency-banner,
 .emergency-banner.is-after-navbar {
