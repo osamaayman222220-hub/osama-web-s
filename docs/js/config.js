@@ -62,8 +62,9 @@
       nameEn: 'CareNest',
       supportEmail: 'support@carenest.app',
       // عنوان الموقع الأساسي المستخدم في روابط استعادة كلمة المرور
+      // لازم يكون مسار الموقع الفعلي (المجلد docs) لأن الموقع منشور تحت /docs/
       // حدّثه عند الانتقال إلى نطاق رسمي أو استضافة مختلفة.
-      siteUrl: 'https://osamaayman222220-hub.github.io/osama-web-s',
+      siteUrl: 'https://osamaayman222220-hub.github.io/osama-web-s/docs',
       maxUploadSizeMB: 5,
       allowedImageTypes: [
         'image/jpeg',

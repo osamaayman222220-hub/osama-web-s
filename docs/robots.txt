@@ -22,4 +22,4 @@ Disallow: /pages/book.html
 Disallow: /pages/payment.html
 Disallow: /pages/reset-password.html
 
-Sitemap: https://osamaayman222220-hub.github.io/osama-web-s/sitemap.xml
+Sitemap: https://osamaayman222220-hub.github.io/osama-web-s/docs/sitemap.xml
