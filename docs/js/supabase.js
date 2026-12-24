@@ -139,6 +139,60 @@
   // Database Utilities
   // ============================================================
 
+  // نسبة عمولة المنصة تُقرأ من platform_settings — لا تُثبَّت في الكود.
+  let _commissionRateCache = { value: null, at: 0 };
+
+  async function getCommissionRate() {
+    const fresh = _commissionRateCache.value !== null &&
+      (Date.now() - _commissionRateCache.at) < 5 * 60 * 1000;
+    if (fresh) return _commissionRateCache.value;
+
+    const sb = getSupabase();
+    if (!sb) return _commissionRateCache.value === null ? 15 : _commissionRateCache.value;
+
+    try {
+      const { data, error } = await sb
+        .from('platform_settings')
+        .select('key, value')
+        .in('key', ['commission_rate', 'platform_commission']);
+      if (error) throw error;
+      let rate = null;
+      (data || []).forEach(row => {
+        if (rate !== null) return;
+        const v = row.value || {};
+        const n = Number(v.percent !== undefined ? v.percent : v.rate);
+        if (Number.isFinite(n) && n >= 0 && n <= 100) rate = n;
+      });
+      _commissionRateCache = { value: rate === null ? 15 : rate, at: Date.now() };
+    } catch (err) {
+      console.warn('getCommissionRate fallback:', err && err.message);
+      if (_commissionRateCache.value === null) _commissionRateCache.value = 15;
+      _commissionRateCache.at = Date.now();
+    }
+    return _commissionRateCache.value;
+  }
+
+  // تقسيم المبلغ بين المنصة والكادر حسب النسبة المقروءة من الإعدادات
+  function splitByCommission(amount, ratePercent) {
+    const rate = Number(ratePercent);
+    const safeRate = Number.isFinite(rate) && rate >= 0 && rate <= 100 ? rate : 15;
+    const value = Number(amount || 0);
+    return {
+      rate: safeRate,
+      platform: Math.round(value * safeRate) / 100,
+      provider: Math.round(value * (100 - safeRate)) / 100
+    };
+  }
+
+  // توحيد أسماء الأعمدة بين قاعدة البيانات والكود (service_type/physio_id)
+  function normalizeBookingRow(b) {
+    if (!b) return b;
+    return Object.assign({}, b, {
+      service_name: b.service_name !== undefined && b.service_name !== null ? b.service_name : (b.service_type || null),
+      physiotherapist_id: b.physiotherapist_id !== undefined && b.physiotherapist_id !== null ? b.physiotherapist_id : (b.physio_id || null)
+    });
+  }
+
   const DB = {
     client() {
       return getSupabase();
@@ -2144,7 +2198,7 @@
       const [nursesRes, patientsRes, bookingsRes] = await Promise.all([
         sb.from('nurse_profiles').select('id, verified, is_active', { count: 'exact' }),
         sb.from('profiles').select('id', { count: 'exact' }).eq('role', 'patient'),
-        sb.from('bookings').select('id, status, price, total_price, service_name, nurse_id, physiotherapist_id, provider_type, supplies_cost', { count: 'exact' })
+        sb.from('bookings').select('id, status, price, total_price, service_type, nurse_id, physio_id, provider_type, supplies_cost, commission_amount, commission_rate', { count: 'exact' })
       ]);
 
       let physiosRes = { data: [], count: 0, error: null };
@@ -2190,7 +2244,7 @@
       }
 
       const nursesList = nursesRes.data || [];
-      const bookingsList = bookingsRes.data || [];
+      const bookingsList = (bookingsRes.data || []).map(normalizeBookingRow);
       const physiosList = physiosRes?.data || [];
 
       const totalNurses = nursesRes.count ?? nursesList.length;
@@ -2222,12 +2276,14 @@
       const serviceCountMap = {};
       const providerCountMap = {};
 
+      const commissionRate = await getCommissionRate();
+
       completedBookingsList.forEach(b => {
         const p = Number(b.price || b.total_price || 0);
         totalRevenue += p;
 
         const isPhysio = b.provider_type === 'physiotherapist' || (!b.nurse_id && b.physiotherapist_id);
-        const providerShare = Math.round(p * 0.85 * 100) / 100; // نسبة الكادر 85% والمنصة 15%
+        const providerShare = splitByCommission(p, commissionRate).provider;
 
         if (isPhysio) {
           physioDues += providerShare;
@@ -2245,8 +2301,8 @@
         serviceCountMap[sName] = (serviceCountMap[sName] || 0) + 1;
       });
 
-      // عمولة رعاية 15% بدقة
-      const platformCommission = Math.round(totalRevenue * 0.15 * 100) / 100;
+      // عمولة المنصة محسوبة بالنسبة المقروءة من platform_settings
+      const platformCommission = splitByCommission(totalRevenue, commissionRate).platform;
 
       // ترتيب أكثر 5 خدمات طلباً
       const topServices = Object.entries(serviceCountMap)
@@ -2272,6 +2328,7 @@
         cancelledBookings,
         totalRevenue,
         platformCommission,
+        commissionRate,
         nurseDues,
         physioDues,
         loyaltyGranted: loyaltyStats.totalGranted,
@@ -2605,26 +2662,11 @@
         rejection_reason: isRejected ? (reason || 'تم رفض الطلب لعدم استيفاء الشروط') : null
       };
 
-      let { data, error } = await sb
+      const { data, error } = await sb
         .from('nurse_profiles')
         .update(updatePayload)
         .eq('user_id', nurseUserId)
         .select();
-
-      // إعادة المحاولة بالأعمدة الأساسية في حال عدم توفر verification_status في قاعدة قديمة
-      if (error && (error.code === 'PGRST204' || (error.message && error.message.includes('column')))) {
-        const fallbackPayload = {
-          verified: isApproved || isSuspended,
-          is_active: isApproved
-        };
-        const retry = await sb
-          .from('nurse_profiles')
-          .update(fallbackPayload)
-          .eq('user_id', nurseUserId)
-          .select();
-        data = retry.data;
-        error = retry.error;
-      }
 
       if (error) {
         console.error('adminUpdateNurseStatus error:', error.message);
@@ -2636,6 +2678,14 @@
           'لم يتم تحديث بيانات الممرض. تحقق من صلاحيات الإدارة ووجود سجل الممرض.'
         );
       }
+
+      await this.adminLogAction(
+        action === 'approved' ? 'nurse_approved' : (action === 'rejected' ? 'nurse_rejected' : 'nurse_status_changed'),
+        { action, reason: reason || null },
+        nurseUserId,
+        'nurse_profiles',
+        data[0] && data[0].id
+      );
 
       return data;
     },
@@ -3012,8 +3062,8 @@
         }
 
         const totalVisitsRev = (compBookings || []).reduce((acc, b) => acc + (Number(b.price) || 0), 0);
-        // نسبة عمولة المنصة الثابتة 15%
-        const totalCommsDue = Math.round(totalVisitsRev * 0.15 * 100) / 100;
+        // نسبة العمولة تُقرأ من platform_settings
+        const totalCommsDue = splitByCommission(totalVisitsRev, await getCommissionRate()).platform;
 
         // جلب المعاملات المالية المعتمدة إن وجدت
         let settledComms = 0;
@@ -3791,6 +3841,13 @@
         });
         if (!rpcErr && rpcRes) {
           if (rpcRes.success === false) throw new Error(rpcRes.error || 'فشل تحديث الحالة');
+          await this.adminLogAction(
+            action === 'approved' ? 'physiotherapist_approved' : (action === 'rejected' ? 'physiotherapist_rejected' : 'physiotherapist_status_changed'),
+            { action, reason: reason || null },
+            physioUserId,
+            'physiotherapist_profiles',
+            null
+          );
           return rpcRes;
         }
       } catch (rpcEx) {
@@ -3826,6 +3883,14 @@
         .select();
 
       if (error) throw new Error(`فشل تحديث حالة أخصائي العلاج الطبيعي: ${error.message}`);
+
+      await this.adminLogAction(
+        action === 'approved' ? 'physiotherapist_approved' : (action === 'rejected' ? 'physiotherapist_rejected' : 'physiotherapist_status_changed'),
+        { action, reason: reason || null },
+        physioUserId,
+        'physiotherapist_profiles',
+        null
+      );
       return data;
     },
 
@@ -6805,7 +6870,7 @@
 
     async getUserSupportTickets(userId) {
       const sb = getSupabase();
-      if (!sb) return JSON.parse(localStorage.getItem('carenest_local_support_tickets') || '[]');
+      if (!sb) throw new Error('تعذّر الاتصال بقاعدة البيانات.');
 
       try {
         let q = sb.from('support_tickets').select('*').order('created_at', { ascending: false });
@@ -6813,24 +6878,17 @@
           q = q.eq('user_id', userId);
         }
         const { data, error } = await q;
-        if (error) {
-          if (isMissingTableError(error)) {
-            let local = JSON.parse(localStorage.getItem('carenest_local_support_tickets') || '[]');
-            return userId ? local.filter(t => t.user_id === userId) : local;
-          }
-          throw error;
-        }
+        if (error) throw error;
         return data || [];
       } catch (err) {
-        console.warn('getUserSupportTickets fallback:', err);
-        let local = JSON.parse(localStorage.getItem('carenest_local_support_tickets') || '[]');
-        return userId ? local.filter(t => t.user_id === userId) : local;
+        console.error('getUserSupportTickets error:', err);
+        throw new Error(`تعذّر تحميل تذاكرك: ${err.message || 'خطأ غير معروف'}`);
       }
     },
 
     async adminGetSupportTickets(filters = {}) {
       const sb = getSupabase();
-      if (!sb) return JSON.parse(localStorage.getItem('carenest_local_support_tickets') || '[]');
+      if (!sb) throw new Error('تعذّر الاتصال بقاعدة البيانات.');
 
       try {
         let q = sb.from('support_tickets').select('*').order('created_at', { ascending: false });
@@ -6845,19 +6903,11 @@
         }
 
         const { data, error } = await q;
-        if (error) {
-          if (isMissingTableError(error)) {
-            let local = JSON.parse(localStorage.getItem('carenest_local_support_tickets') || '[]');
-            if (filters.status && filters.status !== 'all') local = local.filter(t => t.status === filters.status);
-            if (filters.category && filters.category !== 'all') local = local.filter(t => t.category === filters.category);
-            return local;
-          }
-          throw error;
-        }
+        if (error) throw error;
         return data || [];
       } catch (err) {
-        console.warn('adminGetSupportTickets fallback:', err);
-        return JSON.parse(localStorage.getItem('carenest_local_support_tickets') || '[]');
+        console.error('adminGetSupportTickets error:', err);
+        throw new Error(`تعذّر تحميل تذاكر الدعم: ${err.message || 'خطأ غير معروف'}`);
       }
     },
 
@@ -6917,9 +6967,9 @@
     async getServiceCoverage() {
       const sb = getSupabase();
       const defaultCoverage = {
-        activeGovernorates: ["الفيوم"],
+        activeGovernorates: ["الفيوم", "الدقهلية", "البحيرة", "الغربية", "بني سويف"],
         allowOutsideRequests: true,
-        noticeTextAr: "خدماتنا متوفرة حالياً في الفيوم، والتوسع مستمر."
+        noticeTextAr: "خدماتنا متوفرة حالياً في الفيوم، الدقهلية، البحيرة، الغربية، وبني سويف، والتوسع مستمر."
       };
 
       if (!sb) return defaultCoverage;
@@ -7010,22 +7060,34 @@
 
       try {
         const [bookingsRes, reviewsRes, ticketsRes] = await Promise.all([
-          sb.from('bookings').select('id, status, visit_date, visit_time, visit_start_time, created_at, nurse_id, physio_id, service_name, patient_name').order('created_at', { ascending: false }).limit(200),
-          sb.from('reviews').select('id, rating, comment, booking_id, created_at').order('created_at', { ascending: false }).limit(200),
+          sb.from('bookings').select('id, status, visit_date, start_time, actual_start_time, created_at, nurse_id, physio_id, service_type, patient_id').order('created_at', { ascending: false }).limit(200),
+          sb.from('reviews').select('id, rating, comment, booking_id, created_at').eq('is_hidden', false).order('created_at', { ascending: false }).limit(200),
           sb.from('support_tickets').select('id, category, status').limit(200)
         ]);
+
+        if (bookingsRes.error) throw new Error(`تعذّر تحميل الحجوزات: ${bookingsRes.error.message}`);
+        if (reviewsRes.error) throw new Error(`تعذّر تحميل التقييمات: ${reviewsRes.error.message}`);
+        if (ticketsRes.error) throw new Error(`تعذّر تحميل تذاكر الدعم: ${ticketsRes.error.message}`);
 
         const bookings = bookingsRes.data || [];
         const reviews = reviewsRes.data || [];
         const tickets = ticketsRes.data || [];
 
+        // أسماء المرضى تُقرأ من profiles (لا يوجد عمود اسم على الحجز)
+        const qualityPatientIds = [...new Set(bookings.map(b => b.patient_id).filter(Boolean))];
+        const qualityPatientMap = {};
+        if (qualityPatientIds.length) {
+          const { data: qualityPatients } = await sb.from('profiles').select('id, full_name').in('id', qualityPatientIds);
+          (qualityPatients || []).forEach(pt => { qualityPatientMap[pt.id] = pt.full_name; });
+        }
+
         const totalCompleted = bookings.filter(b => b.status === 'completed').length;
         const totalCancelled = bookings.filter(b => b.status === 'cancelled' || b.status === 'rejected').length;
 
-        // حساب متوسط التقييم العام
-        let avgRating = 5.0;
+        // متوسط التقييم — null عندما لا توجد تقييمات حقيقية (لا نعرض رقماً مُختلقاً)
+        let avgRating = null;
         if (reviews.length > 0) {
-          const sum = reviews.reduce((acc, r) => acc + (Number(r.rating) || 5), 0);
+          const sum = reviews.reduce((acc, r) => acc + (Number(r.rating) || 0), 0);
           avgRating = Math.round((sum / reviews.length) * 10) / 10;
         }
 
@@ -7037,11 +7099,13 @@
         bookings.slice(0, 50).forEach(b => {
           let punctualityStatus = 'on_time';
           let delayMinutes = 0;
+          const scheduledTime = b.start_time || null;
+          const actualStart = b.actual_start_time || null;
 
-          if (b.visit_start_time && b.visit_time) {
+          if (actualStart && scheduledTime) {
             try {
-              const [sHours, sMinutes] = b.visit_time.split(':').map(Number);
-              const startDate = new Date(b.visit_start_time);
+              const [sHours, sMinutes] = String(scheduledTime).split(':').map(Number);
+              const startDate = new Date(actualStart);
               const scheduledDate = new Date(b.visit_date || b.created_at);
               scheduledDate.setHours(sHours || 0, sMinutes || 0, 0, 0);
 
@@ -7064,10 +7128,10 @@
 
           visitLogs.push({
             id: b.id,
-            patient_name: b.patient_name || 'مريض',
-            service_name: b.service_name || 'زيارة طبية',
+            patient_name: qualityPatientMap[b.patient_id] || 'مريض',
+            service_name: b.service_type || 'زيارة طبية',
             visit_date: b.visit_date,
-            visit_time: b.visit_time,
+            visit_time: scheduledTime,
             status: b.status,
             punctuality: punctualityStatus,
             delay_minutes: Math.max(0, delayMinutes)
@@ -7075,8 +7139,8 @@
         });
 
         const totalEvaluated = onTimeCount + delayedCount;
-        const punctualityRate = totalEvaluated > 0 ? Math.round((onTimeCount / totalEvaluated) * 100) : 98;
-        const completionRate = (totalCompleted + totalCancelled) > 0 ? Math.round((totalCompleted / (totalCompleted + totalCancelled)) * 100) : 96;
+        const punctualityRate = totalEvaluated > 0 ? Math.round((onTimeCount / totalEvaluated) * 100) : null;
+        const completionRate = (totalCompleted + totalCancelled) > 0 ? Math.round((totalCompleted / (totalCompleted + totalCancelled)) * 100) : null;
         const complaintCount = tickets.filter(t => t.category === 'complaint' || t.category === 'incident').length;
 
         return {
@@ -7090,15 +7154,7 @@
         };
       } catch (err) {
         console.error('adminGetVisitQualityMetrics error:', err);
-        return {
-          punctualityRate: 98,
-          avgRating: 4.9,
-          completionRate: 97,
-          complaintCount: 0,
-          totalCompleted: 0,
-          totalCancelled: 0,
-          visitLogs: []
-        };
+        throw new Error(`تعذّر تحميل مؤشرات الجودة: ${err.message || 'خطأ غير معروف'}`);
       }
     },
 
@@ -7109,16 +7165,29 @@
 
       try {
         const [nursesRes, physiosRes, bookingsRes, reviewsRes] = await Promise.all([
-          sb.from('nurse_profiles').select('id, user_id, full_name, profile_image_url, verified, is_active'),
-          sb.from('physiotherapist_profiles').select('id, user_id, full_name, profile_image_url, verified, is_active'),
+          sb.from('nurse_profiles').select('id, user_id, verified, is_active'),
+          sb.from('physiotherapist_profiles').select('id, user_id, verified, is_active'),
           sb.from('bookings').select('id, nurse_id, physio_id, provider_type, price, total_price, status, visit_date').eq('status', 'completed'),
-          sb.from('reviews').select('rating, nurse_id, physio_id')
+          sb.from('reviews').select('rating, nurse_id, physio_id').eq('is_hidden', false)
         ]);
+
+        if (nursesRes.error) throw new Error(`تعذّر تحميل الممرضين: ${nursesRes.error.message}`);
+        if (physiosRes.error) throw new Error(`تعذّر تحميل الأخصائيين: ${physiosRes.error.message}`);
+        if (bookingsRes.error) throw new Error(`تعذّر تحميل الحجوزات: ${bookingsRes.error.message}`);
 
         const nurses = nursesRes.data || [];
         const physios = physiosRes.data || [];
         const bookings = bookingsRes.data || [];
         const reviews = reviewsRes.data || [];
+
+        // الأسماء والصور على profiles وليست على ملف الكادر
+        const leaderUserIds = [...new Set([...nurses.map(n => n.user_id), ...physios.map(ph => ph.user_id)].filter(Boolean))];
+        const leaderProfiles = {};
+        if (leaderUserIds.length) {
+          const { data: leaderProfRows } = await sb.from('profiles').select('id, full_name, avatar_url').in('id', leaderUserIds);
+          (leaderProfRows || []).forEach(row => { leaderProfiles[row.id] = row; });
+        }
+        const commissionRate = await getCommissionRate();
 
         const leaderboard = [];
 
@@ -7129,29 +7198,31 @@
             const myReviews = reviews.filter(r => r.nurse_id === n.id || r.nurse_id === n.user_id);
 
             const totalRevenue = myBookings.reduce((sum, b) => sum + Number(b.price || b.total_price || 0), 0);
-            const platformCommission = Math.round(totalRevenue * 0.15 * 100) / 100; // نسبة المنصة 15% بدقة
-            const providerNet = Math.round(totalRevenue * 0.85 * 100) / 100;       // مستحقات الكادر 85%
+            const revSplit = splitByCommission(totalRevenue, commissionRate);
+            const platformCommission = revSplit.platform;
+            const providerNet = revSplit.provider;
 
-            let avgRating = 5.0;
+            let avgRating = null;
             if (myReviews.length > 0) {
-              const rSum = myReviews.reduce((sum, r) => sum + (Number(r.rating) || 5), 0);
+              const rSum = myReviews.reduce((sum, r) => sum + (Number(r.rating) || 0), 0);
               avgRating = Math.round((rSum / myReviews.length) * 10) / 10;
             }
 
             const visitsCount = myBookings.length;
             // مؤشر الجودة رعايه: 40% تقييم + 40% عدد زيارات + 20% ثبات
-            const score = Math.round((avgRating / 5 * 40) + (Math.min(visitsCount, 30) / 30 * 40) + 20);
+            const ratingPart = avgRating === null ? 0 : (avgRating / 5 * 40);
+            const score = Math.round((ratingPart + (Math.min(visitsCount, 30) / 30 * 40)) * 100 / 80);
 
             leaderboard.push({
               id: n.id,
               user_id: n.user_id,
-              name: n.full_name || 'ممرض ممارس',
+              name: (leaderProfiles[n.user_id] && leaderProfiles[n.user_id].full_name) || 'ممرض ممارس',
               role: 'nurse',
               role_label: 'تمريض منزلي',
-              image: n.profile_image_url || null,
+              image: (leaderProfiles[n.user_id] && leaderProfiles[n.user_id].avatar_url) || null,
               completed_visits: visitsCount,
               avg_rating: avgRating,
-              punctuality_pct: 98,
+              punctuality_pct: null,
               total_revenue: totalRevenue,
               platform_commission: platformCommission,
               provider_net: providerNet,
@@ -7168,28 +7239,30 @@
             const myReviews = reviews.filter(r => r.physio_id === p.id || r.physio_id === p.user_id);
 
             const totalRevenue = myBookings.reduce((sum, b) => sum + Number(b.price || b.total_price || 0), 0);
-            const platformCommission = Math.round(totalRevenue * 0.15 * 100) / 100; // نسبة المنصة 15% بدقة
-            const providerNet = Math.round(totalRevenue * 0.85 * 100) / 100;       // مستحقات الكادر 85%
+            const revSplit = splitByCommission(totalRevenue, commissionRate);
+            const platformCommission = revSplit.platform;
+            const providerNet = revSplit.provider;
 
-            let avgRating = 5.0;
+            let avgRating = null;
             if (myReviews.length > 0) {
-              const rSum = myReviews.reduce((sum, r) => sum + (Number(r.rating) || 5), 0);
+              const rSum = myReviews.reduce((sum, r) => sum + (Number(r.rating) || 0), 0);
               avgRating = Math.round((rSum / myReviews.length) * 10) / 10;
             }
 
             const visitsCount = myBookings.length;
-            const score = Math.round((avgRating / 5 * 40) + (Math.min(visitsCount, 30) / 30 * 40) + 20);
+            const ratingPart = avgRating === null ? 0 : (avgRating / 5 * 40);
+            const score = Math.round((ratingPart + (Math.min(visitsCount, 30) / 30 * 40)) * 100 / 80);
 
             leaderboard.push({
               id: p.id,
               user_id: p.user_id,
-              name: p.full_name || 'أخصائي علاج طبيعي',
+              name: (leaderProfiles[p.user_id] && leaderProfiles[p.user_id].full_name) || 'أخصائي علاج طبيعي',
               role: 'physiotherapist',
               role_label: 'علاج طبيعي',
-              image: p.profile_image_url || null,
+              image: (leaderProfiles[p.user_id] && leaderProfiles[p.user_id].avatar_url) || null,
               completed_visits: visitsCount,
               avg_rating: avgRating,
-              punctuality_pct: 99,
+              punctuality_pct: null,
               total_revenue: totalRevenue,
               platform_commission: platformCommission,
               provider_net: providerNet,
@@ -7209,7 +7282,7 @@
         }));
       } catch (err) {
         console.error('adminGetProviderLeaderboard error:', err);
-        return [];
+        throw new Error(`تعذّر تحميل لوحة الترتيب: ${err.message || 'خطأ غير معروف'}`);
       }
     },
 
@@ -7229,32 +7302,36 @@
       try {
         const { data: bookings, error } = await sb
           .from('bookings')
-          .select('id, price, total_price, status, visit_date, created_at, service_name, provider_type')
+          .select('id, price, total_price, status, visit_date, created_at, service_type, provider_type')
           .order('created_at', { ascending: false });
 
         if (error) throw error;
         const list = bookings || [];
+        const commissionRate = await getCommissionRate();
 
         // حسابات اليوم
         const todayBookings = list.filter(b => (b.visit_date === todayStr) || (b.created_at && b.created_at.slice(0, 10) === todayStr));
         const todayCompleted = todayBookings.filter(b => b.status === 'completed');
         const todayRev = todayCompleted.reduce((s, b) => s + Number(b.price || b.total_price || 0), 0);
-        const todayCommission = Math.round(todayRev * 0.15 * 100) / 100;
-        const todayProviders = Math.round(todayRev * 0.85 * 100) / 100;
+        const todaySplit = splitByCommission(todayRev, commissionRate);
+        const todayCommission = todaySplit.platform;
+        const todayProviders = todaySplit.provider;
 
         // حسابات الأسبوع (آخر 7 أيام)
         const weekBookings = list.filter(b => new Date(b.created_at || b.visit_date) >= sevenDaysAgo);
         const weekCompleted = weekBookings.filter(b => b.status === 'completed');
         const weekRev = weekCompleted.reduce((s, b) => s + Number(b.price || b.total_price || 0), 0);
-        const weekCommission = Math.round(weekRev * 0.15 * 100) / 100;
-        const weekProviders = Math.round(weekRev * 0.85 * 100) / 100;
+        const weekSplit = splitByCommission(weekRev, commissionRate);
+        const weekCommission = weekSplit.platform;
+        const weekProviders = weekSplit.provider;
 
         // حسابات الشهر الحالي
         const monthBookings = list.filter(b => new Date(b.created_at || b.visit_date) >= firstDayOfMonth);
         const monthCompleted = monthBookings.filter(b => b.status === 'completed');
         const monthRev = monthCompleted.reduce((s, b) => s + Number(b.price || b.total_price || 0), 0);
-        const monthCommission = Math.round(monthRev * 0.15 * 100) / 100;
-        const monthProviders = Math.round(monthRev * 0.85 * 100) / 100;
+        const monthSplit = splitByCommission(monthRev, commissionRate);
+        const monthCommission = monthSplit.platform;
+        const monthProviders = monthSplit.provider;
 
         return {
           daily: {
@@ -7283,11 +7360,7 @@
         };
       } catch (err) {
         console.error('adminGetPeriodReports error:', err);
-        return {
-          daily: { totalBookings: 0, completedBookings: 0, revenue: 0, platformCommission: 0, providerDues: 0 },
-          weekly: { totalBookings: 0, completedBookings: 0, revenue: 0, platformCommission: 0, providerDues: 0 },
-          monthly: { totalBookings: 0, completedBookings: 0, revenue: 0, platformCommission: 0, providerDues: 0 }
-        };
+        throw new Error(`تعذّر تحميل التقارير الدورية: ${err.message || 'خطأ غير معروف'}`);
       }
     },
 
@@ -7302,7 +7375,7 @@
       try {
         const [patientsRes, bookingsRes] = await Promise.all([
           sb.from('profiles').select('id, full_name, phone, email, created_at').eq('role', 'patient'),
-          sb.from('bookings').select('id, patient_id, user_id, visit_date, created_at, status').order('created_at', { ascending: false })
+          sb.from('bookings').select('id, patient_id, visit_date, created_at, status').order('created_at', { ascending: false })
         ]);
 
         const patients = patientsRes.data || [];
@@ -7312,7 +7385,7 @@
         const now = new Date();
 
         patients.forEach(p => {
-          const myBookings = bookings.filter(b => b.patient_id === p.id || b.user_id === p.id);
+          const myBookings = bookings.filter(b => b.patient_id === p.id);
           let lastVisitDate = null;
           let daysSinceLast = 999;
 
@@ -7347,7 +7420,7 @@
         return inactivePatients.sort((a, b) => b.days_inactive - a.days_inactive);
       } catch (err) {
         console.error('adminGetInactivePatients error:', err);
-        return [];
+        throw new Error(`تعذّر تحميل قائمة العملاء غير النشطين: ${err.message || 'خطأ غير معروف'}`);
       }
     },
 
@@ -7376,16 +7449,19 @@
       try {
         const { data: bookings, error } = await sb
           .from('bookings')
-          .select(`
-            id, service_name, visit_date, visit_time, visit_start_time, status, price, total_price,
-            patient_id, nurse_id, physio_id, provider_type,
-            patient_name, patient_phone
-          `)
+          .select('id, service_type, visit_date, start_time, actual_start_time, status, price, total_price, patient_id, nurse_id, physio_id, provider_type')
           .or(`visit_date.eq.${todayStr},status.in.(accepted,in_progress)`)
-          .order('visit_time', { ascending: true });
+          .order('start_time', { ascending: true });
 
         if (error) throw error;
         const list = bookings || [];
+
+        const opPatientIds = [...new Set(list.map(b => b.patient_id).filter(Boolean))];
+        const opPatientMap = {};
+        if (opPatientIds.length) {
+          const { data: opPatients } = await sb.from('profiles').select('id, full_name, phone').in('id', opPatientIds);
+          (opPatients || []).forEach(pt => { opPatientMap[pt.id] = pt; });
+        }
 
         const inProgress = [];
         const scheduledToday = [];
@@ -7393,14 +7469,15 @@
         const attentionNeeded = [];
 
         list.forEach(b => {
+          const opPatient = opPatientMap[b.patient_id] || {};
           const item = {
             id: b.id,
-            service_name: b.service_name || 'خدمة رعاية',
-            patient_name: b.patient_name || 'مريض',
-            patient_phone: b.patient_phone || '',
+            service_name: b.service_type || 'خدمة رعاية',
+            patient_name: opPatient.full_name || 'مريض',
+            patient_phone: opPatient.phone || '',
             provider_type: b.provider_type || (b.physio_id ? 'physiotherapist' : 'nurse'),
             visit_date: b.visit_date,
-            visit_time: b.visit_time || '--:--',
+            visit_time: b.start_time || '--:--',
             status: b.status,
             price: Number(b.price || b.total_price || 0)
           };
@@ -7419,8 +7496,277 @@
         return { inProgress, scheduledToday, completedToday, attentionNeeded };
       } catch (err) {
         console.error('adminGetLiveOperations error:', err);
-        return { inProgress: [], scheduledToday: [], completedToday: [], attentionNeeded: [] };
+        throw new Error(`تعذّر تحميل غرفة العمليات: ${err.message || 'خطأ غير معروف'}`);
       }
+    },
+
+    // ==========================================================
+    // 8. إدارة حسابات المرضى (Patients: view / edit / suspend)
+    // ==========================================================
+
+    async adminGetPatients(filters = {}) {
+      const sb = getSupabase();
+      if (!sb) throw new Error('تعذّر الاتصال بقاعدة البيانات.');
+
+      let q = sb
+        .from('profiles')
+        .select('id, full_name, email, phone, governorate, city, address, created_at, is_active, suspended_at, suspension_reason')
+        .eq('role', 'patient')
+        .order('created_at', { ascending: false })
+        .limit(Number(filters.limit) || 300);
+
+      if (filters.status === 'active') q = q.eq('is_active', true);
+      if (filters.status === 'suspended') q = q.eq('is_active', false);
+
+      const { data, error } = await q;
+      if (error) throw new Error(`تعذّر تحميل المرضى: ${error.message}`);
+
+      const rows = data || [];
+      const ids = rows.map(r => r.id);
+      const stats = {};
+      if (ids.length) {
+        const { data: bookings, error: bErr } = await sb
+          .from('bookings')
+          .select('patient_id, status, price, total_price, visit_date')
+          .in('patient_id', ids);
+        if (bErr) throw new Error(`تعذّر تحميل حجوزات المرضى: ${bErr.message}`);
+        (bookings || []).forEach(b => {
+          const st = stats[b.patient_id] || (stats[b.patient_id] = { total: 0, completed: 0, spend: 0, last: null });
+          st.total += 1;
+          if (b.status === 'completed') {
+            st.completed += 1;
+            st.spend += Number(b.price || b.total_price || 0);
+          }
+          if (b.visit_date && (!st.last || b.visit_date > st.last)) st.last = b.visit_date;
+        });
+      }
+
+      const term = String(filters.search || '').trim().toLowerCase();
+      return rows
+        .map(r => {
+          const st = stats[r.id] || { total: 0, completed: 0, spend: 0, last: null };
+          return Object.assign({}, r, {
+            bookings_count: st.total,
+            completed_count: st.completed,
+            total_spend: Math.round(st.spend * 100) / 100,
+            last_visit: st.last
+          });
+        })
+        .filter(r => !term
+          || String(r.full_name || '').toLowerCase().includes(term)
+          || String(r.email || '').toLowerCase().includes(term)
+          || String(r.phone || '').includes(term));
+    },
+
+    async adminUpdatePatient(userId, updates = {}) {
+      const sb = getSupabase();
+      if (!sb) throw new Error('تعذّر الاتصال بقاعدة البيانات.');
+      if (!userId) throw new Error('معرّف المريض غير موجود.');
+
+      const payload = { updated_at: new Date().toISOString() };
+      ['full_name', 'phone', 'email', 'governorate', 'city', 'address'].forEach(k => {
+        if (updates[k] !== undefined) payload[k] = updates[k];
+      });
+
+      const { data, error } = await sb
+        .from('profiles')
+        .update(payload)
+        .eq('id', userId)
+        .eq('role', 'patient')
+        .select()
+        .maybeSingle();
+
+      if (error) throw new Error(`تعذّر تحديث بيانات المريض: ${error.message}`);
+
+      await this.adminLogAction('patient_updated', { fields: Object.keys(payload) }, userId, 'profiles', userId);
+      return data;
+    },
+
+    async adminSetPatientActive(userId, active, reason = '') {
+      const sb = getSupabase();
+      if (!sb) throw new Error('تعذّر الاتصال بقاعدة البيانات.');
+      if (!userId) throw new Error('معرّف المريض غير موجود.');
+
+      const payload = {
+        is_active: !!active,
+        suspended_at: active ? null : new Date().toISOString(),
+        suspension_reason: active ? null : (reason || 'إيقاف إداري'),
+        updated_at: new Date().toISOString()
+      };
+
+      const { data, error } = await sb
+        .from('profiles')
+        .update(payload)
+        .eq('id', userId)
+        .eq('role', 'patient')
+        .select()
+        .maybeSingle();
+
+      if (error) throw new Error(`تعذّر تحديث حالة الحساب: ${error.message}`);
+
+      try {
+        await this.sendNotification(
+          userId,
+          active ? 'تم إعادة تفعيل حسابك' : 'تم إيقاف حسابك مؤقتاً',
+          active
+            ? 'حسابك شغّال تاني وتقدر تحجز من جديد.'
+            : `تم إيقاف حسابك: ${payload.suspension_reason}. كلّم خدمة العملاء للمراجعة.`,
+          'account',
+          '/pages/patient-dashboard.html'
+        );
+      } catch (_) {}
+
+      await this.adminLogAction(
+        active ? 'patient_reactivated' : 'patient_suspended',
+        { reason: payload.suspension_reason },
+        userId,
+        'profiles',
+        userId
+      );
+      return data;
+    },
+
+    // ==========================================================
+    // 9. مراجعة التقييمات (Review moderation)
+    // ==========================================================
+
+    async adminGetReviews(filters = {}) {
+      const sb = getSupabase();
+      if (!sb) throw new Error('تعذّر الاتصال بقاعدة البيانات.');
+
+      let q = sb
+        .from('reviews')
+        .select('id, booking_id, patient_id, nurse_id, physio_id, rating, comment, created_at, is_hidden, moderation_note, moderated_at')
+        .order('created_at', { ascending: false })
+        .limit(Number(filters.limit) || 200);
+
+      if (filters.status === 'visible') q = q.eq('is_hidden', false);
+      if (filters.status === 'hidden') q = q.eq('is_hidden', true);
+
+      const { data, error } = await q;
+      if (error) throw new Error(`تعذّر تحميل التقييمات: ${error.message}`);
+
+      const rows = data || [];
+      const ids = [...new Set(rows.flatMap(r => [r.patient_id, r.nurse_id, r.physio_id]).filter(Boolean))];
+      const names = {};
+      if (ids.length) {
+        const { data: profs } = await sb.from('profiles').select('id, full_name').in('id', ids);
+        (profs || []).forEach(p => { names[p.id] = p.full_name; });
+      }
+
+      return rows.map(r => Object.assign({}, r, {
+        patient_name: names[r.patient_id] || 'مريض',
+        provider_name: names[r.nurse_id] || names[r.physio_id] || 'كادر'
+      }));
+    },
+
+    async adminModerateReview(reviewId, hidden, note = '') {
+      const sb = getSupabase();
+      if (!sb) throw new Error('تعذّر الاتصال بقاعدة البيانات.');
+      if (!reviewId) throw new Error('معرّف التقييم غير موجود.');
+
+      const { data: authData } = await sb.auth.getUser();
+      const { data, error } = await sb
+        .from('reviews')
+        .update({
+          is_hidden: !!hidden,
+          moderation_note: note || null,
+          moderated_by: authData?.user?.id || null,
+          moderated_at: new Date().toISOString()
+        })
+        .eq('id', reviewId)
+        .select()
+        .maybeSingle();
+
+      if (error) throw new Error(`تعذّر تحديث التقييم: ${error.message}`);
+      await this.adminLogAction(hidden ? 'review_hidden' : 'review_restored', { note }, null, 'reviews', reviewId);
+      return data;
+    },
+
+    // ==========================================================
+    // 10. إعادة تعيين حجز لكادر آخر + تسجيل استرداد
+    // ==========================================================
+
+    async adminGetReassignableProviders(providerType = 'nurse') {
+      const sb = getSupabase();
+      if (!sb) throw new Error('تعذّر الاتصال بقاعدة البيانات.');
+
+      if (providerType === 'physiotherapist') {
+        const { data, error } = await sb
+          .from('physiotherapist_profiles')
+          .select('id, user_id, specialization, governorate, city')
+          .eq('verified', true)
+          .eq('is_active', true);
+        if (error) throw new Error(`تعذّر تحميل الأخصائيين: ${error.message}`);
+        const rows = data || [];
+        const names = await this.adminGetProviderNames(rows.map(r => r.user_id));
+        return rows.map(r => ({
+          id: r.id,
+          user_id: r.user_id,
+          name: names[r.user_id] || r.specialization || 'أخصائي علاج طبيعي',
+          governorate: r.governorate || ''
+        }));
+      }
+
+      const { data, error } = await sb
+        .from('nurse_profiles')
+        .select('id, user_id, specialization, governorate, city')
+        .eq('verified', true)
+        .eq('is_active', true);
+      if (error) throw new Error(`تعذّر تحميل الممرضين: ${error.message}`);
+      const rows = data || [];
+      const names = await this.adminGetProviderNames(rows.map(r => r.user_id));
+      return rows.map(r => ({
+        id: r.id,
+        user_id: r.user_id,
+        name: names[r.user_id] || r.specialization || 'ممرض',
+        governorate: r.governorate || ''
+      }));
+    },
+
+    async adminGetProviderNames(userIds = []) {
+      const sb = getSupabase();
+      const out = {};
+      const ids = [...new Set((userIds || []).filter(Boolean))];
+      if (!sb || !ids.length) return out;
+      const { data } = await sb.from('profiles').select('id, full_name').in('id', ids);
+      (data || []).forEach(p => { out[p.id] = p.full_name; });
+      return out;
+    },
+
+    async adminReassignBooking(bookingId, providerType, providerId, reason = '') {
+      const sb = getSupabase();
+      if (!sb) throw new Error('تعذّر الاتصال بقاعدة البيانات.');
+      if (!bookingId) throw new Error('معرّف الحجز غير موجود.');
+      if (!providerId) throw new Error('اختر الكادر الجديد.');
+
+      const { data, error } = await sb.rpc('admin_reassign_booking', {
+        p_booking_id: bookingId,
+        p_provider_type: providerType,
+        p_provider_id: providerId,
+        p_reason: reason || null
+      });
+      if (error) throw new Error(error.message || 'فشل إعادة تعيين الحجز.');
+      if (data && data.success === false) throw new Error(data.error || 'فشل إعادة تعيين الحجز.');
+      return data;
+    },
+
+    async adminRecordRefund(bookingId, amount, method = null, reason = '', receiptPath = null) {
+      const sb = getSupabase();
+      if (!sb) throw new Error('تعذّر الاتصال بقاعدة البيانات.');
+      if (!bookingId) throw new Error('معرّف الحجز غير موجود.');
+      if (!amount || Number(amount) <= 0) throw new Error('أدخل مبلغ استرداد صحيح.');
+
+      const { data, error } = await sb.rpc('admin_record_refund', {
+        p_booking_id: bookingId,
+        p_amount: Number(amount),
+        p_method: method,
+        p_reason: reason || null,
+        p_receipt_path: receiptPath
+      });
+      if (error) throw new Error(error.message || 'فشل تسجيل الاسترداد.');
+      if (data && data.success === false) throw new Error(data.error || 'فشل تسجيل الاسترداد.');
+      return data;
     }
   };
 
