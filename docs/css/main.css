@@ -1926,6 +1926,50 @@ tr:hover td { background: var(--gray-50); }
 .auth-visual-title { font-size: 2rem; font-weight: 800; margin-bottom: 16px; }
 .auth-visual-text { font-size: 1rem; opacity: 0.8; line-height: 1.8; }
 
+/* ── Auth side panel: 3D illustration ──
+   الصورة هي الخلفية، والنص في كارت فاتح فوق الجزء الفاضي منها
+   عشان يفضل مقروء على الألوان الهادية. على الموبايل البانل بيتشال
+   (نفس قاعدة .auth-visual) فالاستمارة تفضل فوق. */
+.auth-visual--media {
+  background: #E7EDE3;
+  padding: 0;
+  justify-content: flex-end;
+  align-items: flex-end;
+}
+.auth-visual--media::before { display: none; }
+.auth-visual--media .auth-visual-media { position: absolute; inset: 0; z-index: 0; }
+.auth-visual--media .auth-visual-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 42% 50%;
+  display: block;
+}
+.auth-visual--media .auth-visual-content {
+  position: relative;
+  z-index: 1;
+  margin: 0 28px 28px;
+  padding: 20px 22px;
+  max-width: 380px;
+  background: rgba(255, 255, 255, 0.93);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 12px 32px rgba(31, 54, 39, 0.14);
+  text-align: right;
+  color: #24382A;
+}
+html[dir="ltr"] .auth-visual--media .auth-visual-content { text-align: left; }
+.auth-visual--media .auth-visual-icon { font-size: 1.7rem; margin-bottom: 10px; }
+.auth-visual--media .auth-visual-title { color: #24382A; font-size: 1.3rem; margin-bottom: 8px; }
+.auth-visual--media .auth-visual-text { color: #3F5A49; font-size: 0.95rem; opacity: 1; }
+.auth-visual--media .auth-visual-points { margin-top: 16px; }
+.auth-visual--media .auth-visual-point {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #3F5A49;
+  font-size: 0.9rem;
+}
+
 .auth-form-section {
   display: flex;
   flex-direction: column;

@@ -58,21 +58,27 @@
 
 <div class="auth-page">
   <!-- Visual Side -->
-  <div class="auth-visual">
+  <div class="auth-visual auth-visual--media">
+      <picture class="auth-visual-media">
+        <source type="image/webp" media="(max-width: 1200px)" srcset="../assets/auth-panel-900.webp">
+        <source type="image/webp" srcset="../assets/auth-panel.webp">
+        <img src="../assets/auth-panel.jpg" alt="ممرضة من رعايه بتطمّن سيدة مسنة في بيتها" width="1400" height="788" decoding="async">
+      </picture>
+
     <div class="auth-visual-content">
       <div class="auth-visual-icon">🏥</div>
       <h2 class="auth-visual-title">مرحباً بعودتك إلى رعايه</h2>
       <p class="auth-visual-text">
         تابع زياراتك ومواعيدك من مكان واحد.
       </p>
-      <div style="display:flex; flex-direction:column; gap:16px; margin-top:40px;">
-        <div style="display:flex; align-items:center; gap:12px; color:rgba(255,255,255,0.85); font-size:0.925rem;">
+      <div class="auth-visual-points" style="display:flex; flex-direction:column; gap:12px;">
+        <div class="auth-visual-point">
           <span style="font-size:1.3rem;">📋</span> مواعيدك في مكان واحد
         </div>
-        <div style="display:flex; align-items:center; gap:12px; color:rgba(255,255,255,0.85); font-size:0.925rem;">
+        <div class="auth-visual-point">
           <span style="font-size:1.3rem;">💬</span> تواصل مباشر مع الممرض
         </div>
-        <div style="display:flex; align-items:center; gap:12px; color:rgba(255,255,255,0.85); font-size:0.925rem;">
+        <div class="auth-visual-point">
           <span style="font-size:1.3rem;">🛡️</span> بياناتك الصحية محمية
         </div>
       </div>

@@ -67,7 +67,13 @@
 <div class="auth-page">
 
   <!-- Visual Side -->
-  <div class="auth-visual">
+  <div class="auth-visual auth-visual--media">
+      <picture class="auth-visual-media">
+        <source type="image/webp" media="(max-width: 1200px)" srcset="../assets/auth-panel-900.webp">
+        <source type="image/webp" srcset="../assets/auth-panel.webp">
+        <img src="../assets/auth-panel.jpg" alt="ممرضة من رعايه بتطمّن سيدة مسنة في بيتها" width="1400" height="788" decoding="async">
+      </picture>
+
     <div class="auth-visual-content">
 
       <div class="auth-visual-icon">🏥</div>
@@ -78,19 +84,19 @@
         سجّل كمريض أو كممرض وابدأ من هنا.
       </p>
 
-      <div style="display:flex; flex-direction:column; gap:16px; margin-top:40px;">
+      <div class="auth-visual-points" style="display:flex; flex-direction:column; gap:12px;">
 
-        <div style="display:flex; align-items:center; gap:12px; color:rgba(255,255,255,0.8); font-size:0.925rem;">
+        <div class="auth-visual-point">
           <span style="font-size:1.3rem;">✅</span>
           كوادر معتمدة
         </div>
 
-        <div style="display:flex; align-items:center; gap:12px; color:rgba(255,255,255,0.8); font-size:0.925rem;">
+        <div class="auth-visual-point">
           <span style="font-size:1.3rem;">🔒</span>
           بيانات محمية
         </div>
 
-        <div style="display:flex; align-items:center; gap:12px; color:rgba(255,255,255,0.8); font-size:0.925rem;">
+        <div class="auth-visual-point">
           <span style="font-size:1.3rem;">⚡</span>
           حجز في دقيقة
         </div>
