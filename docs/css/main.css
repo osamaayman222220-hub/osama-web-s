@@ -949,6 +949,10 @@ html[dir="ltr"] .skip-to-content {
   gap: 32px;
   flex-wrap: wrap;
 }
+/* صف الأرقام بيتشال بالكامل لما مافيش ولا كادر ظاهر للزائر؛
+   [hidden] لازم يغلب display:flex. */
+.hero-stats[hidden],
+.hero-stat[hidden] { display: none !important; }
 
 .hero-stat {
   text-align: center;

@@ -241,12 +241,12 @@
   </a>
 </div>
 
-            <div class="hero-stats">
-              <div class="hero-stat">
+            <div class="hero-stats" id="hero-stats" hidden>
+              <div class="hero-stat" id="hero-stat-nurses" hidden>
                 <span class="number" id="stat-nurses">—</span>
                 <span class="label" id="stat-nurses-label" data-i18n="stat_nurses">كوادر تمريضية</span>
               </div>
-              <div class="hero-stat">
+              <div class="hero-stat" id="hero-stat-gov" hidden>
                 <span class="number" id="stat-patients">—</span>
                 <span class="label" id="stat-patients-label" data-i18n="stat_governorates">محافظات مغطاة</span>
               </div>
@@ -1278,21 +1278,31 @@
           if (!physioRes.error && Array.isArray(physioRes.data)) physios = physioRes.data;
         }
 
+        // كل رقم بيظهر بس لما يكون له قيمة حقيقية؛ مافيش كلمة بدل الرقم.
         const statNursesEl = document.getElementById('stat-nurses');
-        if (statNursesEl) {
-          statNursesEl.textContent = nurses.length > 0 ? `${nurses.length}` : 'نخبة';
-        }
+        const statNursesWrap = document.getElementById('hero-stat-nurses');
+        if (statNursesEl) statNursesEl.textContent = String(nurses.length);
+        if (statNursesWrap) statNursesWrap.hidden = nurses.length === 0;
 
         // عدد المحافظات المغطاة = قائمة التغطية الرسمية (مصدر واحد: js/egypt-locations.js)
         // عدد المحافظات اللي فيها كوادر فعلية — من نفس صفوف الكوادر المعروضة،
         // مش من قائمة محافظات التسجيل (دي خطة توسع، مش تغطية).
+        // صف الأرقام كله يظهر بس لما يكون فيه كادر واحد ظاهر على الأقل.
+        // مافيش كوادر = مافيش الصف خالص (لا كلمة ولا شرطة).
+        const heroStatsEl = document.getElementById('hero-stats');
+        if (heroStatsEl) {
+          heroStatsEl.hidden = !(nurses.length > 0 || physios.length > 0);
+        }
+
         const statGovEl = document.getElementById('stat-patients');
         if (statGovEl) {
           const govSet = new Set();
           [...nurses, ...physios].forEach(r => {
             if (r && r.governorate) govSet.add(String(r.governorate).trim());
           });
-          statGovEl.textContent = govSet.size ? String(govSet.size) : '—';
+          statGovEl.textContent = String(govSet.size);
+          const govWrap = document.getElementById('hero-stat-gov');
+          if (govWrap) govWrap.hidden = govSet.size === 0;
         }
       } catch (e) {
         // Keep initial truthful fallback
