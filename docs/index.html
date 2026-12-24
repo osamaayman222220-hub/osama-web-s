@@ -12,9 +12,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#2878B5">
   <meta name="description"
-    content="رعايه: احجز ممرضاً أو أخصائي علاج طبيعي لزيارة منزلية في الفيوم، الدقهلية، البحيرة، الغربية، وبني سويف.">
+    content="رعايه: احجز ممرضاً أو أخصائي علاج طبيعي لزيارة منزلية في الفيوم.">
   <meta name="keywords"
-    content="رعايه, REAYA, تمريض منزلي, رعاية منزلية, ممرض, حجز ممرض, علاج طبيعي منزلي, الفيوم, الدقهلية, البحيرة, الغربية, بني سويف, home nursing Egypt">
+    content="رعايه, REAYA, تمريض منزلي, رعاية منزلية, ممرض, حجز ممرض, علاج طبيعي منزلي, الفيوم, home nursing Egypt">
   <meta name="robots" content="index, follow">
   <title>رعايه - رعاية تمريضية منزلية احترافية في مصر</title>
   <!-- Social sharing (absolute URLs) -->
@@ -25,7 +25,7 @@
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:url" content="https://osamaayman222220-hub.github.io/osama-web-s/docs/">
   <meta property="og:title" content="رعايه - رعاية تمريضية منزلية احترافية في مصر">
-  <meta property="og:description" content="رعايه: احجز ممرضاً أو أخصائي علاج طبيعي لزيارة منزلية في الفيوم، الدقهلية، البحيرة، الغربية، وبني سويف.">
+  <meta property="og:description" content="رعايه: احجز ممرضاً أو أخصائي علاج طبيعي لزيارة منزلية في الفيوم.">
   <meta property="og:image" content="https://osamaayman222220-hub.github.io/osama-web-s/docs/assets/hero-nurse.jpg">
   <meta property="og:image:secure_url" content="https://osamaayman222220-hub.github.io/osama-web-s/docs/assets/hero-nurse.jpg">
   <meta property="og:image:type" content="image/jpeg">
@@ -34,15 +34,14 @@
   <meta property="og:image:alt" content="ممرضة من رعايه في زيارة منزلية">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="رعايه - رعاية تمريضية منزلية احترافية في مصر">
-  <meta name="twitter:description" content="رعايه: احجز ممرضاً أو أخصائي علاج طبيعي لزيارة منزلية في الفيوم، الدقهلية، البحيرة، الغربية، وبني سويف.">
+  <meta name="twitter:description" content="رعايه: احجز ممرضاً أو أخصائي علاج طبيعي لزيارة منزلية في الفيوم.">
   <meta name="twitter:image" content="https://osamaayman222220-hub.github.io/osama-web-s/docs/assets/hero-nurse.jpg">
   <meta name="twitter:image:alt" content="ممرضة من رعايه في زيارة منزلية">
 
-  <!-- IBM Plex Sans Arabic: preload the two faces that paint first -->
+  <!-- Cairo: preload the face that paints first (variable 400–700) -->
   <!-- Icons: Font Awesome 6.5.2, self-hosted (only the icons this site uses) -->
   <link rel="stylesheet" href="assets/fontawesome/css/fa-local.css">
-  <link rel="preload" href="assets/fonts/ibm-plex-sans-arabic-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/ibm-plex-sans-arabic-arabic-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/main.css">
   <style>
     .homepage-services-details {
@@ -461,7 +460,7 @@
             </button>
             <div class="faq-answer" id="faq-ans-3" role="region" aria-labelledby="faq-btn-3">
               <div class="faq-answer-inner" id="faq3-a" data-i18n="faq3_a">
-                الحجز متاح حالياً في الفيوم، الدقهلية، البحيرة، الغربية، وبني سويف، والتوسع لمحافظات تانية قادم مع انضمام كوادر معتمدة.
+                الحجز متاح حالياً في الفيوم، والتوسع لمحافظات تانية قادم مع انضمام كوادر معتمدة.
               </div>
             </div>
           </div>
@@ -1009,9 +1008,7 @@
 
           const h3 = document.createElement('h3');
           h3.style.cssText = 'font-size:1.2rem; margin-bottom:8px;';
-          h3.textContent = i18n.currentLang === 'ar'
-            ? 'الكوادر المعتمدة بتظهر هنا أول ما يتم اعتمادها'
-            : 'Approved providers will appear here as soon as they are verified';
+          h3.textContent = i18n.t('no_data');
           emptyBox.appendChild(h3);
 
           const p = document.createElement('p');
@@ -1281,23 +1278,21 @@
           if (!physioRes.error && Array.isArray(physioRes.data)) physios = physioRes.data;
         }
 
-        // أرقام الرئيسية تُبنى من الكوادر المعروضة فعلاً فقط.
-        // لو مفيش ولا كادر معتمد معروض، نخفي صف الأرقام بالكامل بدل ما نعرض أرقاماً غير حقيقية.
-        const statsRow = document.querySelector('.hero-stats');
         const statNursesEl = document.getElementById('stat-nurses');
-        const statGovEl = document.getElementById('stat-patients');
-        const listedProviders = [...nurses, ...physios].filter(Boolean);
+        if (statNursesEl) {
+          statNursesEl.textContent = nurses.length > 0 ? `${nurses.length}` : 'نخبة';
+        }
 
-        if (listedProviders.length === 0) {
-          if (statsRow) statsRow.style.display = 'none';
-        } else {
-          if (statsRow) statsRow.style.display = '';
-          if (statNursesEl) statNursesEl.textContent = String(listedProviders.length);
+        // عدد المحافظات المغطاة = قائمة التغطية الرسمية (مصدر واحد: js/egypt-locations.js)
+        // عدد المحافظات اللي فيها كوادر فعلية — من نفس صفوف الكوادر المعروضة،
+        // مش من قائمة محافظات التسجيل (دي خطة توسع، مش تغطية).
+        const statGovEl = document.getElementById('stat-patients');
+        if (statGovEl) {
           const govSet = new Set();
-          listedProviders.forEach(r => {
+          [...nurses, ...physios].forEach(r => {
             if (r && r.governorate) govSet.add(String(r.governorate).trim());
           });
-          if (statGovEl) statGovEl.textContent = govSet.size ? String(govSet.size) : '—';
+          statGovEl.textContent = govSet.size ? String(govSet.size) : '—';
         }
       } catch (e) {
         // Keep initial truthful fallback

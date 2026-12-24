@@ -7,16 +7,15 @@
        frame-ancestors لا يعمل داخل meta؛ منع التضمين في iframe يحتاج استضافة تدعم الرؤوس. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://nominatim.openstreetmap.org; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org; frame-src 'self' https://*.supabase.co blob:; form-action 'self'">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%A5%3C/text%3E%3C/svg%3E">
-  <!-- IBM Plex Sans Arabic: preload the two faces that paint first -->
+  <!-- Cairo: preload the face that paints first (variable 400–700) -->
   <!-- Icons: Font Awesome 6.5.2, self-hosted (only the icons this site uses) -->
   <link rel="stylesheet" href="../assets/fontawesome/css/fa-local.css">
-  <link rel="preload" href="../assets/fonts/ibm-plex-sans-arabic-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="../assets/fonts/ibm-plex-sans-arabic-arabic-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../css/main.css">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#2878B5">
-  <meta name="description" content="أخصائيو العلاج الطبيعي والتأهيل الحركي المنزلي في الفيوم، الدقهلية، البحيرة، الغربية، وبني سويف - جلسات علاج طبيعي معتمدة في منزلك مع رعايه">
+  <meta name="description" content="أخصائيو العلاج الطبيعي والتأهيل الحركي المنزلي في الفيوم - جلسات علاج طبيعي معتمدة في منزلك مع رعايه">
   <title>العلاج الطبيعي المنزلي | رعايه</title>
   <!-- Social sharing (absolute URLs) -->
   <link rel="canonical" href="https://osamaayman222220-hub.github.io/osama-web-s/docs/pages/physiotherapists.html">
@@ -26,7 +25,7 @@
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:url" content="https://osamaayman222220-hub.github.io/osama-web-s/docs/pages/physiotherapists.html">
   <meta property="og:title" content="العلاج الطبيعي المنزلي | رعايه">
-  <meta property="og:description" content="أخصائيو العلاج الطبيعي والتأهيل الحركي المنزلي في الفيوم، الدقهلية، البحيرة، الغربية، وبني سويف - جلسات علاج طبيعي معتمدة في منزلك مع رعايه">
+  <meta property="og:description" content="أخصائيو العلاج الطبيعي والتأهيل الحركي المنزلي في الفيوم - جلسات علاج طبيعي معتمدة في منزلك مع رعايه">
   <meta property="og:image" content="https://osamaayman222220-hub.github.io/osama-web-s/docs/assets/hero-nurse.jpg">
   <meta property="og:image:secure_url" content="https://osamaayman222220-hub.github.io/osama-web-s/docs/assets/hero-nurse.jpg">
   <meta property="og:image:type" content="image/jpeg">
@@ -35,7 +34,7 @@
   <meta property="og:image:alt" content="ممرضة من رعايه في زيارة منزلية">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="العلاج الطبيعي المنزلي | رعايه">
-  <meta name="twitter:description" content="أخصائيو العلاج الطبيعي والتأهيل الحركي المنزلي في الفيوم، الدقهلية، البحيرة، الغربية، وبني سويف - جلسات علاج طبيعي معتمدة في منزلك مع رعايه">
+  <meta name="twitter:description" content="أخصائيو العلاج الطبيعي والتأهيل الحركي المنزلي في الفيوم - جلسات علاج طبيعي معتمدة في منزلك مع رعايه">
   <meta name="twitter:image" content="https://osamaayman222220-hub.github.io/osama-web-s/docs/assets/hero-nurse.jpg">
   <meta name="twitter:image:alt" content="ممرضة من رعايه في زيارة منزلية">
 
@@ -386,7 +385,7 @@
       box.appendChild(icon);
       const h3 = document.createElement('h3');
       h3.style.cssText = 'font-size:1.3rem; font-weight:700; margin-bottom:8px; color:var(--gray-800);';
-      h3.textContent = isAr ? 'لا يوجد أخصائي علاج طبيعي معتمد معروض حالياً' : 'No approved physiotherapist is listed right now';
+      h3.textContent = isAr ? 'لا يوجد أخصائيو علاج طبيعي متاحون حالياً' : 'No physiotherapists available right now';
       box.appendChild(h3);
       const p = document.createElement('p');
       p.style.cssText = 'color:var(--gray-500); max-width:480px; margin:0 auto 20px; line-height:1.7;';
