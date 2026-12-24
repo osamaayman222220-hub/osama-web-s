@@ -1,23 +1,30 @@
-# robots.txt for CareNest
+# robots.txt for CareNest | رعايه
+# الموقع نفسه منشور تحت /docs/ — القواعد هنا لازم تشاور على المسارات الحقيقية.
 User-agent: *
 Allow: /
-Allow: /index.html
-Allow: /pages/nurses.html
-Allow: /pages/faq.html
-Allow: /pages/privacy.html
-Allow: /pages/terms.html
-Allow: /pages/login.html
-Allow: /pages/register.html
+Allow: /docs/
+Allow: /docs/index.html
+Allow: /docs/pages/nurses.html
+Allow: /docs/pages/physiotherapists.html
+Allow: /docs/pages/faq.html
+Allow: /docs/pages/about.html
+Allow: /docs/pages/privacy.html
+Allow: /docs/pages/terms.html
+Allow: /docs/pages/cancellation.html
+Allow: /docs/pages/complaints.html
+Allow: /docs/pages/login.html
+Allow: /docs/pages/register.html
 
-# Disallow private dashboards and internal folders
-Disallow: /pages/admin-dashboard.html
-Disallow: /pages/nurse-dashboard.html
-Disallow: /pages/patient-dashboard.html
-Disallow: /pages/profile.html
-Disallow: /pages/book.html
+# Disallow private dashboards and auth-only pages
+Disallow: /docs/pages/admin-dashboard.html
+Disallow: /docs/pages/nurse-dashboard.html
+Disallow: /docs/pages/physiotherapist-dashboard.html
+Disallow: /docs/pages/patient-dashboard.html
+Disallow: /docs/pages/profile.html
+Disallow: /docs/pages/book.html
+Disallow: /docs/pages/payment.html
+Disallow: /docs/pages/reset-password.html
 Disallow: /sql/
 Disallow: /supabase/
-Disallow: /.pre_launch_backup/
 
-Sitemap: https://osamaayman222220-hub.github.io/web-site/sitemap.xml
-
+Sitemap: https://osamaayman222220-hub.github.io/osama-web-s/docs/sitemap.xml
