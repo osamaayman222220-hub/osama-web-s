@@ -6780,27 +6780,22 @@
       };
 
       try {
-        const { data, error } = await sb
+        // الزائر المجهول عنده صلاحية إدخال فقط (RLS)، فمش مسموح له يقرأ الصف
+        // بعد إدخاله: بنبعت بدون select وبنرجع الرقم اللي اتولد هنا.
+        const { error } = await sb
           .from('support_tickets')
-          .insert(payload)
-          .select()
-          .single();
+          .insert(payload);
 
         if (error) {
-          if (isMissingTableError(error)) {
-            console.warn('⚠️ جدول support_tickets غير موجود بعد في Supabase. حفظ محلياً.');
-            let local = JSON.parse(localStorage.getItem('carenest_local_support_tickets') || '[]');
-            const localTicket = { id: 'local_' + Date.now(), ...payload };
-            local.unshift(localTicket);
-            localStorage.setItem('carenest_local_support_tickets', JSON.stringify(local));
-            return localTicket;
-          }
           throw error;
         }
 
-        // إشعار للإدارة بوجود تذكرة جديدة
-        this.adminLogAction('create_support_ticket', { ticket_number: ticketNum, category, priority }, userId, 'support_tickets', data.id);
-        return data;
+        // إشعار للإدارة بوجود تذكرة جديدة (اختياري — لا يفشل الإرسال لو فشل)
+        try {
+          this.adminLogAction('create_support_ticket', { ticket_number: ticketNum, category, priority }, userId, 'support_tickets', null);
+        } catch (_) {}
+
+        return { ...payload, id: null };
       } catch (err) {
         // لا حفظ محلي: الرسالة إما تتحفظ في قاعدة البيانات أو تظهر كخطأ للمستخدم.
         console.error('createSupportTicket failed:', err);
