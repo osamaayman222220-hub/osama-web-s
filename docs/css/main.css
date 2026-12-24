@@ -1970,9 +1970,11 @@ tr:hover td { background: var(--gray-50); }
 .auth-visual--media .auth-visual-content {
   position: relative;
   z-index: 1;
-  margin: 20px 0 0 24px;
-  padding: 16px 18px;
-  max-width: 330px;
+  /* الكارت قاعد في التلت العلوي الفاضي من الصورة، مقاسه متظبط عشان
+     ما ينزلش على وش السيدة في أي ارتفاع شاشة معقول. */
+  margin: 14px 0 0 20px;
+  padding: 13px 16px;
+  max-width: 320px;
   background: rgba(255, 255, 255, 0.93);
   border-radius: var(--radius-xl);
   box-shadow: 0 12px 32px rgba(31, 54, 39, 0.14);
@@ -1980,16 +1982,21 @@ tr:hover td { background: var(--gray-50); }
   color: #24382A;
 }
 html[dir="ltr"] .auth-visual--media .auth-visual-content { text-align: left; }
-.auth-visual--media .auth-visual-icon { font-size: 1.7rem; margin-bottom: 10px; }
-.auth-visual--media .auth-visual-title { color: #24382A; font-size: 1.3rem; margin-bottom: 8px; }
-.auth-visual--media .auth-visual-text { color: #3F5A49; font-size: 0.95rem; opacity: 1; }
-.auth-visual--media .auth-visual-points { margin-top: 16px; }
+.auth-visual--media .auth-visual-icon { font-size: 1.35rem; margin-bottom: 6px; }
+.auth-visual--media .auth-visual-title { color: #24382A; font-size: 1.15rem; margin-bottom: 6px; }
+.auth-visual--media .auth-visual-text { color: #3F5A49; font-size: 0.88rem; line-height: 1.6; opacity: 1; }
+.auth-visual--media .auth-visual-points { margin-top: 10px; gap: 7px !important; }
 .auth-visual--media .auth-visual-point {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   color: #3F5A49;
-  font-size: 0.9rem;
+  font-size: 0.84rem;
+}
+.auth-visual--media .auth-visual-point span { font-size: 1.05rem !important; }
+/* شاشات قصيرة: نخفي النقط عشان الكارت ما ينزلش على الوش. */
+@media (max-height: 700px) {
+  .auth-visual--media .auth-visual-points { display: none; }
 }
 
 .auth-form-section {
