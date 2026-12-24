@@ -1,5 +1,5 @@
 // ============================================================
-// رعايه | CareNest - Shared Utilities
+// رعايه | REAYA - Shared Utilities
 // ============================================================
 
 // ── HTML Sanitization & XSS Protection Helpers ──

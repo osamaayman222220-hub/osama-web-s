@@ -12,27 +12,27 @@
   <meta name="description" content="سجّل حسابك في رعايه - منصة الرعاية التمريضية المنزلية">
   <meta name="robots" content="noindex, nofollow">
 
-  <title>إنشاء حساب | رعايه CareNest</title>
+  <title>إنشاء حساب | رعايه</title>
   <!-- Social sharing (absolute URLs) -->
   <link rel="canonical" href="https://osamaayman222220-hub.github.io/osama-web-s/docs/pages/register.html">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="رعايه CareNest">
+  <meta property="og:site_name" content="رعايه">
   <meta property="og:locale" content="ar_EG">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:url" content="https://osamaayman222220-hub.github.io/osama-web-s/docs/pages/register.html">
-  <meta property="og:title" content="إنشاء حساب | رعايه CareNest">
+  <meta property="og:title" content="إنشاء حساب | رعايه">
   <meta property="og:description" content="سجّل حسابك في رعايه - منصة الرعاية التمريضية المنزلية">
   <meta property="og:image" content="https://osamaayman222220-hub.github.io/osama-web-s/docs/assets/hero-nurse.jpg">
   <meta property="og:image:secure_url" content="https://osamaayman222220-hub.github.io/osama-web-s/docs/assets/hero-nurse.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1536">
   <meta property="og:image:height" content="1024">
-  <meta property="og:image:alt" content="ممرضة من رعايه CareNest في زيارة منزلية">
+  <meta property="og:image:alt" content="ممرضة من رعايه في زيارة منزلية">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="إنشاء حساب | رعايه CareNest">
+  <meta name="twitter:title" content="إنشاء حساب | رعايه">
   <meta name="twitter:description" content="سجّل حسابك في رعايه - منصة الرعاية التمريضية المنزلية">
   <meta name="twitter:image" content="https://osamaayman222220-hub.github.io/osama-web-s/docs/assets/hero-nurse.jpg">
-  <meta name="twitter:image:alt" content="ممرضة من رعايه CareNest في زيارة منزلية">
+  <meta name="twitter:image:alt" content="ممرضة من رعايه في زيارة منزلية">
 
 
   <link
@@ -407,7 +407,7 @@
           <!-- License Number -->
           <div class="form-group">
             <label class="form-label" for="nurse-license">
-              <span>رقم ترخيص مزاولة المهنة (اختياري)</span>
+              <span>رقم ترخيص مزاولة المهنة</span>
             </label>
             <input
               type="text"
@@ -468,7 +468,7 @@
 
             <div class="form-group" style="margin-bottom: 6px;">
               <label class="form-label" for="nurse-doc-license" style="font-size: 0.85rem;">
-                ترخيص مزاولة المهنة (إن وجد)
+                ترخيص مزاولة المهنة <span class="required">*</span>
               </label>
               <input
                 type="file"
@@ -562,7 +562,7 @@
           <!-- License Number -->
           <div class="form-group">
             <label class="form-label" for="physio-license">
-              <span id="label-physio-lic">رقم ترخيص مزاولة المهنة (اختياري)</span>
+              <span id="label-physio-lic">رقم ترخيص مزاولة المهنة</span>
             </label>
             <input
               type="text"
@@ -1344,6 +1344,36 @@
         return;
       }
 
+      // مستندات الكوادر إلزامية: التوثيق لا معنى له من غيرها.
+      if (role === 'nurse' || role === 'physiotherapist') {
+        const docPrefix = role === 'nurse' ? 'nurse-doc-' : 'physio-doc-';
+        const docFields = [
+          { key: 'national-id', ar: 'بطاقة الرقم القومي', en: 'national ID' },
+          { key: 'syndicate', ar: 'كارنيه النقابة', en: 'syndicate card' },
+          { key: 'qualification', ar: 'شهادة المؤهل', en: 'qualification certificate' },
+          { key: 'license', ar: 'ترخيص مزاولة المهنة', en: 'practice license' }
+        ];
+        const missingDocs = [];
+        docFields.forEach(function (doc) {
+          const input = document.getElementById(docPrefix + doc.key);
+          if (!input || !input.files || input.files.length === 0) {
+            missingDocs.push(message(doc.ar, doc.en));
+          }
+        });
+
+        if (missingDocs.length) {
+          showError(
+            message(
+              'لازم ترفع المستندات دي قبل إنشاء الحساب: ',
+              'Please upload these documents before creating the account: '
+            ) + missingDocs.join(' · ')
+          );
+          const firstInput = document.getElementById(docPrefix + docFields[0].key);
+          if (firstInput) firstInput.focus();
+          return;
+        }
+      }
+
       // Never send or log the national ID from this page.
       // Secure server-side national ID storage must be configured separately.
       if (!window.Auth || typeof window.Auth.signUp !== 'function') {
@@ -1545,7 +1575,7 @@
       setText('#form-title', 'إنشاء حساب جديد', 'Create New Account');
       setText('#form-subtitle', 'أدخل بياناتك للبدء', 'Enter your details to get started');
 
-      setText('.auth-visual-title', 'انضم إلى رعايه', 'Join CareNest');
+      setText('.auth-visual-title', 'انضم إلى رعايه', 'Join Reaya');
       setHtml(
         '.auth-visual-text',
         'سجّل كمريض أو كممرض وابدأ من هنا.',
@@ -1575,7 +1605,7 @@
       setText('#label-physio-spec', 'التخصص الدقيق', 'Specialization');
       setText('#label-physio-exp', 'سنوات الخبرة', 'Years of Experience');
       setText('#label-physio-qual', 'المؤهلات العلمية والشهادات', 'Qualifications & Degrees');
-      setText('#label-physio-lic', 'رقم ترخيص مزاولة المهنة (اختياري)', 'Practice License (Optional)');
+      setText('#label-physio-lic', 'رقم ترخيص مزاولة المهنة', 'Practice License (Optional)');
       setPlaceholder('physio-specialization', 'مثال: إصابات الملاعب والتأهيل الحركي / تأهيل العظام والأعصاب', 'e.g. Sports injuries & motor rehab, orthopedic rehab');
       setPlaceholder('physio-qualifications', 'مثال: بكالوريوس العلاج الطبيعي - جامعة القاهرة...', 'e.g. Bachelor of Physical Therapy - Cairo University...');
       setPlaceholder('physio-license', 'رقم الترخيص الصادر من وزارة الصحة إن وجد', 'Ministry of Health license number if available');

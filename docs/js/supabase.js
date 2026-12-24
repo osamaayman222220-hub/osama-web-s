@@ -1,5 +1,5 @@
 // ============================================================
-// رعايه | CareNest - Supabase Client & SDK Integration
+// رعايه | REAYA - Supabase Client & SDK Integration
 // ============================================================
 
 (function (window) {
@@ -107,7 +107,13 @@
     return err;
   }
 
-  function isMissingTableError(error) {
+  // التخزين المحلي اتشال من مسارات البيانات المصيرية (تذاكر الدعم وأكواد الخصم):
+  // الفشل لازم يظهر كفشل، مش يتحفظ في متصفح المستخدم ويظهر كنجاح.
+  function isMissingTableError() {
+    return false;
+  }
+
+  function isMissingTableErrorLegacy(error) {
     if (!error) return false;
     return (
       error.status === 404 ||
@@ -6761,7 +6767,7 @@
         ticket_number: ticketNum,
         user_id: userId,
         user_role: user_role || 'patient',
-        user_name: String(user_name || 'عميل كير نست').trim(),
+        user_name: String(user_name || 'عميل رعايه').trim(),
         user_phone: user_phone ? String(user_phone).trim() : null,
         category: category || 'complaint',
         subject: cleanSub,
@@ -6796,12 +6802,9 @@
         this.adminLogAction('create_support_ticket', { ticket_number: ticketNum, category, priority }, userId, 'support_tickets', data.id);
         return data;
       } catch (err) {
-        console.warn('createSupportTicket error, saving to local fallback:', err);
-        let local = JSON.parse(localStorage.getItem('carenest_local_support_tickets') || '[]');
-        const localTicket = { id: 'local_' + Date.now(), ...payload };
-        local.unshift(localTicket);
-        localStorage.setItem('carenest_local_support_tickets', JSON.stringify(local));
-        return localTicket;
+        // لا حفظ محلي: الرسالة إما تتحفظ في قاعدة البيانات أو تظهر كخطأ للمستخدم.
+        console.error('createSupportTicket failed:', err);
+        throw err;
       }
     },
 
@@ -6919,9 +6922,9 @@
     async getServiceCoverage() {
       const sb = getSupabase();
       const defaultCoverage = {
-        activeGovernorates: ["الفيوم", "الدقهلية", "الغربية", "بني سويف", "البحيرة"],
+        activeGovernorates: ["الفيوم"],
         allowOutsideRequests: true,
-        noticeTextAr: "خدماتنا متوفرة حالياً في الفيوم، الدقهلية، الغربية، بني سويف، البحيرة، والتوسع مستمر."
+        noticeTextAr: "خدماتنا متوفرة حالياً في الفيوم، والتوسع مستمر."
       };
 
       if (!sb) return defaultCoverage;
@@ -7141,7 +7144,7 @@
             }
 
             const visitsCount = myBookings.length;
-            // مؤشر الجودة كير نست: 40% تقييم + 40% عدد زيارات + 20% ثبات
+            // مؤشر الجودة رعايه: 40% تقييم + 40% عدد زيارات + 20% ثبات
             const score = Math.round((avgRating / 5 * 40) + (Math.min(visitsCount, 30) / 30 * 40) + 20);
 
             leaderboard.push({
@@ -7336,7 +7339,7 @@
           if (daysSinceLast >= Number(daysThreshold)) {
             inactivePatients.push({
               id: p.id,
-              name: p.full_name || 'مريض كير نست',
+              name: p.full_name || 'مريض رعايه',
               phone: p.phone || '',
               email: p.email || '',
               total_bookings: myBookings.length,

@@ -1,5 +1,5 @@
 // ============================================================
-// رعايه | CareNest - Configuration File
+// رعايه | REAYA - Configuration File
 // Egypt Configuration
 // ============================================================
 
@@ -39,7 +39,7 @@
       hoursAr: 'يومياً من 9 صباحاً حتى 10 مساءً'
     },
 
-    // إعدادات خدمة العملاء والتواصل الموحدة لمنصة CareNest
+    // إعدادات خدمة العملاء والتواصل الموحدة لمنصة رعايه
     social: {
       whatsapp: '201040371639',
       facebook: 'https://www.facebook.com/share/1CcDC3kHQy/',
@@ -58,13 +58,13 @@
     },
 
     app: {
-      name: 'كير نست',
-      nameEn: 'CareNest',
-      supportEmail: 'support@carenest.app',
+      name: 'رعايه',
+      nameEn: 'REAYA',
+      supportEmail: 'reayahomecare11@gmail.com',
       // عنوان الموقع الأساسي المستخدم في روابط استعادة كلمة المرور
       // لازم يكون مسار الموقع الفعلي (المجلد docs) لأن الموقع منشور تحت /docs/
       // حدّثه عند الانتقال إلى نطاق رسمي أو استضافة مختلفة.
-      siteUrl: 'https://osamaayman222220-hub.github.io/osama-web-s/docs',
+      siteUrl: 'https://osamaayman222220-hub.github.io/osama-web-s/docs/',
       maxUploadSizeMB: 5,
       allowedImageTypes: [
         'image/jpeg',

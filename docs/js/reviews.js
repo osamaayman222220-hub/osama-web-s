@@ -1,5 +1,5 @@
 // ============================================================
-// رعايه | CareNest — Public ratings & reviews
+// رعايه | REAYA — Public ratings & reviews
 // ------------------------------------------------------------
 // لماذا هذا الملف:
 // عرض public_nurses يعيد avg_rating = 0 و review_count = 0 لكل الكوادر
@@ -61,7 +61,7 @@
 
     // نقرأ الأعمدة العامة فقط (بدون patient_id) من الجدول المقروء للزائر
     const res = await sb
-      .from('reviews')
+      .from('public_reviews')
       .select('id, rating, comment, created_at, nurse_id, physio_id')
       .order('created_at', { ascending: false })
       .limit(200);

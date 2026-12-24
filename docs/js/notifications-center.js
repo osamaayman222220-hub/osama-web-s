@@ -1,5 +1,5 @@
 /**
- * CareNest Notifications Center (نظام الإشعارات المتكامل)
+ * REAYA Notifications Center (نظام الإشعارات المتكامل)
  * يعمل تلقائياً على لوحات التحكم: المريض، الممرض، الأخصائي، والأدمن.
  */
 (function() {

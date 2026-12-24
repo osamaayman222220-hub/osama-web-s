@@ -15,9 +15,9 @@
   <link rel="stylesheet" href="../css/main.css">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="لوحة تحكم الممرض - رعايه CareNest">
+  <meta name="description" content="لوحة تحكم الممرض - رعايه">
   <meta name="robots" content="noindex, nofollow">
-  <title>لوحة تحكم الممرض | رعايه CareNest</title>
+  <title>لوحة تحكم الممرض | رعايه</title>
   <style>
     .badge-status {
       display: inline-block;
@@ -62,7 +62,7 @@
         <div class="logo-icon">🏥</div>
         <div class="brand-text">
           <span class="brand-ar">رعايه</span>
-          <span class="brand-en">CareNest</span>
+          <span class="brand-en">REAYA</span>
         </div>
       </a>
 
@@ -314,7 +314,7 @@
           <div style="background:var(--gray-50, #f8fafc); border:1px solid var(--gray-200); border-radius:var(--radius-lg); padding:16px 20px; margin-bottom:24px;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px; border-bottom:1px solid var(--gray-200); padding-bottom:8px;">
               <div style="font-weight:800; font-size:0.95rem; color:var(--gray-900); display:flex; align-items:center; gap:8px;">
-                <span>💳</span> حسابات منصة CareNest المعتمدة لسداد العمولات والمستحقات
+                <span>💳</span> حسابات منصة رعايه المعتمدة لسداد العمولات والمستحقات
               </div>
               <span style="font-size:0.8rem; color:var(--primary); font-weight:700;">نسبة عمولة المنصة: 15%</span>
             </div>
@@ -1323,11 +1323,11 @@
           const pubSettings = await DB.getPublicPlatformSettings();
           const methods = pubSettings.payment_methods || {};
           const vfPhone = methods.vodafone_cash?.phone || methods.vodafone_cash?.number || '';
-          const vfName = methods.vodafone_cash?.name || 'منصة CareNest';
+          const vfName = methods.vodafone_cash?.name || 'منصة رعايه';
           const vfEnabled = methods.vodafone_cash?.enabled !== false;
 
           const ipHandle = methods.instapay?.handle || methods.instapay?.account || '';
-          const ipName = methods.instapay?.name || 'منصة CareNest';
+          const ipName = methods.instapay?.name || 'منصة رعايه';
           const ipEnabled = methods.instapay?.enabled !== false;
 
           let cardsHtml = '';
@@ -1383,7 +1383,7 @@
           if (!cardsHtml) {
             payMethodsContainer.innerHTML = `
               <div style="grid-column:1 / -1; background:#f8fafc; border:1px dashed var(--gray-300); border-radius:var(--radius); padding:16px; text-align:center; color:var(--gray-600); font-size:0.88rem;">
-                ℹ️ لم يتم تسجيل بيانات حسابات الدفع بعد من إدارة المنصة. يرجى مراجعة إدارة CareNest عند سداد العمولات.
+                ℹ️ لم يتم تسجيل بيانات حسابات الدفع بعد من إدارة المنصة. يرجى مراجعة إدارة REAYA عند سداد العمولات.
               </div>
             `;
           } else {
@@ -1530,9 +1530,9 @@
       const pubSettings = await DB.getPublicPlatformSettings();
       const methods = pubSettings.payment_methods || {};
       const vfNum = methods.vodafone_cash?.phone || methods.vodafone_cash?.number || '';
-      const vfName = methods.vodafone_cash?.name || 'منصة CareNest';
+      const vfName = methods.vodafone_cash?.name || 'منصة رعايه';
       const ipNum = methods.instapay?.handle || methods.instapay?.account || '';
-      const ipName = methods.instapay?.name || 'منصة CareNest';
+      const ipName = methods.instapay?.name || 'منصة رعايه';
       const vfEnabled = methods.vodafone_cash?.enabled !== false;
       const ipEnabled = methods.instapay?.enabled !== false;
 

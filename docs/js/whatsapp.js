@@ -1,4 +1,4 @@
-// CareNest: one unified contact dock on every page.
+// REAYA: one unified contact dock on every page.
 (function () {
   'use strict';
 

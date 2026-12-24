@@ -15,9 +15,9 @@
   <link rel="stylesheet" href="../css/main.css">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="لوحة تحكم المريض - رعايه CareNest">
+  <meta name="description" content="لوحة تحكم المريض - رعايه">
   <meta name="robots" content="noindex, nofollow">
-  <title>لوحة تحكم المريض | رعايه CareNest</title>
+  <title>لوحة تحكم المريض | رعايه</title>
   <style>
     .badge-status {
       display: inline-block;
@@ -44,7 +44,7 @@
         <div class="logo-icon">🏥</div>
         <div class="brand-text">
           <span class="brand-ar">رعايه</span>
-          <span class="brand-en">CareNest</span>
+          <span class="brand-en">REAYA</span>
         </div>
       </a>
 
@@ -261,7 +261,7 @@
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px; border-bottom:1px solid var(--gray-100); padding-bottom:16px;">
             <div>
               <h2 style="font-size:1.3rem; font-weight:800; color:var(--gray-900); margin:0 0 6px 0; display:flex; align-items:center; gap:8px;">
-                <span>🎁</span> نقاط الولاء والمكافآت الخاصة بك (CareNest Rewards)
+                <span>🎁</span> نقاط الولاء والمكافآت الخاصة بك (REAYA Rewards)
               </h2>
               <p style="color:var(--gray-500); font-size:0.88rem; margin:0;">
                 تكسب نقاطاً مع كل زيارة تمريضية أو جلسة علاج طبيعي مكتملة، ويمكنك استبدالها بخصومات ومكافآت حصرية.
@@ -911,7 +911,7 @@
 
   function shareReferralWhatsApp() {
     if (!cachedPatientReferralCode) return;
-    const shareText = `احجز خدمات التمريض المنزلي المعتمدة من منصة CareNest واستخدم كود دعوتي (${cachedPatientReferralCode}) لتحصل على 50 نقطة ولاء وخصومات فورية على زيارتك: ${window.location.origin}/pages/book.html`;
+    const shareText = `احجز خدمات التمريض المنزلي المعتمدة من منصة رعايه واستخدم كود دعوتي (${cachedPatientReferralCode}) لتحصل على 50 نقطة ولاء وخصومات فورية على زيارتك: ${window.location.origin}/pages/book.html`;
     const waUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
     window.open(waUrl, '_blank');
   }
@@ -1349,9 +1349,9 @@
         const pubSettings = await DB.getPublicPlatformSettings();
         const methods = pubSettings.payment_methods || {};
         const vfPhone = methods.vodafone_cash?.phone || methods.vodafone_cash?.number || '';
-        const vfName = methods.vodafone_cash?.name || 'منصة CareNest';
+        const vfName = methods.vodafone_cash?.name || 'منصة رعايه';
         const ipHandle = methods.instapay?.handle || methods.instapay?.account || '';
-        const ipName = methods.instapay?.name || 'منصة CareNest';
+        const ipName = methods.instapay?.name || 'منصة رعايه';
         const vfEnabled = methods.vodafone_cash?.enabled !== false;
         const ipEnabled = methods.instapay?.enabled !== false;
 
@@ -2027,7 +2027,7 @@
 
                 ${t.admin_reply ? `
                   <div style="background:#eff6ff; border-right:4px solid #3b82f6; padding:12px 14px; border-radius:var(--radius-sm); margin-top:10px;">
-                    <div style="font-weight:700; color:#1d4ed8; font-size:0.82rem; margin-bottom:4px;">رد إدارة كير نست:</div>
+                    <div style="font-weight:700; color:#1d4ed8; font-size:0.82rem; margin-bottom:4px;">رد إدارة رعايه:</div>
                     <p style="font-size:0.84rem; color:#1e3a8a; margin:0; line-height:1.4;">${escapeHtml(t.admin_reply)}</p>
                   </div>
                 ` : `

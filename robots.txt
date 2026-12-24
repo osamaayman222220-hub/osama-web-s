@@ -1,4 +1,4 @@
-# robots.txt for CareNest | رعايه
+# robots.txt for REAYA | رعايه
 # الموقع نفسه منشور تحت /docs/ — القواعد هنا لازم تشاور على المسارات الحقيقية.
 User-agent: *
 Allow: /
