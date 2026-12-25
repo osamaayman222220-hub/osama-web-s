@@ -3529,6 +3529,23 @@
         ws['!cols'] = header.map(h => ({ wch: Math.min(40, Math.max(12, String(h).length + 4)) }));
         XLSX.utils.book_append_sheet(wb, ws, sh.name.slice(0, 31));
       }
+      // خمس شيتات، واحدة لكل محافظة، من عرض حملات الواتساب
+      const govs = ['الفيوم','الدقهلية','البحيرة','الغربية','بني سويف'];
+      const { data: campRows, error: campErr } = await sb
+        .from('excel_campaign_providers')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(5000);
+      if (campErr) throw new Error('campaign: ' + campErr.message);
+      const campCols = ['full_name','phone_intl','provider_type','specialization','price','status','created_at'];
+      govs.forEach(g => {
+        const rows = (campRows || []).filter(r => (r.governorate || '') === g);
+        const aoa = [campCols, ...rows.map(r => campCols.map(c => r[c] === null || r[c] === undefined ? '' : r[c]))];
+        const ws = XLSX.utils.aoa_to_sheet(aoa);
+        ws['!cols'] = campCols.map(h => ({ wch: h === 'full_name' ? 28 : 20 }));
+        XLSX.utils.book_append_sheet(wb, ws, g.slice(0, 31));
+      });
+
       const stamp = new Date().toISOString().slice(0, 10);
       XLSX.writeFile(wb, `reaya-database-${stamp}.xlsx`);
       Toast.success('تم تنزيل ملف Excel.');
