@@ -46,6 +46,8 @@
       .admin-menu-btn { display:inline-flex; }
       .sidebar-overlay.open { display:block; position:fixed; inset:0; background:rgba(15,23,42,.45); z-index:49; }
       .sidebar { z-index:60; box-shadow:0 12px 40px rgba(15,23,42,.18); }
+      /* main.css defines html[dir="rtl"] .sidebar which outranks .sidebar.open — restate it here */
+      .sidebar.open, html[dir="rtl"] .sidebar.open { transform: translateX(0) !important; }
       .sidebar-close-btn { display:flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:8px; border:1px solid var(--gray-200); background:#fff; font-size:1rem; cursor:pointer; margin-inline-start:auto; }
       .sidebar-header { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
       .dashboard-main { padding:16px !important; }
