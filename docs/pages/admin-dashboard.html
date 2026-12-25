@@ -147,6 +147,9 @@
       <a href="#" class="sidebar-link" onclick="showPanel('marketing-panel')">
         <span class="icon">🎁</span><span>التسويق والعروض والمكافآت</span>
       </a>
+      <a href="#" class="sidebar-link" onclick="showPanel('campaign-panel')">
+        <span class="icon">💬</span><span>حملات واتساب</span>
+      </a>
       <a href="#" class="sidebar-link" onclick="showPanel('excel-panel')">
         <span class="icon">📊</span><span>الربط مع Excel</span>
       </a>
@@ -415,6 +418,27 @@
             <table>
               <thead><tr><th>التاريخ</th><th>المريض</th><th>الكادر</th><th>التقييم</th><th>التعليق</th><th>الحالة</th><th>الإجراء</th></tr></thead>
               <tbody id="reviews-table-body"><tr><td colspan="7" style="text-align:center;padding:30px;">افتح القسم لتحميل التقييمات</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- WhatsApp campaign panel -->
+      <div id="campaign-panel" class="admin-panel">
+        <div class="table-container" style="padding:20px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+            <h3 style="margin:0;">💬 حملات واتساب حسب المحافظة</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-outline btn-sm" type="button" onclick="setWaTemplate()">✏️ تعديل نص الرسالة</button>
+              <button class="btn btn-outline btn-sm" type="button" onclick="loadCampaignPanel()">🔄 تحديث</button>
+            </div>
+          </div>
+          <p style="color:var(--gray-600);font-size:0.88rem;margin:0 0 14px;">الزرار بيفتح محادثة واتساب على جهازك بالرسالة جاهزة — مفيش أي رسالة بتتبعت من هنا.</p>
+          <div id="campaign-tabs" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;"></div>
+          <div class="table-responsive">
+            <table>
+              <thead><tr><th>الاسم</th><th>الموبايل</th><th>النوع</th><th>التخصص</th><th>السعر</th><th>الحالة</th><th>واتساب</th></tr></thead>
+              <tbody id="campaign-table-body"><tr><td colspan="7" style="text-align:center;padding:30px;">اختر محافظة</td></tr></tbody>
             </table>
           </div>
         </div>
@@ -3226,6 +3250,7 @@
     if (panelId === 'patients-panel') loadPatientsPanel();
     if (panelId === 'reviews-panel') loadReviewsPanel();
     if (panelId === 'excel-panel') loadExcelPanel();
+    if (panelId === 'campaign-panel') loadCampaignPanel();
     if (panelId === 'overview-panel') loadOverviewStats();
     if (panelId === 'financial-panel') loadFinancialPanel();
     if (panelId === 'contracts-panel') loadContractsPanel();
@@ -3257,6 +3282,33 @@
     if (sidebar) sidebar.classList.remove('open');
     if (overlay) overlay.classList.remove('open');
     if (btn) btn.setAttribute('aria-expanded', 'false');
+  }
+
+  // ============================================================
+  // رسائل واتساب (فتح محادثة فقط — لا يُرسل شيء من هنا)
+  // ============================================================
+  const WA_DEFAULT_TEMPLATE = 'أهلاً {name}، أنا من فريق {platform}. حبينا نتواصل معاك بخصوص التعاون معانا{governorate}. لو حابب تعرف تفاصيل أكتر، ردّ عليّا هنا.';
+  function getWaTemplate() {
+    try { return localStorage.getItem('reaya_wa_template') || WA_DEFAULT_TEMPLATE; }
+    catch (_) { return WA_DEFAULT_TEMPLATE; }
+  }
+  function setWaTemplate() {
+    const cur = getWaTemplate();
+    const next = window.prompt('عدّل نص رسالة الواتساب. المتاح: {name} و{platform} و{governorate}', cur);
+    if (next === null) return;
+    try { localStorage.setItem('reaya_wa_template', next); } catch (_) {}
+    Toast.success('تم حفظ نص الرسالة على هذا الجهاز.');
+    if (typeof loadCampaignPanel === 'function') loadCampaignPanel();
+  }
+  function waHref(phone, name, governorate) {
+    const digits = String(phone || '').replace(/[^0-9]/g, '');
+    if (!digits) return '';
+    const intl = digits.startsWith('20') ? digits : (digits.startsWith('0') ? '20' + digits.slice(1) : '20' + digits);
+    const text = getWaTemplate()
+      .replace(/\{name\}/g, String(name || '').trim() || 'حضرتك')
+      .replace(/\{platform\}/g, 'رعايه')
+      .replace(/\{governorate\}/g, governorate ? ' في ' + governorate : '');
+    return `https://wa.me/${intl}?text=${encodeURIComponent(text)}`;
   }
 
   function openModal(id) {
@@ -3444,6 +3496,63 @@
     } catch (err) {
       Toast.error('تعذر الحذف: ' + err.message);
     }
+  }
+
+  // ============================================================
+  // حملات واتساب حسب المحافظة
+  // ============================================================
+  const CAMPAIGN_GOVS = ['الفيوم','الدقهلية','البحيرة','الغربية','بني سويف'];
+  let campaignRows = [];
+  let campaignGov = CAMPAIGN_GOVS[0];
+
+  async function loadCampaignPanel() {
+    const tbody = document.getElementById('campaign-table-body');
+    const tabs = document.getElementById('campaign-tabs');
+    if (!tbody || !tabs) return;
+    tabs.innerHTML = CAMPAIGN_GOVS.map(g =>
+      `<button type="button" class="admin-tab ${g === campaignGov ? 'active' : ''}" style="flex:0 0 auto;min-width:110px;" onclick="selectCampaignGov('${g}')">${g}</button>`
+    ).join('');
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:28px;">⏳ جاري التحميل...</td></tr>';
+    try {
+      const sb = window.getSupabase();
+      const { data, error } = await sb
+        .from('excel_campaign_providers')
+        .select('full_name,phone_intl,provider_type,specialization,price,status,governorate,created_at')
+        .order('created_at', { ascending: false })
+        .limit(1000);
+      if (error) throw new Error(error.message);
+      campaignRows = data || [];
+      renderCampaignTable();
+    } catch (err) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--error);">تعذر التحميل: ${err.message}</td></tr>`;
+    }
+  }
+
+  function selectCampaignGov(g) {
+    campaignGov = g;
+    document.querySelectorAll('#campaign-tabs .admin-tab').forEach(b => b.classList.toggle('active', b.textContent.trim() === g));
+    renderCampaignTable();
+  }
+
+  function renderCampaignTable() {
+    const tbody = document.getElementById('campaign-table-body');
+    if (!tbody) return;
+    const safe = v => String(v ?? '—').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    const rows = campaignRows.filter(r => (r.governorate || '') === campaignGov);
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:34px;color:var(--gray-500);">لا يوجد كادر برقم موبايل صالح في ' + safe(campaignGov) + ' حالياً</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map(r => `
+      <tr>
+        <td style="font-weight:700;">${safe(r.full_name)}</td>
+        <td style="direction:ltr;text-align:left;">${safe(r.phone_intl)}</td>
+        <td>${r.provider_type === 'physio' ? 'علاج طبيعي' : 'تمريض'}</td>
+        <td>${safe(r.specialization)}</td>
+        <td>${r.price ? safe(r.price) + ' ج.م' : '—'}</td>
+        <td>${safe(r.status)}</td>
+        <td><a class="action-btn" style="background:#dcfce7;color:#166534;text-decoration:none;display:inline-block;" target="_blank" rel="noopener" href="${waHref(r.phone_intl, r.full_name, r.governorate)}">💬 افتح واتساب</a></td>
+      </tr>`).join('');
   }
 
   // ============================================================
@@ -3767,6 +3876,7 @@
             <td>
               <div style="font-weight:700;">${safe(n.full_name)}</div>
               <div style="font-size:0.8rem; color:var(--gray-500);"><a href="tel:${safe(n.phone)}" style="color:inherit; text-decoration:none;">📞 ${safe(n.phone)}</a></div>
+              ${n.phone ? `<a class="action-btn" style="background:#dcfce7;color:#166534;text-decoration:none;display:inline-block;margin-top:4px;" target="_blank" rel="noopener" href="${waHref(n.phone, n.full_name, n.governorate)}">💬 واتساب</a>` : ''}
               <div style="font-size:0.75rem; color:var(--gray-400);">${safe(n.email)}</div>
             </td>
             <td>
@@ -6659,6 +6769,7 @@ const url = doc?.signedUrl || null;
           <td>
             <button class="btn btn-outline btn-sm" onclick="openPhysioModal('${ph.user_id}')">عرض التفاصيل</button>
             <button class="action-btn btn-reject" style="margin-inline-start:6px;" onclick="confirmDelete('physiotherapist','${ph.id}','حذف ملف الأخصائي: ${String(ph.full_name || ph.user_id).replace(/'/g, '')}','هيتأرشف الملف ويتوقف ظهوره، وكل حجوزاته ومستنداته تفضل محفوظة.')">🗑️ حذف</button>
+            ${ph.phone ? `<a class="action-btn" style="background:#dcfce7;color:#166534;text-decoration:none;display:inline-block;margin-inline-start:6px;" target="_blank" rel="noopener" href="${waHref(ph.phone, ph.full_name, ph.governorate)}">💬 واتساب</a>` : ''}
           </td>
         </tr>`;
       }).join('');
