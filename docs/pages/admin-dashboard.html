@@ -3689,13 +3689,24 @@
         try { Toast.error('تعذر تحميل شيتات المحافظات: ' + (campErr && campErr.message)); } catch (_) {}
         campRows = [];
       }
-      const campCols = ['full_name','phone_intl','provider_type','specialization','price','status','created_at'];
-      govs.forEach(g => {
-        const rows = (campRows || []).filter(r => (r.governorate || '') === g);
-        const aoa = [campCols, ...rows.map(r => campCols.map(c => r[c] === null || r[c] === undefined ? '' : r[c]))];
+      const campCols = ['full_name','phone_intl','provider_type','specialization','price','availability_today','bookings_today','status','created_at'];
+      const campHead = ['الاسم','الموبايل','النوع','التخصص','السعر','متاح النهاردة','حجوزات النهاردة','الحالة','تاريخ التسجيل'];
+      const normG = v => String(v || '').replace(/\s+/g, ' ').trim().replace(/^محافظة\s+/, '');
+      const groups = {};
+      (campRows || []).forEach(r => {
+        const g = normG(r.governorate) || 'غير محدد';
+        (groups[g] = groups[g] || []).push(r);
+      });
+      const govOrder = govs.filter(g => groups[g]).concat(Object.keys(groups).filter(g => govs.indexOf(g) === -1).sort());
+      govOrder.forEach((g, i) => {
+        const rows = groups[g] || [];
+        const aoa = [campHead, ...rows.map(r => campCols.map(c => {
+          if (c === 'provider_type') return r.provider_type === 'physio' ? 'علاج طبيعي' : 'تمريض';
+          return r[c] === null || r[c] === undefined ? '' : r[c];
+        }))];
         const ws = XLSX.utils.aoa_to_sheet(aoa);
-        ws['!cols'] = campCols.map(h => ({ wch: h === 'full_name' ? 28 : 20 }));
-        XLSX.utils.book_append_sheet(wb, ws, g.slice(0, 31));
+        ws['!cols'] = campHead.map((h, ix) => ({ wch: ix === 0 ? 30 : (ix === 1 ? 18 : 16) }));
+        XLSX.utils.book_append_sheet(wb, ws, `${i + 1} - ${g}`.slice(0, 31));
       });
 
       const stamp = new Date().toISOString().slice(0, 10);
