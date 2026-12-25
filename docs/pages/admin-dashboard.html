@@ -3502,14 +3502,37 @@
   // حملات واتساب حسب المحافظة
   // ============================================================
   const CAMPAIGN_GOVS = ['الفيوم','الدقهلية','البحيرة','الغربية','بني سويف'];
+  const CAMPAIGN_NONE = 'غير محدد';
   let campaignRows = [];
   let campaignGov = CAMPAIGN_GOVS[0];
+
+  // توحيد اسم المحافظة: تقليم، دمج المسافات، وإزالة "محافظة" البادئة
+  function normGov(v) {
+    return String(v || '')
+      .replace(/[\u0640]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .replace(/^محافظة\s+/, '');
+  }
+  function rowGov(r) {
+    const g = normGov(r && r.governorate);
+    return g || CAMPAIGN_NONE;
+  }
+  function campaignTabs() {
+    const extra = [];
+    campaignRows.forEach(r => {
+      const g = rowGov(r);
+      if (CAMPAIGN_GOVS.indexOf(g) === -1 && extra.indexOf(g) === -1) extra.push(g);
+    });
+    extra.sort();
+    return CAMPAIGN_GOVS.concat(extra);
+  }
 
   async function loadCampaignPanel() {
     const tbody = document.getElementById('campaign-table-body');
     const tabs = document.getElementById('campaign-tabs');
     if (!tbody || !tabs) return;
-    tabs.innerHTML = CAMPAIGN_GOVS.map(g =>
+    tabs.innerHTML = campaignTabs().map(g =>
       `<button type="button" class="admin-tab ${g === campaignGov ? 'active' : ''}" style="flex:0 0 auto;min-width:110px;" onclick="selectCampaignGov('${g}')">${g}</button>`
     ).join('');
     tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:28px;">⏳ جاري التحميل...</td></tr>';
@@ -3522,15 +3545,26 @@
         .limit(1000);
       if (error) throw new Error(error.message);
       campaignRows = data || [];
+      if (campaignTabs().indexOf(campaignGov) === -1) campaignGov = CAMPAIGN_GOVS[0];
+      loadCampaignTabs();
       renderCampaignTable();
     } catch (err) {
       tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--error);">تعذر التحميل: ${err.message}</td></tr>`;
     }
   }
 
+  function loadCampaignTabs() {
+    const tabs = document.getElementById('campaign-tabs');
+    if (!tabs) return;
+    tabs.innerHTML = campaignTabs().map(g => {
+      const n = campaignRows.filter(r => rowGov(r) === g).length;
+      return `<button type="button" class="admin-tab ${g === campaignGov ? 'active' : ''}" style="flex:0 0 auto;min-width:110px;" onclick="selectCampaignGov('${g}')">${g} (${n})</button>`;
+    }).join('');
+  }
+
   function selectCampaignGov(g) {
     campaignGov = g;
-    document.querySelectorAll('#campaign-tabs .admin-tab').forEach(b => b.classList.toggle('active', b.textContent.trim() === g));
+    document.querySelectorAll('#campaign-tabs .admin-tab').forEach(b => b.classList.toggle('active', b.textContent.trim().indexOf(g + ' (') === 0 || b.textContent.trim() === g));
     renderCampaignTable();
   }
 
@@ -3538,7 +3572,7 @@
     const tbody = document.getElementById('campaign-table-body');
     if (!tbody) return;
     const safe = v => String(v ?? '—').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-    const rows = campaignRows.filter(r => (r.governorate || '') === campaignGov);
+    const rows = campaignRows.filter(r => rowGov(r) === campaignGov);
     if (!rows.length) {
       tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:34px;color:var(--gray-500);">لا يوجد كادر برقم موبايل صالح في ' + safe(campaignGov) + ' حالياً</td></tr>';
       return;
