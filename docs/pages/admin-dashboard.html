@@ -7,10 +7,11 @@
        frame-ancestors لا يعمل داخل meta؛ منع التضمين في iframe يحتاج استضافة تدعم الرؤوس. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://nominatim.openstreetmap.org; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org; frame-src 'self' https://*.supabase.co blob:; form-action 'self'">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%A5%3C/text%3E%3C/svg%3E">
-  <!-- Cairo: preload the face that paints first (variable 400–700) -->
+  <!-- IBM Plex Sans Arabic: preload the two faces that paint first -->
   <!-- Icons: Font Awesome 6.5.2, self-hosted (only the icons this site uses) -->
   <link rel="stylesheet" href="../assets/fontawesome/css/fa-local.css">
-  <link rel="preload" href="../assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/ibm-plex-sans-arabic-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/ibm-plex-sans-arabic-arabic-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../css/main.css">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -38,6 +39,25 @@
     .stat-admin { background:white; border-radius:var(--radius-lg); padding:20px; box-shadow:var(--shadow); border:1px solid var(--gray-100); text-align:center; }
     .stat-admin-value { font-size:2rem; font-weight:800; color:var(--primary); }
     .stat-admin-label { color:var(--gray-500); font-size:0.85rem; margin-top:4px; }
+    /* ===== تنقّل الموبايل ===== */
+    .admin-menu-btn { display:none; align-items:center; justify-content:center; width:42px; height:42px; border-radius:10px; border:1px solid var(--gray-200); background:#fff; font-size:1.25rem; line-height:1; cursor:pointer; flex-shrink:0; }
+    .sidebar-overlay { display:none; }
+    .sidebar-close-btn { display:none; }
+    @media (max-width: 992px) {
+      .admin-menu-btn { display:inline-flex; }
+      .sidebar-overlay.open { display:block; position:fixed; inset:0; background:rgba(15,23,42,.45); z-index:49; }
+      .sidebar { z-index:60; box-shadow:0 12px 40px rgba(15,23,42,.18); }
+      .sidebar-close-btn { display:flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:8px; border:1px solid var(--gray-200); background:#fff; font-size:1rem; cursor:pointer; margin-inline-start:auto; }
+      .sidebar-header { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+      .dashboard-main { padding:16px !important; }
+      .admin-panel .table-responsive { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+      .admin-panel table { min-width:720px; }
+      .admin-panel .table-header { gap:10px; }
+      .admin-modal-card { padding:18px !important; }
+    }
+    .admin-modal-backdrop { display:none; position:fixed; inset:0; background:rgba(15,23,42,.5); z-index:300; align-items:center; justify-content:center; padding:16px; }
+    .admin-modal-backdrop.open { display:flex; }
+    .admin-modal-card { background:#fff; border-radius:16px; width:100%; max-width:520px; padding:24px; max-height:90vh; overflow:auto; }
   </style>
 </head>
 <body>
@@ -46,6 +66,7 @@
 <nav class="navbar" style="position:fixed; top:0; left:0; right:0; z-index:100; background:white; border-bottom:1px solid var(--gray-100);">
   <div class="container">
     <div class="navbar-inner">
+      <button type="button" class="admin-menu-btn" id="admin-menu-btn" aria-label="فتح القائمة" aria-expanded="false" onclick="toggleAdminSidebar()">☰</button>
       <a href="../index.html" class="navbar-brand">
         <div class="logo-icon">🏥</div>
         <div class="brand-text">
@@ -66,6 +87,7 @@
   <!-- Sidebar -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
+      <button type="button" class="sidebar-close-btn" aria-label="إغلاق القائمة" onclick="closeAdminSidebar()">✕</button>
       <div class="sidebar-user">
         <div class="sidebar-avatar" id="admin-avatar-box">⚙️</div>
         <div class="sidebar-user-info">
@@ -98,6 +120,12 @@
       <a href="#" class="sidebar-link" onclick="showPanel('services-panel')">
         <span class="icon">🩺</span><span>الخدمات</span>
       </a>
+      <a href="#" class="sidebar-link" onclick="showPanel('patients-panel')">
+        <span class="icon">🧑‍🦽</span><span>حسابات المرضى</span>
+      </a>
+      <a href="#" class="sidebar-link" onclick="showPanel('reviews-panel')">
+        <span class="icon">⭐</span><span>مراجعة التقييمات</span>
+      </a>
       <a href="#" class="sidebar-link" onclick="showPanel('users-panel')">
         <span class="icon">👥</span><span>المستخدمون والأرقام القومية</span>
       </a>
@@ -118,6 +146,9 @@
       <a href="#" class="sidebar-link" onclick="showPanel('marketing-panel')">
         <span class="icon">🎁</span><span>التسويق والعروض والمكافآت</span>
       </a>
+      <a href="#" class="sidebar-link" onclick="showPanel('excel-panel')">
+        <span class="icon">📊</span><span>الربط مع Excel</span>
+      </a>
       <a href="#" class="sidebar-link" onclick="showPanel('audit-panel')">
         <span class="icon">🛡️</span><span>سجل النشاط الإداري (Audit Logs)</span>
       </a>
@@ -135,6 +166,7 @@
       </button>
     </div>
   </aside>
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeAdminSidebar()"></div>
 
   <!-- Main Content -->
   <main class="dashboard-main">
@@ -335,6 +367,94 @@
             <table>
               <thead><tr><th>الاسم</th><th>البريد الإلكتروني</th><th>نوع الحساب</th><th>الرقم القومي</th></tr></thead>
               <tbody id="users-national-id-body"><tr><td colspan="4" style="text-align:center;padding:30px;">افتح القسم لتحميل المستخدمين</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Patients Panel -->
+      <div id="patients-panel" class="admin-panel">
+        <div class="table-container">
+          <div class="table-header" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
+            <h3>حسابات المرضى</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <input id="patients-search" class="form-control" placeholder="ابحث بالاسم أو الموبايل" style="max-width:200px; padding:6px 10px;" oninput="renderPatientsTable()">
+              <select id="patients-status-filter" class="form-control" style="max-width:150px; padding:6px 10px;" onchange="loadPatientsPanel()">
+                <option value="all">كل الحسابات</option>
+                <option value="active">نشطة</option>
+                <option value="suspended">موقوفة</option>
+              </select>
+              <button class="btn btn-outline btn-sm" onclick="loadPatientsPanel()">🔄 تحديث</button>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead><tr><th>الاسم</th><th>الموبايل</th><th>المحافظة</th><th>الحجوزات</th><th>آخر زيارة</th><th>الحالة</th><th>الإجراء</th></tr></thead>
+              <tbody id="patients-table-body"><tr><td colspan="7" style="text-align:center;padding:30px;">افتح القسم لتحميل المرضى</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reviews Panel -->
+      <div id="reviews-panel" class="admin-panel">
+        <div class="table-container">
+          <div class="table-header" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
+            <h3>مراجعة التقييمات</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <select id="reviews-status-filter" class="form-control" style="max-width:160px; padding:6px 10px;" onchange="loadReviewsPanel()">
+                <option value="all">الكل</option>
+                <option value="visible">ظاهرة</option>
+                <option value="hidden">مخفية</option>
+              </select>
+              <button class="btn btn-outline btn-sm" onclick="loadReviewsPanel()">🔄 تحديث</button>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead><tr><th>التاريخ</th><th>المريض</th><th>الكادر</th><th>التقييم</th><th>التعليق</th><th>الحالة</th><th>الإجراء</th></tr></thead>
+              <tbody id="reviews-table-body"><tr><td colspan="7" style="text-align:center;padding:30px;">افتح القسم لتحميل التقييمات</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Excel Panel -->
+      <div id="excel-panel" class="admin-panel">
+        <div class="table-container" style="padding:20px;">
+          <h3 style="margin:0 0 6px;">📊 الربط مع Excel</h3>
+          <p style="color:var(--gray-600);font-size:0.9rem;margin:0 0 18px;">تنزيل نسخة كاملة من قاعدة البيانات، أو ربط Excel مباشر يحدّث نفسه.</p>
+
+          <div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:14px 16px;margin-bottom:18px;">
+            <strong style="color:#9a3412;">⚠️ المفتاح ده صلاحيات كاملة على قاعدة البيانات</strong>
+            <p style="margin:6px 0 0;font-size:0.88rem;color:#9a3412;line-height:1.7;">
+              متحطّهوش في أي ملف مشترك، ولا تبعته لحد، ولا ترفعه على الإنترنت. استخدمه على جهازك بس.
+              لو حسّيت إنه اتكشف، غيّره من إعدادات Supabase فوراً.
+            </p>
+          </div>
+
+          <button class="btn btn-primary" onclick="exportFullDatabase()" style="margin-bottom:18px;">⬇️ تنزيل كل الجداول في ملف Excel</button>
+
+          <h4 style="margin:0 0 8px;">خطوات الربط في Excel</h4>
+          <ol style="font-size:0.9rem;line-height:1.9;color:var(--gray-700);margin:0 0 16px;padding-inline-start:20px;">
+            <li>افتح Excel جديد واختار <strong>Data → Get Data → From Other Sources → From Web</strong>.</li>
+            <li>الصق رابط الجدول اللي عايزه من القائمة تحت.</li>
+            <li>في نافذة الـ credentials اختار <strong>Advanced</strong>، وفي خانة <strong>HTTP request header</strong> اكتب الاسم <code>apikey</code> والقيمة = المفتاح تحت.</li>
+            <li>لو طلب Authorization كمان، اختار <strong>Web API key</strong> وحط نفس المفتاح.</li>
+            <li>اضغط <strong>Load</strong>. أي تحديث بعد كده: <strong>Data → Refresh All</strong>.</li>
+          </ol>
+
+          <label class="form-label">المفتاح (اضغط لإظهاره)</label>
+          <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+            <input class="form-control" id="pq-key" readonly value="••••••••" style="max-width:420px;font-family:monospace;">
+            <button class="btn btn-outline btn-sm" type="button" onclick="togglePqKey()">👁️ إظهار</button>
+            <button class="btn btn-outline btn-sm" type="button" onclick="copyPqKey()">📋 نسخ</button>
+          </div>
+
+          <div class="table-responsive">
+            <table>
+              <thead><tr><th>الجدول</th><th>رابط Power Query</th><th></th></tr></thead>
+              <tbody id="pq-table-body"><tr><td colspan="3" style="text-align:center;padding:24px;">افتح القسم لتحميل الروابط</td></tr></tbody>
             </table>
           </div>
         </div>
@@ -2974,6 +3094,87 @@
 
 <div id="toast-container" class="toast-container"></div>
 
+<!-- Delete confirmation modal -->
+<div class="admin-modal-backdrop" id="delete-modal">
+  <div class="admin-modal-card">
+    <h3 style="margin:0 0 8px;color:#991b1b;">⚠️ تأكيد الحذف</h3>
+    <p id="delete-modal-target" style="font-weight:700;margin:0 0 6px;"></p>
+    <p id="delete-modal-effect" style="color:var(--gray-600);font-size:0.9rem;margin:0 0 14px;"></p>
+    <label class="form-label">سبب الحذف (يُسجَّل في سجل النشاط)</label>
+    <input class="form-control" id="delete-reason" style="margin-bottom:18px;" placeholder="مثال: حساب تجريبي / طلب مكرر">
+    <div style="display:flex; gap:10px; justify-content:flex-end;">
+      <button class="btn btn-outline" type="button" onclick="closeModal('delete-modal')">إلغاء</button>
+      <button class="btn" type="button" style="background:#dc2626;color:#fff;" onclick="doDelete()">تأكيد الحذف</button>
+    </div>
+  </div>
+</div>
+
+<!-- Patient edit modal -->
+<div class="admin-modal-backdrop" id="patient-edit-modal">
+  <div class="admin-modal-card">
+    <h3 style="margin:0 0 16px;">تعديل بيانات المريض</h3>
+    <input type="hidden" id="patient-edit-id">
+    <label class="form-label">الاسم</label>
+    <input class="form-control" id="patient-edit-name" style="margin-bottom:12px;">
+    <label class="form-label">الموبايل</label>
+    <input class="form-control" id="patient-edit-phone" style="margin-bottom:12px;">
+    <label class="form-label">المحافظة</label>
+    <input class="form-control" id="patient-edit-governorate" style="margin-bottom:12px;">
+    <label class="form-label">المدينة</label>
+    <input class="form-control" id="patient-edit-city" style="margin-bottom:12px;">
+    <label class="form-label">العنوان</label>
+    <input class="form-control" id="patient-edit-address" style="margin-bottom:18px;">
+    <div style="display:flex; gap:10px; justify-content:flex-end;">
+      <button class="btn btn-outline" type="button" onclick="closeModal('patient-edit-modal')">إلغاء</button>
+      <button class="btn btn-primary" type="button" onclick="savePatientEdit()">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reassign booking modal -->
+<div class="admin-modal-backdrop" id="reassign-modal">
+  <div class="admin-modal-card">
+    <h3 style="margin:0 0 16px;">إعادة تعيين الحجز لكادر آخر</h3>
+    <input type="hidden" id="reassign-booking-id">
+    <label class="form-label">نوع الكادر</label>
+    <select class="form-control" id="reassign-provider-type" style="margin-bottom:12px;" onchange="loadReassignProviders()">
+      <option value="nurse">تمريض منزلي</option>
+      <option value="physiotherapist">علاج طبيعي</option>
+    </select>
+    <label class="form-label">الكادر الجديد</label>
+    <select class="form-control" id="reassign-provider-id" style="margin-bottom:12px;"></select>
+    <label class="form-label">السبب (اختياري)</label>
+    <input class="form-control" id="reassign-reason" style="margin-bottom:18px;" placeholder="مثال: الممرضة معتذرة عن الموعد">
+    <div style="display:flex; gap:10px; justify-content:flex-end;">
+      <button class="btn btn-outline" type="button" onclick="closeModal('reassign-modal')">إلغاء</button>
+      <button class="btn btn-primary" type="button" onclick="submitReassign()">تأكيد التحويل</button>
+    </div>
+  </div>
+</div>
+
+<!-- Refund modal -->
+<div class="admin-modal-backdrop" id="refund-modal">
+  <div class="admin-modal-card">
+    <h3 style="margin:0 0 16px;">تسجيل استرداد</h3>
+    <input type="hidden" id="refund-booking-id">
+    <label class="form-label">المبلغ (ج.م)</label>
+    <input class="form-control" id="refund-amount" type="number" min="1" step="0.01" style="margin-bottom:12px;">
+    <label class="form-label">وسيلة الاسترداد</label>
+    <select class="form-control" id="refund-method" style="margin-bottom:12px;">
+      <option value="cash">كاش</option>
+      <option value="vodafone_cash">فودافون كاش</option>
+      <option value="instapay">إنستاباي</option>
+      <option value="bank">تحويل بنكي</option>
+    </select>
+    <label class="form-label">السبب</label>
+    <input class="form-control" id="refund-reason" style="margin-bottom:18px;" placeholder="مثال: إلغاء الزيارة من الكادر">
+    <div style="display:flex; gap:10px; justify-content:flex-end;">
+      <button class="btn btn-outline" type="button" onclick="closeModal('refund-modal')">إلغاء</button>
+      <button class="btn btn-primary" type="button" onclick="submitRefund()">تسجيل الاسترداد</button>
+    </div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="../js/config.js"></script>
@@ -3021,6 +3222,9 @@
     if (panelId === 'support-panel') loadSupportPanel();
     if (panelId === 'services-panel') loadServices();
     if (panelId === 'users-panel') loadUsersNationalIds();
+    if (panelId === 'patients-panel') loadPatientsPanel();
+    if (panelId === 'reviews-panel') loadReviewsPanel();
+    if (panelId === 'excel-panel') loadExcelPanel();
     if (panelId === 'overview-panel') loadOverviewStats();
     if (panelId === 'financial-panel') loadFinancialPanel();
     if (panelId === 'contracts-panel') loadContractsPanel();
@@ -3028,7 +3232,375 @@
     if (panelId === 'physios-panel') loadPhysioApplications();
     if (panelId === 'marketing-panel') initMarketingPanel();
     if (panelId === 'audit-panel') loadAdminAuditLogs();
+    closeAdminSidebar();
     return false;
+  }
+
+  // ============================================================
+  // تنقّل الموبايل (Mobile navigation)
+  // ============================================================
+  function toggleAdminSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebar-overlay');
+    const btn = document.getElementById('admin-menu-btn');
+    if (!sidebar) return;
+    const open = sidebar.classList.toggle('open');
+    if (overlay) overlay.classList.toggle('open', open);
+    if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  function closeAdminSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebar-overlay');
+    const btn = document.getElementById('admin-menu-btn');
+    if (sidebar) sidebar.classList.remove('open');
+    if (overlay) overlay.classList.remove('open');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  }
+
+  function openModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('open');
+  }
+
+  function closeModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('open');
+  }
+
+  // ============================================================
+  // حسابات المرضى
+  // ============================================================
+  let cachedPatients = [];
+
+  async function loadPatientsPanel() {
+    const tbody = document.getElementById('patients-table-body');
+    if (!tbody) return;
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--gray-500);">⏳ جاري تحميل المرضى...</td></tr>';
+    try {
+      const status = document.getElementById('patients-status-filter')?.value || 'all';
+      cachedPatients = await window.DB.adminGetPatients({ status });
+      renderPatientsTable();
+    } catch (err) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--error);"><p style="font-weight:700;">تعذر تحميل المرضى</p><p style="font-size:0.85rem;">${err.message}</p><button class="btn btn-outline btn-sm" onclick="loadPatientsPanel()" style="margin-top:8px;">إعادة المحاولة 🔄</button></td></tr>`;
+    }
+  }
+
+  function renderPatientsTable() {
+    const tbody = document.getElementById('patients-table-body');
+    if (!tbody) return;
+    const term = (document.getElementById('patients-search')?.value || '').trim().toLowerCase();
+    const rows = (cachedPatients || []).filter(p => !term
+      || String(p.full_name || '').toLowerCase().includes(term)
+      || String(p.phone || '').includes(term)
+      || String(p.email || '').toLowerCase().includes(term));
+
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--gray-500);"><div style="font-size:2rem;margin-bottom:8px;">🧑‍🦽</div><p style="font-weight:600;">لا يوجد مرضى مطابقون</p></td></tr>';
+      return;
+    }
+
+    const safe = v => String(v ?? '—').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+
+    tbody.innerHTML = rows.map(p => {
+      const active = p.is_active !== false;
+      return `
+        <tr>
+          <td><div style="font-weight:700;">${safe(p.full_name)}</div><div style="font-size:0.78rem;color:var(--gray-500);">${safe(p.email || '')}</div></td>
+          <td>${p.phone ? `<a href="tel:${safe(p.phone)}" style="color:var(--primary);text-decoration:none;">${safe(p.phone)}</a>` : '—'}</td>
+          <td>${safe(p.governorate)}</td>
+          <td>${p.bookings_count || 0}</td>
+          <td>${safe(p.last_visit || 'لا يوجد')}</td>
+          <td><span class="badge-status ${active ? 'status-approved' : 'status-suspended'}">${active ? 'نشط' : 'موقوف'}</span></td>
+          <td>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="action-btn" style="background:var(--gray-100);color:var(--gray-800);" onclick="openPatientEdit('${p.id}')">✏️ تعديل</button>
+              <button class="action-btn ${active ? 'btn-suspend' : 'btn-approve'}" onclick="togglePatientActive('${p.id}', ${active ? 'false' : 'true'})">${active ? '⏸️ إيقاف' : '▶️ تفعيل'}</button>
+              <button class="action-btn btn-reject" onclick="confirmDelete('patient','${p.id}','حذف حساب: ${(p.full_name || '').replace(/'/g, '')}','هيتأرشف الحساب ويتوقف الدخول، وكل حجوزاته ومعاملاته المالية تفضل محفوظة.')">🗑️ حذف</button>
+            </div>
+          </td>
+        </tr>`;
+    }).join('');
+  }
+
+  function openPatientEdit(userId) {
+    const p = (cachedPatients || []).find(x => x.id === userId);
+    if (!p) return;
+    document.getElementById('patient-edit-id').value = p.id;
+    document.getElementById('patient-edit-name').value = p.full_name || '';
+    document.getElementById('patient-edit-phone').value = p.phone || '';
+    document.getElementById('patient-edit-governorate').value = p.governorate || '';
+    document.getElementById('patient-edit-city').value = p.city || '';
+    document.getElementById('patient-edit-address').value = p.address || '';
+    openModal('patient-edit-modal');
+  }
+
+  async function savePatientEdit() {
+    const userId = document.getElementById('patient-edit-id').value;
+    const updates = {
+      full_name: document.getElementById('patient-edit-name').value.trim(),
+      phone: document.getElementById('patient-edit-phone').value.trim(),
+      governorate: document.getElementById('patient-edit-governorate').value.trim(),
+      city: document.getElementById('patient-edit-city').value.trim(),
+      address: document.getElementById('patient-edit-address').value.trim()
+    };
+    if (!updates.full_name) { Toast.error('الاسم مطلوب.'); return; }
+    try {
+      await window.DB.adminUpdatePatient(userId, updates);
+      closeModal('patient-edit-modal');
+      Toast.success('تم تحديث بيانات المريض.');
+      await loadPatientsPanel();
+    } catch (err) {
+      Toast.error('تعذر الحفظ: ' + err.message);
+    }
+  }
+
+  async function togglePatientActive(userId, active) {
+    let reason = '';
+    if (!active) {
+      reason = window.prompt('سبب إيقاف الحساب:', 'إيقاف إداري') || '';
+      if (reason === null) return;
+    }
+    try {
+      await window.DB.adminSetPatientActive(userId, active, reason);
+      Toast.success(active ? 'تم تفعيل الحساب.' : 'تم إيقاف الحساب.');
+      await loadPatientsPanel();
+    } catch (err) {
+      Toast.error('تعذر التحديث: ' + err.message);
+    }
+  }
+
+  // ============================================================
+  // مراجعة التقييمات
+  // ============================================================
+  let cachedReviews = [];
+
+  async function loadReviewsPanel() {
+    const tbody = document.getElementById('reviews-table-body');
+    if (!tbody) return;
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--gray-500);">⏳ جاري تحميل التقييمات...</td></tr>';
+    try {
+      const status = document.getElementById('reviews-status-filter')?.value || 'all';
+      cachedReviews = await window.DB.adminGetReviews({ status });
+      const safe = v => String(v ?? '—').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+      if (!cachedReviews.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--gray-500);"><div style="font-size:2rem;margin-bottom:8px;">⭐</div><p style="font-weight:600;">لا توجد تقييمات بعد</p><p style="font-size:0.8rem;color:var(--gray-400);">التقييمات بتظهر هنا بعد ما المريض يقيّم زيارة مكتملة</p></td></tr>';
+        return;
+      }
+      tbody.innerHTML = cachedReviews.map(r => `
+        <tr>
+          <td>${safe((r.created_at || '').slice(0, 10))}</td>
+          <td>${safe(r.patient_name)}</td>
+          <td>${safe(r.provider_name)}</td>
+          <td>${'★'.repeat(Math.max(0, Math.min(5, Number(r.rating) || 0)))}</td>
+          <td style="max-width:280px;white-space:normal;">${safe(r.comment || '—')}</td>
+          <td><span class="badge-status ${r.is_hidden ? 'status-rejected' : 'status-approved'}">${r.is_hidden ? 'مخفي' : 'ظاهر'}</span></td>
+          <td style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="action-btn ${r.is_hidden ? 'btn-approve' : 'btn-reject'}" onclick="toggleReviewHidden('${r.id}', ${r.is_hidden ? 'false' : 'true'})">${r.is_hidden ? 'إظهار' : 'إخفاء'}</button>
+            <button class="action-btn btn-reject" onclick="confirmDelete('review','${r.id}','حذف تقييم ${(r.patient_name || '').replace(/'/g, '')}','الحذف نهائي. التقييم هيتشال من الموقع ومن متوسط تقييم الكادر.')">🗑️ حذف</button>
+          </td>
+        </tr>`).join('');
+    } catch (err) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--error);"><p style="font-weight:700;">تعذر تحميل التقييمات</p><p style="font-size:0.85rem;">${err.message}</p><button class="btn btn-outline btn-sm" onclick="loadReviewsPanel()" style="margin-top:8px;">إعادة المحاولة 🔄</button></td></tr>`;
+    }
+  }
+
+  async function toggleReviewHidden(reviewId, hidden) {
+    try {
+      await window.DB.adminModerateReview(reviewId, hidden, '');
+      Toast.success(hidden ? 'تم إخفاء التقييم.' : 'تم إظهار التقييم.');
+      await loadReviewsPanel();
+    } catch (err) {
+      Toast.error('تعذر التحديث: ' + err.message);
+    }
+  }
+
+  // ============================================================
+  // الحذف والأرشفة
+  // ============================================================
+  let pendingDelete = null;
+
+  function confirmDelete(entity, id, label, effect) {
+    pendingDelete = { entity, id };
+    document.getElementById('delete-modal-target').textContent = label || '';
+    document.getElementById('delete-modal-effect').textContent = effect || '';
+    document.getElementById('delete-reason').value = '';
+    openModal('delete-modal');
+  }
+
+  async function doDelete() {
+    if (!pendingDelete) return;
+    const reason = document.getElementById('delete-reason').value.trim();
+    try {
+      const res = await window.DB.adminDeleteEntity(pendingDelete.entity, pendingDelete.id, reason);
+      closeModal('delete-modal');
+      const mode = res && res.mode === 'archived' ? 'تمت الأرشفة (السجلات المرتبطة محفوظة).' : 'تم الحذف نهائياً.';
+      Toast.success(mode);
+      pendingDelete = null;
+      if (typeof loadPatientsPanel === 'function') loadPatientsPanel();
+      if (typeof loadReviewsPanel === 'function') loadReviewsPanel();
+      if (typeof loadAllBookings === 'function') loadAllBookings();
+    } catch (err) {
+      Toast.error('تعذر الحذف: ' + err.message);
+    }
+  }
+
+  // ============================================================
+  // الربط مع Excel
+  // ============================================================
+  let pqConfig = null;
+
+  async function loadExcelPanel() {
+    const tbody = document.getElementById('pq-table-body');
+    if (!tbody) return;
+    tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;padding:24px;">⏳ جاري التحميل...</td></tr>';
+    try {
+      pqConfig = await window.DB.adminGetPowerQueryConfig();
+      const keyEl = document.getElementById('pq-key');
+      if (keyEl) keyEl.value = pqConfig.key ? '••••••••' : 'غير متاح';
+      const safe = v => String(v ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+      tbody.innerHTML = pqConfig.tables.map(t => {
+        const url = `${pqConfig.baseUrl}/rest/v1/${t.key}?select=*`;
+        return `<tr>
+          <td>${safe(t.ar)}</td>
+          <td style="max-width:420px;white-space:normal;font-size:0.78rem;direction:ltr;text-align:left;">${safe(url)}</td>
+          <td><button class="btn btn-outline btn-sm" type="button" onclick="copyText('${safe(url)}')">📋 نسخ</button></td>
+        </tr>`;
+      }).join('');
+    } catch (err) {
+      tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;padding:24px;color:var(--error);">تعذر تحميل الروابط: ${err.message}</td></tr>`;
+    }
+  }
+
+  function togglePqKey() {
+    const el = document.getElementById('pq-key');
+    if (!el || !pqConfig) return;
+    el.value = el.value === '••••••••' ? (pqConfig.key || 'غير متاح') : '••••••••';
+  }
+
+  function copyPqKey() {
+    if (!pqConfig || !pqConfig.key) { Toast.error('المفتاح غير متاح.'); return; }
+    copyText(pqConfig.key);
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => Toast.success('تم النسخ.')).catch(() => Toast.error('تعذر النسخ.'));
+    } else {
+      Toast.error('المتصفح لا يدعم النسخ التلقائي.');
+    }
+  }
+
+  async function exportFullDatabase() {
+    if (!window.XLSX) { Toast.error('مكتبة Excel لم تُحمّل.'); return; }
+    Toast.info ? Toast.info('جاري تجهيز الملف...') : null;
+    const sb = window.getSupabase();
+    if (!sb) { Toast.error('تعذّر الاتصال بقاعدة البيانات.'); return; }
+
+    const sheets = [
+      { table: 'profiles', name: 'المستخدمون', order: ['id','full_name','email','phone','role','governorate','city','address','is_active','created_at'] },
+      { table: 'nurse_profiles', name: 'الممرضون', order: ['id','user_id','specialization','experience_years','visit_price','governorate','city','verified','is_active','verification_status','created_at'] },
+      { table: 'physiotherapist_profiles', name: 'العلاج الطبيعي', order: ['id','user_id','specialization','session_price','governorate','city','verified','is_active','verification_status','created_at'] },
+      { table: 'bookings', name: 'الحجوزات', order: ['id','patient_id','nurse_id','physio_id','provider_type','service_type','visit_date','start_time','status','price','total_price','payment_method','payment_status','commission_amount','created_at'] },
+      { table: 'services', name: 'الخدمات', order: ['id','name_ar','name_en','category','base_price','duration_minutes','is_active'] },
+      { table: 'reviews', name: 'التقييمات', order: ['id','booking_id','patient_id','nurse_id','physio_id','rating','comment','is_hidden','created_at'] },
+      { table: 'financial_transactions', name: 'المعاملات المالية', order: ['id','booking_id','type','amount','status','payment_method','created_at'] },
+      { table: 'nurse_wallets', name: 'المحافظ', order: ['nurse_id','nurse_user_id','commission_debt','pending_payouts','total_paid_payouts','total_settled_commissions'] },
+      { table: 'support_tickets', name: 'الدعم', order: ['ticket_number','user_name','user_phone','category','subject','status','created_at'] },
+      { table: 'promo_codes', name: 'أكواد الخصم', order: ['code','discount_type','discount_value','start_date','end_date','max_uses','current_uses','is_active'] },
+      { table: 'promotions', name: 'العروض', order: ['title','discount_type','discount_value','start_date','end_date','is_active'] },
+      { table: 'admin_audit_logs', name: 'سجل النشاط', order: ['id','admin_id','action','entity_type','entity_id','created_at'] }
+    ];
+
+    try {
+      const wb = XLSX.utils.book_new();
+      for (const sh of sheets) {
+        const { data, error } = await sb.from(sh.table).select('*').limit(5000);
+        if (error) throw new Error(`${sh.table}: ${error.message}`);
+        const rows = data || [];
+        const cols = sh.order.filter(c => rows.length === 0 || Object.prototype.hasOwnProperty.call(rows[0], c));
+        const extra = rows.length ? Object.keys(rows[0]).filter(k => !cols.includes(k)) : [];
+        const header = [...cols, ...extra];
+        const aoa = [header, ...rows.map(r => header.map(h => r[h] === null || r[h] === undefined ? '' : r[h]))];
+        const ws = XLSX.utils.aoa_to_sheet(aoa);
+        ws['!cols'] = header.map(h => ({ wch: Math.min(40, Math.max(12, String(h).length + 4)) }));
+        XLSX.utils.book_append_sheet(wb, ws, sh.name.slice(0, 31));
+      }
+      const stamp = new Date().toISOString().slice(0, 10);
+      XLSX.writeFile(wb, `reaya-database-${stamp}.xlsx`);
+      Toast.success('تم تنزيل ملف Excel.');
+    } catch (err) {
+      Toast.error('تعذر التصدير: ' + err.message);
+    }
+  }
+
+  // ============================================================
+  // إعادة تعيين حجز / استرداد
+  // ============================================================
+  async function openReassignModal(bookingId) {
+    document.getElementById('reassign-booking-id').value = bookingId;
+    document.getElementById('reassign-provider-type').value = 'nurse';
+    document.getElementById('reassign-reason').value = '';
+    await loadReassignProviders();
+    openModal('reassign-modal');
+  }
+
+  async function loadReassignProviders() {
+    const select = document.getElementById('reassign-provider-id');
+    if (!select) return;
+    const type = document.getElementById('reassign-provider-type')?.value || 'nurse';
+    select.innerHTML = '<option value="">⏳ جاري التحميل...</option>';
+    try {
+      const providers = await window.DB.adminGetReassignableProviders(type);
+      if (!providers.length) {
+        select.innerHTML = '<option value="">لا يوجد كادر معتمد ومفعّل حالياً</option>';
+        return;
+      }
+      select.innerHTML = providers.map(pr =>
+        `<option value="${pr.id}">${pr.name} — ${pr.governorate || 'بدون محافظة'}</option>`
+      ).join('');
+    } catch (err) {
+      select.innerHTML = `<option value="">تعذر التحميل: ${err.message}</option>`;
+    }
+  }
+
+  async function submitReassign() {
+    const bookingId = document.getElementById('reassign-booking-id').value;
+    const providerType = document.getElementById('reassign-provider-type').value;
+    const providerId = document.getElementById('reassign-provider-id').value;
+    const reason = document.getElementById('reassign-reason').value.trim();
+    if (!providerId) { Toast.error('اختر الكادر الجديد.'); return; }
+    try {
+      await window.DB.adminReassignBooking(bookingId, providerType, providerId, reason);
+      closeModal('reassign-modal');
+      Toast.success('تم تحويل الحجز وإشعار الطرفين.');
+      await loadAllBookings();
+    } catch (err) {
+      Toast.error('تعذر التحويل: ' + err.message);
+    }
+  }
+
+  function openRefundModal(bookingId, amount) {
+    document.getElementById('refund-booking-id').value = bookingId;
+    document.getElementById('refund-amount').value = amount || '';
+    document.getElementById('refund-reason').value = '';
+    openModal('refund-modal');
+  }
+
+  async function submitRefund() {
+    const bookingId = document.getElementById('refund-booking-id').value;
+    const amount = Number(document.getElementById('refund-amount').value);
+    const method = document.getElementById('refund-method').value;
+    const reason = document.getElementById('refund-reason').value.trim();
+    if (!amount || amount <= 0) { Toast.error('أدخل مبلغاً صحيحاً.'); return; }
+    try {
+      await window.DB.adminRecordRefund(bookingId, amount, method, reason);
+      closeModal('refund-modal');
+      Toast.success('تم تسجيل الاسترداد.');
+      await loadAllBookings();
+    } catch (err) {
+      Toast.error('تعذر تسجيل الاسترداد: ' + err.message);
+    }
   }
 
   async function initAdmin() {
@@ -3685,6 +4257,9 @@
                   <option value="completed">مكتمل</option>
                   <option value="cancelled">إلغاء</option>
                 </select>
+                <button class="action-btn" style="background:#e0e7ff; color:#3730a3;" onclick="openReassignModal('${b.id}')">🔁 إعادة تعيين</button>
+                <button class="action-btn" style="background:#fef3c7; color:#92400e;" onclick="openRefundModal('${b.id}', ${Number(b.total_price ?? b.price ?? 0)})">💸 استرداد</button>
+                <button class="action-btn btn-reject" onclick="confirmDelete('booking','${b.id}','حذف حجز #${b.booking_code || b.id}','لو الحجز عليه معاملات مالية أو أكواد زيارة أو رسائل، هيتأرشف مش هيتحذف، والتاريخ المالي يفضل محفوظ.')">🗑️ حذف</button>
               </div>
             </td>
           </tr>
@@ -8134,7 +8709,7 @@ const url = doc?.signedUrl || null;
       <head>
         <title>التقرير المالي الرسمي - REAYA</title>
         <style>
-          body { font-family: 'Cairo', 'Noto Sans Arabic', 'Segoe UI', Tahoma, Arial, sans-serif; padding: 30px; color: #1e293b; }
+          body { font-family: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', 'Segoe UI', Tahoma, Arial, sans-serif; padding: 30px; color: #1e293b; }
           .header { text-align: center; border-bottom: 2px solid #0284c7; padding-bottom: 16px; margin-bottom: 24px; }
           .logo { font-size: 26px; font-weight: 800; color: #0284c7; }
           .title { font-size: 20px; font-weight: 700; margin-top: 6px; }
@@ -8488,7 +9063,7 @@ const url = doc?.signedUrl || null;
 
       // قائمة المحافظات من مصر
       const allGovs = [
-        'الفيوم', 'الدقهلية', 'الغربية', 'بني سويف', 'البحيرة'
+        'الفيوم', 'الدقهلية', 'البحيرة', 'الغربية', 'بني سويف'
       ];
 
       grid.innerHTML = allGovs.map(gov => {
@@ -8513,7 +9088,7 @@ const url = doc?.signedUrl || null;
       await DB.adminSaveServiceCoverage({
         activeGovernorates: checkedGovs,
         allowOutsideRequests: allowOutside,
-        noticeTextAr: "خدماتنا متوفرة حالياً في الفيوم، والتوسع مستمر."
+        noticeTextAr: "خدماتنا متوفرة حالياً في الفيوم، الدقهلية، البحيرة، الغربية، وبني سويف، والتوسع مستمر."
       });
 
       alert('تم حفظ إعدادات التغطية الجغرافية وتحديث نطاق الخدمات بنجاح!');

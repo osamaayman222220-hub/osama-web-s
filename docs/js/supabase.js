@@ -7767,6 +7767,64 @@
       if (error) throw new Error(error.message || 'فشل تسجيل الاسترداد.');
       if (data && data.success === false) throw new Error(data.error || 'فشل تسجيل الاسترداد.');
       return data;
+    },
+
+    // ==========================================================
+    // 11. الحذف والأرشفة الإدارية (Delete / archive)
+    // ==========================================================
+    // entity: patient | nurse | physiotherapist | booking | service | promo_code |
+    //         promotion | review | support_ticket | notification | national_id |
+    //         contact_message | loyalty_reward
+    async adminDeleteEntity(entity, id, reason = '') {
+      const sb = getSupabase();
+      if (!sb) throw new Error('تعذّر الاتصال بقاعدة البيانات.');
+      if (!entity || !id) throw new Error('بيانات الحذف غير مكتملة.');
+
+      const { data, error } = await sb.rpc('admin_delete_entity', {
+        p_entity: entity,
+        p_id: id,
+        p_reason: reason || null
+      });
+      if (error) throw new Error(error.message || 'فشل تنفيذ الحذف.');
+      if (data && data.success === false) throw new Error(data.error || 'فشل تنفيذ الحذف.');
+      return data;
+    },
+
+    // ==========================================================
+    // 12. الربط مع Excel / Power Query
+    // ==========================================================
+    async adminGetPowerQueryConfig() {
+      const sb = getSupabase();
+      if (!sb) throw new Error('تعذّر الاتصال بقاعدة البيانات.');
+
+      const baseUrl = (getConfig() && getConfig().supabase && getConfig().supabase.url) || '';
+      const tables = [
+        { key: 'bookings', ar: 'الحجوزات' },
+        { key: 'profiles', ar: 'المستخدمون' },
+        { key: 'nurse_profiles', ar: 'الممرضون' },
+        { key: 'physiotherapist_profiles', ar: 'أخصائيو العلاج الطبيعي' },
+        { key: 'services', ar: 'الخدمات' },
+        { key: 'reviews', ar: 'التقييمات' },
+        { key: 'financial_transactions', ar: 'المعاملات المالية' },
+        { key: 'nurse_wallets', ar: 'محافظ الممرضين' },
+        { key: 'support_tickets', ar: 'تذاكر الدعم' },
+        { key: 'promo_codes', ar: 'أكواد الخصم' },
+        { key: 'promotions', ar: 'العروض' },
+        { key: 'user_national_ids', ar: 'الأرقام القومية' },
+        { key: 'admin_audit_logs', ar: 'سجل النشاط' }
+      ];
+
+      let key = null;
+      try {
+        const { data } = await sb
+          .from('platform_settings')
+          .select('value')
+          .eq('key', 'power_query_key')
+          .maybeSingle();
+        key = data && data.value ? data.value.key : null;
+      } catch (_) { }
+
+      return { baseUrl, key, tables };
     }
   };
 
