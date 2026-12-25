@@ -3529,14 +3529,23 @@
         ws['!cols'] = header.map(h => ({ wch: Math.min(40, Math.max(12, String(h).length + 4)) }));
         XLSX.utils.book_append_sheet(wb, ws, sh.name.slice(0, 31));
       }
-      // خمس شيتات، واحدة لكل محافظة، من عرض حملات الواتساب
+      // خمس شيتات، واحدة لكل محافظة، من عرض حملات الواتساب.
+      // فشل هذا الجزء لا يوقف تصدير باقي الملف — الشيتات الخمسة تُتخطى فقط.
       const govs = ['الفيوم','الدقهلية','البحيرة','الغربية','بني سويف'];
-      const { data: campRows, error: campErr } = await sb
-        .from('excel_campaign_providers')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .limit(5000);
-      if (campErr) throw new Error('campaign: ' + campErr.message);
+      let campRows = [];
+      try {
+        const { data, error } = await sb
+          .from('excel_campaign_providers')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(5000);
+        if (error) throw new Error(error.message);
+        campRows = data || [];
+      } catch (campErr) {
+        console.error('exportFullDatabase: campaign sheets skipped —', campErr && campErr.message);
+        try { Toast.error('تعذر تحميل شيتات المحافظات: ' + (campErr && campErr.message)); } catch (_) {}
+        campRows = [];
+      }
       const campCols = ['full_name','phone_intl','provider_type','specialization','price','status','created_at'];
       govs.forEach(g => {
         const rows = (campRows || []).filter(r => (r.governorate || '') === g);
