@@ -3461,7 +3461,7 @@
       if (keyEl) keyEl.value = pqConfig.key ? '••••••••' : 'غير متاح';
       const safe = v => String(v ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
       tbody.innerHTML = pqConfig.tables.map(t => {
-        const url = `${pqConfig.baseUrl}/rest/v1/${t.key}?select=*`;
+        const url = `${pqConfig.baseUrl}/rest/v1/${t.key}?select=*${t.filter ? '&' + t.filter : ''}`;
         return `<tr>
           <td>${safe(t.ar)}</td>
           <td style="max-width:420px;white-space:normal;font-size:0.78rem;direction:ltr;text-align:left;">${safe(url)}</td>

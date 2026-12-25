@@ -7801,6 +7801,11 @@
       const tables = [
         { key: 'excel_signups', ar: 'تسجيلات الحسابات (الأحدث أولاً)' },
         { key: 'excel_provider_applications', ar: 'طلبات الكوادر والمستندات' },
+        { key: 'excel_campaign_providers', ar: 'حملات واتساب — الفيوم', filter: 'governorate=eq.' + encodeURIComponent('الفيوم') },
+        { key: 'excel_campaign_providers', ar: 'حملات واتساب — الدقهلية', filter: 'governorate=eq.' + encodeURIComponent('الدقهلية') },
+        { key: 'excel_campaign_providers', ar: 'حملات واتساب — البحيرة', filter: 'governorate=eq.' + encodeURIComponent('البحيرة') },
+        { key: 'excel_campaign_providers', ar: 'حملات واتساب — الغربية', filter: 'governorate=eq.' + encodeURIComponent('الغربية') },
+        { key: 'excel_campaign_providers', ar: 'حملات واتساب — بني سويف', filter: 'governorate=eq.' + encodeURIComponent('بني سويف') },
         { key: 'bookings', ar: 'الحجوزات' },
         { key: 'profiles', ar: 'المستخدمون' },
         { key: 'nurse_profiles', ar: 'الممرضون' },
