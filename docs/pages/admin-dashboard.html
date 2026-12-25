@@ -3499,6 +3499,8 @@
     if (!sb) { Toast.error('تعذّر الاتصال بقاعدة البيانات.'); return; }
 
     const sheets = [
+      { table: 'excel_signups', name: 'تسجيلات الحسابات', order: ['full_name','email','phone','has_national_id','governorate','city','role','created_at'] },
+      { table: 'excel_provider_applications', name: 'طلبات الكوادر', order: ['provider_type','full_name','email','phone','governorate','city','status','verified','is_active','documents_submitted','document_types','created_at'] },
       { table: 'profiles', name: 'المستخدمون', order: ['id','full_name','email','phone','role','governorate','city','address','is_active','created_at'] },
       { table: 'nurse_profiles', name: 'الممرضون', order: ['id','user_id','specialization','experience_years','visit_price','governorate','city','verified','is_active','verification_status','created_at'] },
       { table: 'physiotherapist_profiles', name: 'العلاج الطبيعي', order: ['id','user_id','specialization','session_price','governorate','city','verified','is_active','verification_status','created_at'] },

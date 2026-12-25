@@ -7799,6 +7799,8 @@
 
       const baseUrl = (getConfig() && getConfig().supabase && getConfig().supabase.url) || '';
       const tables = [
+        { key: 'excel_signups', ar: 'تسجيلات الحسابات (الأحدث أولاً)' },
+        { key: 'excel_provider_applications', ar: 'طلبات الكوادر والمستندات' },
         { key: 'bookings', ar: 'الحجوزات' },
         { key: 'profiles', ar: 'المستخدمون' },
         { key: 'nurse_profiles', ar: 'الممرضون' },
