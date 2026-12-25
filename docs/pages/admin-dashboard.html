@@ -4749,6 +4749,10 @@
   }
 
   async function deleteService(serviceId) {
+    const _s = (typeof cachedServices !== 'undefined' && cachedServices || []).find(x => x.id === serviceId);
+    confirmDelete('service', serviceId, 'حذف خدمة: ' + (_s && _s.name_ar ? _s.name_ar : serviceId),
+      'لو فيه أي حجز على الخدمة دي هتتأرشف (تختفي من الموقع وتبقى غير مفعّلة) والتاريخ يفضل محفوظ. لو مفيش، هتتحذف نهائياً.');
+    return;
     const s = (cachedServices || []).find(item => item.id === serviceId);
     const serviceName = s ? s.name_ar : '';
     const confirmMsg = `هل أنت متأكد أنك تريد حذف هذه الخدمة؟` + (serviceName ? ` (${serviceName})` : '');
@@ -7311,6 +7315,9 @@ const url = doc?.signedUrl || null;
   }
 
   async function deleteOffer(offerId) {
+    confirmDelete('promotion', offerId, 'حذف عرض ترويجي',
+      'لو العرض مستخدم في عمليات سابقة هيتأرشف ويتوقف، وإلا هيتحذف نهائياً.');
+    return;
     const o = cachedOffers.find(item => item.id === offerId);
     const name = o ? o.title : '';
     if (!confirm(`هل أنت متأكد أنك تريد حذف هذا العرض الترويجي؟` + (name ? `\nالعرض: "${name}"` : ''))) return;
@@ -7607,6 +7614,9 @@ const url = doc?.signedUrl || null;
   }
 
   async function deleteCoupon(couponId) {
+    confirmDelete('promo_code', couponId, 'حذف كود خصم',
+      'لو الكود مستخدم في حجوزات سابقة هيتأرشف ويتوقف عن العمل، وإلا هيتحذف نهائياً. سجل الاستخدام يفضل محفوظ.');
+    return;
     const c = cachedCoupons.find(item => item.id === couponId);
     const code = c ? c.code : '';
     if (!confirm(`هل أنت متأكد أنك تريد حذف كود الخصم؟` + (code ? `\n(كود: ${code})` : ''))) return;
