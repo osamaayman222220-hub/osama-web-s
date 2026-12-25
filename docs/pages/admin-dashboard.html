@@ -3729,6 +3729,9 @@
           actionButtons.push(`<button class="action-btn" style="background:var(--gray-100); color:var(--gray-700);" onclick="handleVerifyNurse('${n.user_id}', 'pending')">↩ مراجعة</button>`);
         }
 
+        // حذف / أرشفة الممرض
+        actionButtons.push(`<button class="action-btn btn-reject" onclick="confirmDelete('nurse','${n.id}','حذف ملف الممرض: ${String(n.full_name || n.user_id).replace(/'/g, '')}','هيتأرشف الملف ويتوقف ظهوره، وكل حجوزاته ومستنداته ومحفظته تفضل محفوظة.')">🗑️ حذف</button>`);
+
         return `
           <tr>
             <td>
@@ -6621,6 +6624,7 @@ const url = doc?.signedUrl || null;
           <td>${physioContractBadge(ph.contract_status)}</td>
           <td>
             <button class="btn btn-outline btn-sm" onclick="openPhysioModal('${ph.user_id}')">عرض التفاصيل</button>
+            <button class="action-btn btn-reject" style="margin-inline-start:6px;" onclick="confirmDelete('physiotherapist','${ph.id}','حذف ملف الأخصائي: ${String(ph.full_name || ph.user_id).replace(/'/g, '')}','هيتأرشف الملف ويتوقف ظهوره، وكل حجوزاته ومستنداته تفضل محفوظة.')">🗑️ حذف</button>
           </td>
         </tr>`;
       }).join('');
