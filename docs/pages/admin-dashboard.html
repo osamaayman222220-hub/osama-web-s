@@ -47,7 +47,9 @@
       .sidebar-overlay.open { display:block; position:fixed; inset:0; background:rgba(15,23,42,.45); z-index:49; }
       .sidebar { z-index:60; box-shadow:0 12px 40px rgba(15,23,42,.18); }
       /* main.css defines html[dir="rtl"] .sidebar which outranks .sidebar.open — restate it here */
-      .sidebar.open, html[dir="rtl"] .sidebar.open { transform: translateX(0) !important; }
+      html body .dashboard-layout .sidebar.open,
+      html[dir="rtl"] body .dashboard-layout .sidebar.open,
+      .sidebar.open { transform: translateX(0) !important; }
       .sidebar-close-btn { display:flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:8px; border:1px solid var(--gray-200); background:#fff; font-size:1rem; cursor:pointer; margin-inline-start:auto; }
       .sidebar-header { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
       .dashboard-main { padding:16px !important; }
@@ -194,7 +196,7 @@
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px; background:white; padding:16px 20px; border-radius:var(--radius-lg); box-shadow:var(--shadow);">
           <div>
             <h3 style="margin:0; font-weight:800; color:var(--gray-900); font-size:1.15rem;">📊 لوحة المؤشرات والتقارير الدورية (يومي / أسبوعي / شهري)</h3>
-            <p style="margin:2px 0 0 0; color:var(--gray-500); font-size:0.82rem;">متابعة الأداء المالي والتشغيلي للمنصة مع عمولة ثابتة 15% ومستحقات الكوادر 85%.</p>
+            <p id="overview-commission-line" style="margin:2px 0 0 0; color:var(--gray-500); font-size:0.82rem;">متابعة الأداء المالي والتشغيلي للمنصة.</p>
           </div>
           <div style="display:flex; align-items:center; gap:8px;">
             <span style="font-size:0.85rem; font-weight:700; color:var(--gray-600);">الفترة:</span>
@@ -3804,6 +3806,16 @@
   async function loadOverviewStats() {
     try {
       const stats = await window.DB.adminGetStats();
+
+      const commLine = document.getElementById('overview-commission-line');
+      if (commLine) {
+        const rate = Number(stats.commissionRate);
+        if (Number.isFinite(rate) && rate >= 0 && rate <= 100) {
+          commLine.textContent = `متابعة الأداء المالي والتشغيلي للمنصة — عمولة المنصة ${rate}% ومستحقات الكوادر ${Math.round((100 - rate) * 100) / 100}%.`;
+        } else {
+          commLine.textContent = 'متابعة الأداء المالي والتشغيلي للمنصة.';
+        }
+      }
 
       document.getElementById('stat-total-nurses').textContent = stats.totalNurses;
       document.getElementById('stat-pending-nurses').textContent = stats.pendingNurses;
@@ -9382,6 +9394,7 @@ const url = doc?.signedUrl || null;
             <td><small>${dateStr}</small></td>
             <td>
               <button type="button" class="btn btn-outline btn-sm" onclick="openAdminTicketModal('${t.id}')">معاينة والرد</button>
+              <button type="button" class="action-btn btn-reject" style="margin-inline-start:6px;" onclick="confirmDelete('support_ticket','${t.id}','حذف تذكرة ${escapeHtml(t.ticket_number || '')}','الحذف نهائي. التذكرة هتتشال من النظام ومش هتبقى متاحة بعد كده.')">🗑️ حذف</button>
             </td>
           </tr>
         `;
