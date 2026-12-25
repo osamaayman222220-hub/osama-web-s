@@ -2343,10 +2343,15 @@
       if (!sb) throw new Error('تعذّر الاتصال بقاعدة البيانات.');
 
       // 1. استعلام جدول bookings مباشرة لتفادي مشاكل PostgREST foreign key embedding
+      const pageSize = Math.max(5, Number(filters.pageSize) || 25);
+      const page = Math.max(1, Number(filters.page) || 1);
+      const from = (page - 1) * pageSize;
+
       let query = sb
         .from('bookings')
-        .select('*')
-        .order('created_at', { ascending: false });
+        .select('*', { count: 'exact' })
+        .order('created_at', { ascending: false })
+        .range(from, from + pageSize - 1);
 
       if (filters.status && filters.status !== 'all') {
         query = query.eq('status', filters.status);
@@ -2360,7 +2365,7 @@
         query = query.lte('visit_date', filters.endDate);
       }
 
-      const { data, error } = await query;
+      const { data, error, count } = await query;
       if (error) {
         console.error('❌ adminGetAllBookings error:', error);
         throw new Error(`تعذر جلب الحجوزات من Supabase: ${error.message || error.code}`);
@@ -2522,6 +2527,9 @@
         });
       }
 
+      formatted.total = count === null || count === undefined ? formatted.length : count;
+      formatted.page = page;
+      formatted.pageSize = pageSize;
       return formatted;
     },
 
@@ -5358,6 +5366,10 @@
       const sb = getSupabase();
       if (!sb) throw new Error('تعذّر الاتصال بقاعدة البيانات.');
 
+      const pageSize = Math.max(5, Number(filters.pageSize) || 25);
+      const page = Math.max(1, Number(filters.page) || 1);
+      const from = (page - 1) * pageSize;
+
       let query = sb
         .from('financial_transactions')
         .select(`
@@ -5365,14 +5377,15 @@
           payment_method, receipt_path, reviewed_at, rejection_reason, notes, created_at,
           patient:profiles!financial_transactions_patient_id_fkey(full_name, phone, email),
           nurse:profiles!financial_transactions_nurse_user_id_fkey(full_name, phone, email)
-        `)
-        .order('created_at', { ascending: false });
+        `, { count: 'exact' })
+        .order('created_at', { ascending: false })
+        .range(from, from + pageSize - 1);
 
       if (filters.type && filters.type !== 'all') query = query.eq('type', filters.type);
       if (filters.status && filters.status !== 'all') query = query.eq('status', filters.status);
       if (filters.payment_method && filters.payment_method !== 'all') query = query.eq('payment_method', filters.payment_method);
 
-      const { data, error } = await query;
+      const { data, error, count } = await query;
       if (error) throw error;
 
       const txs = data || [];
@@ -5385,24 +5398,35 @@
           } catch (_) { }
         }
       }
+      txs.total = count === null || count === undefined ? txs.length : count;
+      txs.page = page;
+      txs.pageSize = pageSize;
       return txs;
     },
 
-    async adminGetAuditLogs(limit = 100) {
+    async adminGetAuditLogs(limit = 100, page = 1) {
       const sb = getSupabase();
       if (!sb) throw new Error('تعذّر الاتصال بقاعدة البيانات.');
 
-      const { data, error } = await sb
+      const pageSize = Math.max(5, Number(limit) || 100);
+      const current = Math.max(1, Number(page) || 1);
+      const from = (current - 1) * pageSize;
+
+      const { data, error, count } = await sb
         .from('admin_audit_logs')
         .select(`
           id, admin_id, action, target_user_id, entity_type, entity_id, details, notes, created_at,
           admin:admin_id(full_name, email)
-        `)
+        `, { count: 'exact' })
         .order('created_at', { ascending: false })
-        .limit(limit);
+        .range(from, from + pageSize - 1);
 
       if (error) throw error;
-      return data || [];
+      const rows = data || [];
+      rows.total = count === null || count === undefined ? rows.length : count;
+      rows.page = current;
+      rows.pageSize = pageSize;
+      return rows;
     },
 
     async adminApprovePatientPayment(bookingId) {
@@ -7508,20 +7532,27 @@
       const sb = getSupabase();
       if (!sb) throw new Error('تعذّر الاتصال بقاعدة البيانات.');
 
+      const pageSize = Math.max(5, Number(filters.pageSize) || 25);
+      const page = Math.max(1, Number(filters.page) || 1);
+      const from = (page - 1) * pageSize;
+
       let q = sb
         .from('profiles')
-        .select('id, full_name, email, phone, governorate, city, address, created_at, is_active, suspended_at, suspension_reason')
+        .select('id, full_name, email, phone, governorate, city, address, created_at, is_active, suspended_at, suspension_reason', { count: 'exact' })
         .eq('role', 'patient')
         .order('created_at', { ascending: false })
-        .limit(Number(filters.limit) || 300);
+        .range(from, from + pageSize - 1);
 
       if (filters.status === 'active') q = q.eq('is_active', true);
       if (filters.status === 'suspended') q = q.eq('is_active', false);
 
-      const { data, error } = await q;
+      const { data, error, count } = await q;
       if (error) throw new Error(`تعذّر تحميل المرضى: ${error.message}`);
 
       const rows = data || [];
+      rows.total = count === null || count === undefined ? rows.length : count;
+      rows.page = page;
+      rows.pageSize = pageSize;
       const ids = rows.map(r => r.id);
       const stats = {};
       if (ids.length) {
@@ -7542,7 +7573,7 @@
       }
 
       const term = String(filters.search || '').trim().toLowerCase();
-      return rows
+      const mapped = rows
         .map(r => {
           const st = stats[r.id] || { total: 0, completed: 0, spend: 0, last: null };
           return Object.assign({}, r, {
@@ -7556,6 +7587,10 @@
           || String(r.full_name || '').toLowerCase().includes(term)
           || String(r.email || '').toLowerCase().includes(term)
           || String(r.phone || '').includes(term));
+      mapped.total = rows.total;
+      mapped.page = rows.page;
+      mapped.pageSize = rows.pageSize;
+      return mapped;
     },
 
     async adminUpdatePatient(userId, updates = {}) {
@@ -7788,6 +7823,32 @@
       if (error) throw new Error(error.message || 'فشل تنفيذ الحذف.');
       if (data && data.success === false) throw new Error(data.error || 'فشل تنفيذ الحذف.');
       return data;
+    },
+
+    // ==========================================================
+    // 11.b رسائل التواصل (Contact messages)
+    // ==========================================================
+    async adminGetContactMessages(limit = 200) {
+      const sb = getSupabase();
+      if (!sb) throw new Error('تعذّر الاتصال بقاعدة البيانات.');
+      const { data, error } = await sb
+        .from('contact_messages')
+        .select('id, sender_name, sender_phone, sender_email, subject, message, status, created_at')
+        .order('created_at', { ascending: false })
+        .limit(Number(limit) || 200);
+      if (error) throw new Error(`تعذّر تحميل رسائل التواصل: ${error.message}`);
+      return data || [];
+    },
+
+    async adminMarkContactMessageRead(id, read = true) {
+      const sb = getSupabase();
+      if (!sb) throw new Error('تعذّر الاتصال بقاعدة البيانات.');
+      const { error } = await sb
+        .from('contact_messages')
+        .update({ status: read ? 'read' : 'new' })
+        .eq('id', id);
+      if (error) throw new Error(`تعذّر تحديث الرسالة: ${error.message}`);
+      return true;
     },
 
     // ==========================================================

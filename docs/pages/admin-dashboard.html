@@ -149,6 +149,9 @@
       <a href="#" class="sidebar-link" onclick="showPanel('marketing-panel')">
         <span class="icon">🎁</span><span>التسويق والعروض والمكافآت</span>
       </a>
+      <a href="#" class="sidebar-link" onclick="showPanel('contacts-panel')">
+        <span class="icon">✉️</span><span>رسائل التواصل</span>
+      </a>
       <a href="#" class="sidebar-link" onclick="showPanel('campaign-panel')">
         <span class="icon">💬</span><span>حملات واتساب</span>
       </a>
@@ -371,7 +374,7 @@
           <p style="padding:0 18px 14px;color:var(--gray-500);">بيانات حساسة؛ تظهر هذه القائمة لحسابات الإدارة المصرّح لها فقط.</p>
           <div class="table-responsive">
             <table>
-              <thead><tr><th>الاسم</th><th>البريد الإلكتروني</th><th>نوع الحساب</th><th>الرقم القومي</th></tr></thead>
+              <thead><tr><th>الاسم</th><th>البريد الإلكتروني</th><th>نوع الحساب</th><th>الرقم القومي</th><th>الإجراء</th></tr></thead>
               <tbody id="users-national-id-body"><tr><td colspan="4" style="text-align:center;padding:30px;">افتح القسم لتحميل المستخدمين</td></tr></tbody>
             </table>
           </div>
@@ -420,6 +423,23 @@
             <table>
               <thead><tr><th>التاريخ</th><th>المريض</th><th>الكادر</th><th>التقييم</th><th>التعليق</th><th>الحالة</th><th>الإجراء</th></tr></thead>
               <tbody id="reviews-table-body"><tr><td colspan="7" style="text-align:center;padding:30px;">افتح القسم لتحميل التقييمات</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact messages panel -->
+      <div id="contacts-panel" class="admin-panel">
+        <div class="table-container" style="padding:20px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+            <h3 style="margin:0;">✉️ رسائل التواصل</h3>
+            <button class="btn btn-outline btn-sm" type="button" onclick="loadContactPanel()">🔄 تحديث</button>
+          </div>
+          <p style="color:var(--gray-600);font-size:0.88rem;margin:0 0 14px;">الرسائل اللي بتوصل من صفحة «اتصل بنا». الحذف نهائي ومسجّل في سجل النشاط.</p>
+          <div class="table-responsive">
+            <table>
+              <thead><tr><th>التاريخ</th><th>المرسل</th><th>الموضوع</th><th>الرسالة</th><th>الحالة</th><th>الإجراء</th></tr></thead>
+              <tbody id="contacts-table-body"><tr><td colspan="6" style="text-align:center;padding:30px;">افتح القسم لتحميل الرسائل</td></tr></tbody>
             </table>
           </div>
         </div>
@@ -3253,6 +3273,7 @@
     if (panelId === 'reviews-panel') loadReviewsPanel();
     if (panelId === 'excel-panel') loadExcelPanel();
     if (panelId === 'campaign-panel') loadCampaignPanel();
+    if (panelId === 'contacts-panel') loadContactPanel();
     if (panelId === 'overview-panel') loadOverviewStats();
     if (panelId === 'financial-panel') loadFinancialPanel();
     if (panelId === 'contracts-panel') loadContractsPanel();
@@ -3313,6 +3334,32 @@
     return `https://wa.me/${intl}?text=${encodeURIComponent(text)}`;
   }
 
+  // ============================================================
+  // ترقيم الصفحات (Pagination)
+  // ============================================================
+  const pagerHandlers = {};
+  function pagerGo(key, page) {
+    if (pagerHandlers[key]) pagerHandlers[key](page);
+  }
+  function renderPager(containerId, key, page, pageSize, total, handler) {
+    const panel = document.getElementById(containerId);
+    if (!panel) return;
+    pagerHandlers[key] = handler;
+    let el = panel.querySelector('.admin-pager');
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'admin-pager';
+      el.style.cssText = 'display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;padding:16px 0 4px;';
+      panel.appendChild(el);
+    }
+    const pages = Math.max(1, Math.ceil(Number(total || 0) / Number(pageSize || 25)));
+    const cur = Math.min(Math.max(1, Number(page) || 1), pages);
+    el.innerHTML =
+      `<button type="button" class="btn btn-outline btn-sm" ${cur <= 1 ? 'disabled' : ''} onclick="pagerGo('${key}', ${cur - 1})">→ السابق</button>` +
+      `<span style="font-size:0.85rem;color:var(--gray-600);">صفحة ${cur} من ${pages} — ${total} صف</span>` +
+      `<button type="button" class="btn btn-outline btn-sm" ${cur >= pages ? 'disabled' : ''} onclick="pagerGo('${key}', ${cur + 1})">التالي ←</button>`;
+  }
+
   function openModal(id) {
     const el = document.getElementById(id);
     if (el) el.classList.add('open');
@@ -3327,6 +3374,7 @@
   // حسابات المرضى
   // ============================================================
   let cachedPatients = [];
+  let patientsPage = 1;
 
   async function loadPatientsPanel() {
     const tbody = document.getElementById('patients-table-body');
@@ -3334,8 +3382,9 @@
     tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--gray-500);">⏳ جاري تحميل المرضى...</td></tr>';
     try {
       const status = document.getElementById('patients-status-filter')?.value || 'all';
-      cachedPatients = await window.DB.adminGetPatients({ status });
+      cachedPatients = await window.DB.adminGetPatients({ status, page: patientsPage, pageSize: 25 });
       renderPatientsTable();
+      renderPager('patients-panel', 'patients', patientsPage, cachedPatients.pageSize || 25, cachedPatients.total || cachedPatients.length, function (p) { patientsPage = p; loadPatientsPanel(); });
     } catch (err) {
       tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--error);"><p style="font-weight:700;">تعذر تحميل المرضى</p><p style="font-size:0.85rem;">${err.message}</p><button class="btn btn-outline btn-sm" onclick="loadPatientsPanel()" style="margin-top:8px;">إعادة المحاولة 🔄</button></td></tr>`;
     }
@@ -3497,6 +3546,46 @@
       if (typeof loadAllBookings === 'function') loadAllBookings();
     } catch (err) {
       Toast.error('تعذر الحذف: ' + err.message);
+    }
+  }
+
+  // ============================================================
+  // رسائل التواصل
+  // ============================================================
+  async function loadContactPanel() {
+    const tbody = document.getElementById('contacts-table-body');
+    if (!tbody) return;
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:28px;">جاري التحميل...</td></tr>';
+    try {
+      const rows = await window.DB.adminGetContactMessages(200);
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:34px;color:var(--gray-500);">لا توجد رسائل تواصل حتى الآن</td></tr>';
+        return;
+      }
+      const safe = v => String(v ?? '—').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+      tbody.innerHTML = rows.map(m => `
+        <tr style="background:${m.status === 'new' ? '#f0f9ff' : 'white'};">
+          <td style="font-size:0.8rem;">${safe((m.created_at || '').slice(0, 10))}</td>
+          <td><div style="font-weight:700;">${safe(m.sender_name)}</div><div style="font-size:0.78rem;color:var(--gray-500);">${safe(m.sender_phone || m.sender_email || '')}</div></td>
+          <td>${safe(m.subject)}</td>
+          <td style="max-width:320px;white-space:normal;font-size:0.85rem;">${safe(m.message)}</td>
+          <td>${m.status === 'new' ? '<span class="badge-status status-pending">جديدة</span>' : '<span class="badge-status status-approved">مقروءة</span>'}</td>
+          <td style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="action-btn" style="background:var(--gray-100);color:var(--gray-800);" onclick="markContactRead('${m.id}', ${m.status === 'new' ? 'true' : 'false'})">${m.status === 'new' ? 'مقروءة' : 'غير مقروءة'}</button>
+            <button class="action-btn btn-reject" onclick="confirmDelete('contact_message','${m.id}','حذف رسالة تواصل','الحذف نهائي ولا يمكن التراجع عنه.')">حذف</button>
+          </td>
+        </tr>`).join('');
+    } catch (err) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--error);">تعذر التحميل: ${err.message}</td></tr>`;
+    }
+  }
+
+  async function markContactRead(id, read) {
+    try {
+      await window.DB.adminMarkContactMessageRead(id, read);
+      await loadContactPanel();
+    } catch (err) {
+      Toast.error('تعذر التحديث: ' + err.message);
     }
   }
 
@@ -4367,6 +4456,7 @@
   // ============================================================
   // Bookings Management
   // ============================================================
+  let bookingsPage = 1;
   async function loadAllBookings() {
     const tbody = document.getElementById('bookings-table-body');
     tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:28px; color:var(--gray-500);">⏳ جاري تحميل الحجوزات...</td></tr>';
@@ -4381,7 +4471,9 @@
         search,
         status,
         startDate,
-        endDate
+        endDate,
+        page: bookingsPage,
+        pageSize: 25
       });
 
       cachedBookings = bookings;
@@ -4465,6 +4557,7 @@
         `;
       }).join('');
 
+      renderPager('bookings-panel', 'bookings', bookingsPage, bookings.pageSize || 25, bookings.total || bookings.length, function (p) { bookingsPage = p; loadAllBookings(); });
     } catch (err) {
       console.error('Error loading bookings:', err);
       tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:32px; color:var(--error);"><div style="font-size:2rem; margin-bottom:8px;">⚠️</div><p style="font-weight:700;">تعذر تحميل الحجوزات</p><p style="font-size:0.85rem;">${err.message}</p><button class="btn btn-outline btn-sm" onclick="loadAllBookings()" style="margin-top:8px;">إعادة المحاولة 🔄</button></td></tr>`;
@@ -4674,7 +4767,7 @@
 
       if (usersList && Array.isArray(usersList)) {
         if (!usersList.length) {
-          tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:30px;">لا يوجد مستخدمون مسجلون</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:30px;">لا يوجد مستخدمون مسجلون</td></tr>';
           return;
         }
         const safe = value => String(value ?? '—').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -4698,6 +4791,7 @@
             <td>${safe(user.email)}</td>
             <td>${safe(user.role)}</td>
             <td>${renderNidCell(user.national_id)}</td>
+            <td>${user.id ? `<button class="action-btn btn-reject" onclick="confirmDelete('national_id','${user.id}','حذف الرقم القومي: ${safe(user.full_name || '')}','الحذف نهائي. الرقم القومي المسجل هيتشال من النظام نهائياً، والحساب نفسه يفضل موجود.')">حذف</button>` : '—'}</td>
           </tr>
         `).join('');
         return;
@@ -4712,7 +4806,7 @@
       if (pError) throw edgeFunctionError || pError;
 
       if (!profiles || !profiles.length) {
-        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:30px;">لا يوجد مستخدمون مسجلون في قاعدة البيانات</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:30px;">لا يوجد مستخدمون مسجلون في قاعدة البيانات</td></tr>';
         return;
       }
 
@@ -4723,8 +4817,9 @@
           <td>${safe(p.email)}</td>
           <td>${safe(p.role)}</td>
           <td style="color:var(--gray-500); font-size:0.8rem;">
-            🔒 يلزم نشر get-national-id
+            يلزم نشر get-national-id
           </td>
+          <td><button class="action-btn btn-reject" onclick="confirmDelete('national_id','${p.id}','حذف الرقم القومي: ${safe(p.full_name || '')}','الحذف نهائي. الرقم القومي المسجل هيتشال من النظام نهائياً، والحساب نفسه يفضل موجود.')">حذف</button></td>
         </tr>
       `).join('');
 
@@ -4735,7 +4830,7 @@
     } catch (error) {
       console.error('Users national IDs load error:', error);
       const safeErr = String(error.message || 'تعذر تحميل البيانات').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:24px;color:var(--error);">تعذر تحميل البيانات: ${safeErr}</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--error);">تعذر تحميل البيانات: ${safeErr}</td></tr>`;
     }
   }
 
@@ -6058,6 +6153,7 @@
     }
   });
 
+  let ledgerPage = 1;
   async function loadFinancialLedger() {
     const tbody = document.getElementById('financial-ledger-table-body');
     const typeFilter = document.getElementById('ledger-filter-type')?.value || 'all';
@@ -6066,8 +6162,11 @@
     try {
       const txs = await DB.adminGetAllFinancialTransactions({
         type: typeFilter,
-        status: statusFilter
+        status: statusFilter,
+        page: ledgerPage,
+        pageSize: 25
       });
+      renderPager('financial-panel', 'ledger', ledgerPage, txs.pageSize || 25, txs.total || txs.length, function (p) { ledgerPage = p; loadFinancialLedger(); });
 
       if (!txs || txs.length === 0) {
         tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:32px; color:var(--gray-500);">لا توجد حركات مالية مطابقة للفلتر.</td></tr>';
@@ -6167,12 +6266,14 @@
     await loadAdminAuditLogs();
   }
 
+  let auditPage = 1;
   async function loadAdminAuditLogs() {
     const tbody1 = document.getElementById('admin-audit-logs-table-body');
     const tbody2 = document.getElementById('audit-logs-table-body');
     if (!tbody1 && !tbody2) return;
     try {
-      const logs = await DB.adminGetAuditLogs(100);
+      const logs = await DB.adminGetAuditLogs(25, auditPage);
+      renderPager('audit-panel', 'audit', auditPage, logs.pageSize || 25, logs.total || logs.length, function (p) { auditPage = p; loadAdminAuditLogs(); });
       const emptyHtml = '<tr><td colspan="5" style="text-align:center; padding:32px; color:var(--gray-500);">لا توجد إجراءات إدارية مسجلة في سجل التدقيق حتى الآن.</td></tr>';
 
       if (!logs || logs.length === 0) {
