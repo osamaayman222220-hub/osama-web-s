@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0e2340" />
+  <title>CARAK — تطبيقات كارك</title>
+  <link rel="icon" href="./carak-logo.svg" />
+  <style>
+    :root {
+      --navy: #0e2340;
+      --navy-soft: #16324f;
+      --red: #c8102e;
+      --ink: #0f172a;
+      --muted: #5b6b7f;
+      --line: #e2e8f0;
+      --bg: #f4f6fa;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Segoe UI", "Noto Naskh Arabic", "Tahoma", system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-soft) 100%);
+      color: #fff;
+      padding: 22px 20px 26px;
+      border-bottom: 4px solid var(--red);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { width: 44px; height: 44px; display: block; }
+    .brand h1 { margin: 0; font-size: 22px; letter-spacing: 0.5px; }
+    .brand small { display: block; font-size: 13px; opacity: 0.75; margin-top: 2px; font-weight: 400; }
+    header p { margin: 14px 0 0; font-size: 14px; opacity: 0.85; line-height: 1.6; }
+    main { flex: 1; padding: 18px 16px 28px; max-width: 560px; width: 100%; margin: 0 auto; }
+    .cards { display: flex; flex-direction: column; gap: 14px; }
+    .card {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px 18px 20px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: 0; top: 0; bottom: 0;
+      width: 6px;
+      background: var(--red);
+    }
+    .card:active { transform: scale(0.99); box-shadow: 0 1px 6px rgba(15, 23, 42, 0.12); }
+    .card:focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; }
+    .card-top { display: flex; align-items: center; gap: 12px; }
+    .icon {
+      width: 46px; height: 46px; flex: 0 0 46px;
+      border-radius: 12px;
+      background: var(--navy);
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+    }
+    .card h2 { margin: 0; font-size: 19px; }
+    .card .go {
+      margin-inline-start: auto;
+      color: var(--red);
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .card p { margin: 10px 0 0; font-size: 14px; color: var(--muted); line-height: 1.65; }
+    .card[aria-current="true"] {
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.14), 0 2px 10px rgba(15, 23, 42, 0.08);
+    }
+    .hint {
+      margin-top: 18px;
+      font-size: 12.5px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.7;
+    }
+    footer {
+      padding: 14px 20px 22px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    footer strong { color: var(--navy); }
+    @media (min-width: 620px) {
+      header { padding: 28px 24px 32px; }
+      main { padding: 26px 20px 34px; }
+      .card { padding: 22px 22px 24px; }
+      .card h2 { font-size: 21px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="./carak-logo.svg" alt="CARAK" width="44" height="44" />
+      <div>
+        <h1>CARAK</h1>
+        <small>كل ما تحتاجه لسيارتك في مكان واحد</small>
+      </div>
+    </div>
+    <p>اختار التطبيق اللي عايز تفتحه.</p>
+  </header>
+
+  <main>
+    <div class="cards">
+      <a class="card" id="card-crm" href="../crm/" data-key="crm">
+        <div class="card-top">
+          <span class="icon" aria-hidden="true">📊</span>
+          <h2>الـ CRM</h2>
+          <span class="go" aria-hidden="true">‹</span>
+        </div>
+        <p>العملاء والمبيعات: المتابعات، مسار الصفقات، طلبات العملاء، الموظفين والأهداف.</p>
+      </a>
+
+      <a class="card" id="card-outreach" href="../outreach/" data-key="outreach">
+        <div class="card-top">
+          <span class="icon" aria-hidden="true">🤝</span>
+          <h2>متابعة الموردين</h2>
+          <span class="go" aria-hidden="true">‹</span>
+        </div>
+        <p>كل مورد أو ورشة أو ونش كلّمته: بعت إيه، رد إيه، والخطوة الجاية.</p>
+      </a>
+    </div>
+
+    <p class="hint">
+      الرابط المباشر لكل تطبيق: <span dir="ltr">/app/#crm</span> أو <span dir="ltr">/app/#outreach</span>
+    </p>
+  </main>
+
+  <footer>
+    <strong>CARAK</strong> — قطع غيار · صيانة · ونش إنقاذ
+  </footer>
+
+  <script>
+    (function () {
+      var map = { crm: 'card-crm', outreach: 'card-outreach' };
+      function applyHash() {
+        var key = (location.hash || '').replace('#', '').trim().toLowerCase();
+        document.querySelectorAll('.card').forEach(function (c) {
+          c.removeAttribute('aria-current');
+        });
+        var id = map[key];
+        if (!id) return;
+        var card = document.getElementById(id);
+        if (!card) return;
+        card.setAttribute('aria-current', 'true');
+        card.scrollIntoView({ block: 'center' });
+      }
+      window.addEventListener('hashchange', applyHash);
+      applyHash();
+    })();
+  </script>
+</body>
+</html>
