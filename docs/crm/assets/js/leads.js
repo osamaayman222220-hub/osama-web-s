@@ -104,6 +104,34 @@ export const leadsService = {
       throw new Error('يجب إدخال سبب خسارة العميل قبل نقله إلى مرحلة Lost.');
     }
     const supabase = getSupabaseClient();
+
+    // «تم التحويل» is money-bearing: without approval power the move becomes a
+    // request for the manager instead of a change. The database enforces the
+    // same rule in trg_crm_leads_stage_gate.
+    if (updates.stage === 'converted') {
+      const { data: canDecide } = await supabase.rpc('crm_has_permission', { p_permission: 'approvals.decide' });
+      if (!canDecide) {
+        const { data: pending } = await supabase
+          .from('crm_approval_requests')
+          .select('id')
+          .eq('lead_id', id)
+          .eq('request_type', 'lead_convert')
+          .eq('status', 'pending')
+          .maybeSingle();
+        if (!pending) {
+          const { error: reqErr } = await supabase.rpc('crm_request_approval', {
+            p_request_type: 'lead_convert',
+            p_lead_id: id,
+            p_title: 'تحويل العميل إلى «تم التحويل»',
+            p_details: null,
+            p_payload: { stage: 'converted' },
+            p_amount_egp: null,
+          });
+          if (reqErr) throw reqErr;
+        }
+        throw new Error('طلب التحويل اتبعت للمدير للموافقة. العميل مش هيتحول غير بعد الموافقة.');
+      }
+    }
     const { data, error } = await supabase.from('crm_leads').update(updates).eq('id', id).select().single();
     if (error) throw error;
     return data;
