@@ -62,6 +62,28 @@ function codeErrorMessage(err, lang) {
   return msg;
 }
 
+
+// The staff-account edge function still validates roles against the original five keys,
+// so a role change made there comes back as "الدور الوظيفي غير صالح" and the row keeps
+// its old role. The profile row is therefore written straight to crm_staff (RLS and the
+// guard trigger still apply), and the function is called afterwards only to keep the
+// auth account in step.
+const LEGACY_FN_ROLES = ['super_admin', 'admin', 'sales_manager', 'sales_employee', 'customer_support'];
+
+async function writeStaffRow(staffId, fields) {
+  const supabase = getSupabaseClient();
+  const { error } = await supabase.from('crm_staff').update(fields).eq('id', staffId);
+  if (error) throw error;
+}
+
+function syncAccountBestEffort(staffId, payload) {
+  const body = { ...payload };
+  if (body.role && !LEGACY_FN_ROLES.includes(body.role)) delete body.role;
+  staffService.updateAccount(staffId, body).catch((err) => {
+    console.warn('[staff] account sync skipped:', err?.message || err);
+  });
+}
+
 export const staffService = {
   async list() {
     const supabase = getSupabaseClient();
@@ -193,10 +215,16 @@ export async function mountStaffPage(ctx) {
 
       listEl.querySelectorAll('.st-role').forEach((sel) => {
         sel.addEventListener('change', async (e) => {
+          const role = e.target.value;
           try {
-            await staffService.updateAccount(sel.dataset.id, { role: e.target.value });
+            await writeStaffRow(sel.dataset.id, { role });
+            syncAccountBestEffort(sel.dataset.id, { role });
             showToast(lang === 'ar' ? 'تم تحديث الدور الوظيفي' : 'Role updated', 'success');
-          } catch (err) { showToast(err.message, 'error'); window.location.reload(); }
+            setTimeout(() => window.location.reload(), 700);
+          } catch (err) {
+            showToast(err.message, 'error');
+            window.location.reload();
+          }
         });
       });
 
@@ -235,20 +263,26 @@ export async function mountStaffPage(ctx) {
         const fd = new FormData(e.target);
         await withSubmitLock('staff-edit', e.target.querySelector('button[type="submit"]'), async () => {
           try {
-            await staffService.updateAccount(fd.get('staff_id'), {
+            const newCode = String(fd.get('staff_code') || '').trim();
+            const profile = {
               full_name: fd.get('full_name'),
               phone: fd.get('phone') || null,
               role: fd.get('role'),
               manager_id: fd.get('manager_id') || null,
-            });
-            const newCode = String(fd.get('staff_code') || '').trim();
-            const supabase = getSupabaseClient();
-            const { error: codeErr } = await supabase.from('crm_staff')
-              .update({ staff_code: newCode || null }).eq('id', fd.get('staff_id'));
-            if (codeErr) {
-              showToast(codeErrorMessage(codeErr, lang), 'error');
+              staff_code: newCode || null,
+            };
+            try {
+              await writeStaffRow(fd.get('staff_id'), profile);
+            } catch (profileErr) {
+              showToast(codeErrorMessage(profileErr, lang), 'error');
               return;
             }
+            syncAccountBestEffort(fd.get('staff_id'), {
+              full_name: profile.full_name,
+              phone: profile.phone,
+              role: profile.role,
+              manager_id: profile.manager_id,
+            });
             showToast(lang === 'ar' ? 'تم تحديث بيانات الموظف' : 'Staff updated', 'success');
             window.location.reload();
           } catch (err) { showToast(err.message, 'error'); }
@@ -304,11 +338,12 @@ export async function mountStaffPage(ctx) {
           await withSubmitLock('staff-add', submitBtn, async () => {
             try {
               const extraPermissions = Array.from(e.target.querySelectorAll('input[name="extra_permissions"]:checked')).map((el) => el.value);
+              const wantedRole = String(fd.get('role') || '');
               const res = await staffService.createWithAccount({
                 full_name: String(fd.get('full_name') || '').trim(),
                 email: String(fd.get('email') || '').trim().toLowerCase(),
                 phone: fd.get('phone') ? String(fd.get('phone')).trim() : null,
-                role: fd.get('role'),
+                role: LEGACY_FN_ROLES.includes(wantedRole) ? wantedRole : 'sales_employee',
                 manager_id: fd.get('manager_id') || null,
                 password,
                 extra_permissions: extraPermissions,
@@ -317,11 +352,13 @@ export async function mountStaffPage(ctx) {
                 throw new Error('لم يتم التحقق من ربط الموظف بحساب Auth في قاعدة البيانات.');
               }
               const wantedCode = String(fd.get('staff_code') || '').trim();
-              if (wantedCode) {
-                const supabase = getSupabaseClient();
-                const { error: codeErr } = await supabase.from('crm_staff')
-                  .update({ staff_code: wantedCode }).eq('id', res.staff.id);
-                if (codeErr) {
+              const postCreate = {};
+              if (wantedCode) postCreate.staff_code = wantedCode;
+              if (wantedRole && wantedRole !== res.staff.role && !LEGACY_FN_ROLES.includes(wantedRole)) postCreate.role = wantedRole;
+              if (Object.keys(postCreate).length) {
+                try {
+                  await writeStaffRow(res.staff.id, postCreate);
+                } catch (codeErr) {
                   showToast(codeErrorMessage(codeErr, lang), 'error');
                   window.location.reload();
                   return;
