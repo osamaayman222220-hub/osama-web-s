@@ -9,6 +9,11 @@
   <link rel="stylesheet" href="../assets/css/components.css" />
   <link rel="stylesheet" href="../assets/css/responsive.css" />
   <link rel="stylesheet" href="../assets/css/theme-customizer.css" />
+  <style>
+    /* The app hides .crm-pill on phones (responsive.css); these screens use pills
+       for the status chips that carry the meaning, so keep them visible. */
+    @media (max-width: 600px) { .crm-pill { display: inline-block; } }
+  </style>
   <script src="../assets/vendor/supabase.min.js"></script>
 </head>
 <body>

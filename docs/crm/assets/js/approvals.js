@@ -73,9 +73,15 @@ export async function mountApprovalsPage(ctx) {
       if (error) throw error;
       const rows = data || [];
 
-      const pending = rows.filter((r) => r.status === 'pending').length;
-      const approved = rows.filter((r) => r.status === 'approved').length;
-      const refused = rows.filter((r) => r.status === 'refused').length;
+      // Counters describe the whole queue, not the filtered page.
+      const [pc, ac, rc] = await Promise.all([
+        supabase.from('crm_approval_requests').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+        supabase.from('crm_approval_requests').select('id', { count: 'exact', head: true }).eq('status', 'approved'),
+        supabase.from('crm_approval_requests').select('id', { count: 'exact', head: true }).eq('status', 'refused'),
+      ]);
+      const pending = pc.count || 0;
+      const approved = ac.count || 0;
+      const refused = rc.count || 0;
       kpiEl.innerHTML = `
         <div class="crm-card crm-kpi-card"><div class="crm-kpi-label">${lang === 'ar' ? 'بانتظار قرارك' : 'Waiting for you'}</div><div class="crm-kpi-value">${pending}</div></div>
         <div class="crm-card crm-kpi-card"><div class="crm-kpi-label">${lang === 'ar' ? 'معتمدة' : 'Approved'}</div><div class="crm-kpi-value text-success">${approved}</div></div>

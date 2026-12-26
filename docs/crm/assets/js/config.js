@@ -88,7 +88,7 @@ export const STAFF_ROLES = [
   { key: 'cs_manager', ar: 'مدير خدمة العملاء', en: 'Customer Service Manager', level: 70 },
   { key: 'sales_manager', ar: 'مشرف مبيعات', en: 'Sales Supervisor', level: 60 },
   { key: 'sales_employee', ar: 'مندوب مبيعات', en: 'Sales Agent', level: 40 },
-  { key: 'followup_agent', ar: 'مسؤول متابعة', en: 'Follow-up Agent', level: 30 },
+  { key: 'followup_agent', ar: 'مسؤول متابعة', en: 'Follow-up Agent', level: 20 },
   { key: 'customer_support', ar: 'دعم العملاء', en: 'Customer Support', level: 30 },
 ];
 
