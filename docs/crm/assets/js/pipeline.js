@@ -4,7 +4,7 @@
  */
 
 import { isSupabaseConfigured } from './supabase.js';
-import { leadsService } from './leads.js';
+import { leadsService } from './leads.js?v=6';
 import { PIPELINE_STAGES } from './config.js';
 import { labelOf, t } from './i18n.js';
 import { escapeHtml, formatCurrencyEGP, showToast } from './app.js';
