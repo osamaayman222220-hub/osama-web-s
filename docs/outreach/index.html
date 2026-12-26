@@ -46,6 +46,9 @@
   textarea{min-height:66px;resize:vertical;line-height:1.5}
   input:focus,select:focus,textarea:focus{outline:2px solid rgba(22,52,92,.18);border-color:#16345c}
   .btns{display:flex;flex-wrap:wrap;gap:8px}
+  .btns .btn-primary{flex:1 1 100%}
+  .btns .btn-sm{flex:1 1 0;min-width:0;padding-inline:6px}
+  @media(min-width:660px){.btns .btn-primary{flex:0 0 auto}.btns .btn-sm{flex:0 0 auto;padding-inline:11px}}
   button{font-family:inherit;font-size:15px;cursor:pointer}
   .btn{border-radius:10px;padding:11px 14px;font-weight:700;border:1px solid transparent;min-height:44px}
   .btn-primary{background:#c8102e;color:#fff}
