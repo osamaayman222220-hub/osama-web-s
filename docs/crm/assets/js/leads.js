@@ -181,7 +181,7 @@ export async function mountLeadsPage(ctx) {
   let staffList = [];
   try {
     const supabase0 = getSupabaseClient();
-    const { data } = await supabase0.from('crm_staff').select('id, full_name').eq('is_active', true).order('full_name');
+    const { data } = await supabase0.from('crm_staff').select('id, full_name, staff_code').eq('is_active', true).order('full_name');
     staffList = data || [];
   } catch { /* the owner column still shows names without the picker */ }
 
@@ -271,7 +271,7 @@ export async function mountLeadsPage(ctx) {
               <td>${canAssign
                 ? `<select class="crm-select lead-owner" data-id="${escapeHtml(l.id)}" style="min-width:130px">
                      <option value="">${lang === 'ar' ? 'بدون مسؤول' : 'Unassigned'}</option>
-                     ${staffList.map((st) => `<option value="${escapeHtml(st.id)}" ${String(l.assigned_to) === String(st.id) ? 'selected' : ''}>${escapeHtml(st.full_name)}</option>`).join('')}
+                     ${staffList.map((st) => `<option value="${escapeHtml(st.id)}" ${String(l.assigned_to) === String(st.id) ? 'selected' : ''}>${escapeHtml(st.staff_code ? st.staff_code + ' · ' + st.full_name : st.full_name)}</option>`).join('')}
                    </select>`
                 : escapeHtml(l.assignee?.full_name || '—')}</td>
               <td>${escapeHtml(formatCurrencyEGP(l.estimated_value_egp, lang))}</td>

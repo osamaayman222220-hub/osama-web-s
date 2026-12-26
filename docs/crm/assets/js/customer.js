@@ -86,7 +86,7 @@ export async function mountCustomerPage(ctx) {
   let staffList = [];
   if (canAssign) {
     try {
-      const { data } = await supabase.from('crm_staff').select('id, full_name').eq('is_active', true).order('full_name');
+      const { data } = await supabase.from('crm_staff').select('id, full_name, staff_code').eq('is_active', true).order('full_name');
       staffList = data || [];
     } catch { /* falls back to the plain name */ }
   }
@@ -127,9 +127,10 @@ export async function mountCustomerPage(ctx) {
             ${canAssign
               ? `<select class="crm-select" id="customer-owner" style="max-width:200px;padding:6px 10px">
                    <option value="">${lang === 'ar' ? 'بدون مسؤول' : 'Unassigned'}</option>
-                   ${staffList.map((st) => `<option value="${escapeHtml(st.id)}" ${String(lead.assigned_to) === String(st.id) ? 'selected' : ''}>${escapeHtml(st.full_name)}</option>`).join('')}
+                   ${staffList.map((st) => `<option value="${escapeHtml(st.id)}" ${String(lead.assigned_to) === String(st.id) ? 'selected' : ''}>${escapeHtml(st.staff_code ? st.staff_code + ' · ' + st.full_name : st.full_name)}</option>`).join('')}
                  </select>`
-              : `<strong>${escapeHtml(lead.assignee?.full_name || (lang === 'ar' ? 'غير مسند' : 'Unassigned'))}</strong>`}
+              : `<strong>${lead.assignee ? `<a href="./staff-work.html?id=${escapeHtml(lead.assignee.id)}">${escapeHtml(lead.assignee.full_name)}</a>` : (lang === 'ar' ? 'غير مسند' : 'Unassigned')}</strong>`}
+            ${lead.assignee ? `<a class="btn btn-sm btn-ghost" href="./staff-work.html?id=${escapeHtml(lead.assignee.id)}">${lang === 'ar' ? 'صفحة عمل الموظف' : 'Employee page'}</a>` : ''}
             ${canEdit ? `<button type="button" class="btn btn-sm btn-outline" id="customer-key-toggle">${lead.is_key_account ? `☆ ${lang === 'ar' ? 'إلغاء كبير العملاء' : 'Clear key account'}` : `⭐ ${lang === 'ar' ? 'تعليم كعميل كبير' : 'Mark as key account'}`}</button>` : ''}
           </div>
           ${lead.follow_up_date ? `<p class="text-muted" style="margin:6px 0 0">${lang === 'ar' ? 'متابعة:' : 'Follow-up:'} ${escapeHtml(formatDateTime(lead.follow_up_date, lang))}</p>` : ''}

@@ -54,6 +54,14 @@ async function invokeStaffAccountFunction(body) {
   return data;
 }
 
+function codeErrorMessage(err, lang) {
+  const msg = String(err?.message || '');
+  if (err?.code === '23505' || /duplicate key|unique/i.test(msg)) {
+    return lang === 'ar' ? 'الكود ده مستخدم بالفعل لموظف تاني — اختار كود مختلف.' : 'That code is already used by another employee.';
+  }
+  return msg;
+}
+
 export const staffService = {
   async list() {
     const supabase = getSupabaseClient();
@@ -102,6 +110,13 @@ export async function mountStaffPage(ctx) {
   const listEl = document.getElementById('staff-list');
   const perfEl = document.getElementById('staff-perf');
 
+  if (isSuperAdmin) {
+    getSupabaseClient().rpc('crm_staff_next_code').then(({ data }) => {
+      const input = document.getElementById('staff-code');
+      if (input && data) input.placeholder = `${lang === 'ar' ? 'اتركه فاضي ويتولد تلقائيًا' : 'Leave empty to auto-generate'} (${data})`;
+    }).catch(() => {});
+  }
+
   STAFF_ROLES.forEach((r) => {
     const opt = `<option value="${r.key}">${escapeHtml(lang === 'ar' ? r.ar : r.en)}</option>`;
     roleSel?.insertAdjacentHTML('beforeend', opt);
@@ -147,7 +162,9 @@ export async function mountStaffPage(ctx) {
     listEl.innerHTML = staffList.length
       ? `<div class="crm-table-wrap"><table class="crm-table"><thead><tr><th>${lang === 'ar' ? 'الاسم' : 'Name'}</th><th>${lang === 'ar' ? 'البريد' : 'Email'}</th><th>${lang === 'ar' ? 'الدور' : 'Role'}</th><th>${lang === 'ar' ? 'الحساب' : 'Auth'}</th><th>${lang === 'ar' ? 'الحالة' : 'Status'}</th><th>${t('common.actions', lang)}</th></tr></thead><tbody>
         ${staffList.map((s) => `<tr>
-          <td><strong>${escapeHtml(s.full_name)}</strong>${s.manager?.full_name ? `<br><small class="text-muted">${lang === 'ar' ? 'المدير:' : 'Mgr:'} ${escapeHtml(s.manager.full_name)}</small>` : ''}</td>
+          <td><a href="./staff-work.html?id=${escapeHtml(s.id)}"><strong>${escapeHtml(s.full_name)}</strong></a>
+            ${s.staff_code ? `<br><small class="text-muted">${escapeHtml(s.staff_code)}</small>` : ''}
+            ${s.manager?.full_name ? `<br><small class="text-muted">${lang === 'ar' ? 'المدير:' : 'Mgr:'} ${escapeHtml(s.manager.full_name)}</small>` : ''}</td>
           <td>${escapeHtml(s.email)}</td>
           <td>${isSuperAdmin
             ? `<select class="crm-select st-role" data-id="${escapeHtml(s.id)}">${STAFF_ROLES.map((r) => `<option value="${r.key}" ${s.role === r.key ? 'selected' : ''}>${escapeHtml(lang === 'ar' ? r.ar : r.en)}</option>`).join('')}</select>`
@@ -162,6 +179,14 @@ export async function mountStaffPage(ctx) {
         </tr>`).join('')}
       </tbody></table></div>`
       : `<div class="crm-empty">${escapeHtml(t('common.noData', lang))}</div>`;
+
+    const staffSearch = document.getElementById('staff-search');
+    staffSearch?.addEventListener('input', (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      listEl.querySelectorAll('tbody tr').forEach((tr) => {
+        tr.hidden = q ? !tr.innerText.toLowerCase().includes(q) : false;
+      });
+    });
 
     if (isSuperAdmin) {
       const staffById = new Map(staffList.map((s) => [s.id, s]));
@@ -198,6 +223,7 @@ export async function mountStaffPage(ctx) {
           document.getElementById('edit-staff-id').value = s.id;
           document.getElementById('edit-full-name').value = s.full_name || '';
           document.getElementById('edit-phone').value = s.phone || '';
+          document.getElementById('edit-staff-code').value = s.staff_code || '';
           document.getElementById('edit-role').value = s.role;
           document.getElementById('edit-manager').value = s.manager_id || '';
           editModal.style.display = 'flex';
@@ -215,6 +241,14 @@ export async function mountStaffPage(ctx) {
               role: fd.get('role'),
               manager_id: fd.get('manager_id') || null,
             });
+            const newCode = String(fd.get('staff_code') || '').trim();
+            const supabase = getSupabaseClient();
+            const { error: codeErr } = await supabase.from('crm_staff')
+              .update({ staff_code: newCode || null }).eq('id', fd.get('staff_id'));
+            if (codeErr) {
+              showToast(codeErrorMessage(codeErr, lang), 'error');
+              return;
+            }
             showToast(lang === 'ar' ? 'تم تحديث بيانات الموظف' : 'Staff updated', 'success');
             window.location.reload();
           } catch (err) { showToast(err.message, 'error'); }
@@ -281,6 +315,17 @@ export async function mountStaffPage(ctx) {
               });
               if (!res?.staff?.id || !res?.staff?.user_id) {
                 throw new Error('لم يتم التحقق من ربط الموظف بحساب Auth في قاعدة البيانات.');
+              }
+              const wantedCode = String(fd.get('staff_code') || '').trim();
+              if (wantedCode) {
+                const supabase = getSupabaseClient();
+                const { error: codeErr } = await supabase.from('crm_staff')
+                  .update({ staff_code: wantedCode }).eq('id', res.staff.id);
+                if (codeErr) {
+                  showToast(codeErrorMessage(codeErr, lang), 'error');
+                  window.location.reload();
+                  return;
+                }
               }
               showToast(lang === 'ar' ? 'تم إنشاء حساب الموظف وربطه بنجاح' : 'Staff account created and linked', 'success');
               window.location.reload();

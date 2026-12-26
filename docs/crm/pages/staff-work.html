@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CARAK CRM — صفحة عمل الموظف</title>
+  <link rel="stylesheet" href="../assets/css/main.css" />
+  <link rel="stylesheet" href="../assets/css/layout.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/dashboard.css" />
+  <link rel="stylesheet" href="../assets/css/responsive.css" />
+  <link rel="stylesheet" href="../assets/css/theme-customizer.css" />
+  <script src="../assets/vendor/supabase.min.js"></script>
+  <style>
+    @media (max-width: 600px) { .crm-content .crm-pill { display: inline-block; } }
+    .sw-list { list-style: none; margin: 0; padding: 0; }
+    .sw-list li { padding: 10px 0; border-bottom: 1px dashed var(--border); }
+    .sw-list li:last-child { border-bottom: 0; }
+  </style>
+</head>
+<body>
+  <div class="crm-layout">
+    <aside class="crm-sidebar" id="crm-sidebar"></aside>
+    <div class="crm-main">
+      <header class="crm-topbar" id="crm-topbar"></header>
+      <div id="connection-banner" class="crm-alert crm-alert-warning" hidden></div>
+      <main class="crm-content">
+        <div id="staff-work-root"><div class="crm-loading">جاري التحميل...</div></div>
+      </main>
+    </div>
+  </div>
+  <script type="module">
+    import { initCrmPage } from '../assets/js/app.js';
+    import { mountStaffWorkPage } from '../assets/js/staff-work.js';
+    const ctx = await initCrmPage('staff', 'staff');
+    if (!ctx.redirected) await mountStaffWorkPage(ctx);
+  </script>
+</body>
+</html>

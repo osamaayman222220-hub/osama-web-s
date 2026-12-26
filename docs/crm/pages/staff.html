@@ -28,6 +28,7 @@
             <button type="button" id="btn-import-staff" class="btn btn-outline">📥 استيراد Excel</button>
           </div>
           <form id="staff-form" class="crm-form-grid">
+            <div class="crm-field"><label>كود الموظف</label><input type="text" class="crm-input" name="staff_code" id="staff-code" placeholder="اتركه فاضي ويتولد تلقائيًا (EMP-00X)" autocomplete="off" /></div>
             <div class="crm-field"><label>الاسم الكامل *</label><input type="text" class="crm-input" name="full_name" required minlength="2" /></div>
             <div class="crm-field"><label>البريد الإلكتروني *</label><input type="email" class="crm-input" name="email" required autocomplete="off" /></div>
             <div class="crm-field"><label>الهاتف</label><input type="tel" class="crm-input" name="phone" /></div>
@@ -44,6 +45,7 @@
         </div>
         <div class="crm-card mb-16">
           <h3 class="crm-card-title">دليل الموظفين والأدوار</h3>
+          <input type="search" id="staff-search" class="crm-input mb-12" style="max-width:280px" placeholder="بحث بالاسم أو الكود أو البريد..." />
           <div id="staff-list"><div class="crm-loading">جاري التحميل...</div></div>
         </div>
         <div class="crm-card">
@@ -62,6 +64,7 @@
           <form id="staff-edit-form" class="crm-form-grid" style="grid-template-columns:1fr">
             <input type="hidden" name="staff_id" id="edit-staff-id" />
             <div class="crm-field"><label>الاسم الكامل *</label><input type="text" class="crm-input" name="full_name" id="edit-full-name" required minlength="2" /></div>
+            <div class="crm-field"><label>كود الموظف</label><input type="text" class="crm-input" name="staff_code" id="edit-staff-code" autocomplete="off" /></div>
             <div class="crm-field"><label>الهاتف</label><input type="tel" class="crm-input" name="phone" id="edit-phone" /></div>
             <div class="crm-field"><label>الدور الوظيفي *</label><select class="crm-select" name="role" id="edit-role" required></select></div>
             <div class="crm-field"><label>المدير المباشر</label><select class="crm-select" name="manager_id" id="edit-manager"><option value="">—</option></select></div>
@@ -96,7 +99,7 @@
   </div>
   <script type="module">
     import { initCrmPage } from '../assets/js/app.js';
-    import { mountStaffPage } from '../assets/js/staff.js';
+    import { mountStaffPage } from '../assets/js/staff.js?v=2';
     const ctx = await initCrmPage('staff', 'staff');
     await mountStaffPage(ctx);
   </script>
