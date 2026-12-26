@@ -9,3 +9,4 @@ exclude:
   - .gitignore
   - "*.bak"
   - "*.bak2"
+  - SECURITY_HEADERS.md
