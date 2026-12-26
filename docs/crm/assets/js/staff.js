@@ -284,7 +284,7 @@ export async function mountStaffPage(ctx) {
               manager_id: profile.manager_id,
             });
             showToast(lang === 'ar' ? 'تم تحديث بيانات الموظف' : 'Staff updated', 'success');
-            window.location.reload();
+            setTimeout(() => window.location.reload(), 900);
           } catch (err) { showToast(err.message, 'error'); }
         });
       });
