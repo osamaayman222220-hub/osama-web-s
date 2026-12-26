@@ -41,3 +41,11 @@ for each row execute function public.crm_notify_approval_request();
 
 comment on function public.crm_notify_approval_request() is
   'Inserts a crm_notifications row for every active staff member who may decide approvals.';
+
+-- The notification type check predates this trigger: widen it to a superset so
+-- 'approval_request' is allowed. Nothing that was valid before stops being valid.
+alter table public.crm_notifications drop constraint if exists crm_notifications_type_check;
+alter table public.crm_notifications add constraint crm_notifications_type_check
+  check (type = any (array['lead_assigned', 'stage_changed', 'task_assigned',
+                           'task_overdue', 'follow_up_due', 'system_alert',
+                           'approval_request']));
