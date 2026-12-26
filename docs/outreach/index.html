@@ -694,6 +694,22 @@
       else if (btn.getAttribute('data-act') === 'del') removeRow(id);
     });
 
+    var commGoEl = document.getElementById('commGo');
+    if (commGoEl) commGoEl.addEventListener('click', confirmComposer);
+    var commCloseEl = document.getElementById('commClose');
+    if (commCloseEl) commCloseEl.addEventListener('click', closeComposer);
+    var commFollowEl = document.getElementById('commFollow');
+    if (commFollowEl) commFollowEl.addEventListener('click', function () {
+      if (!composerState) return;
+      var cc = contacts[indexOfId(composerState.id)];
+      if (cc) {
+        document.getElementById('commText').value = followupFor(cc);
+        document.getElementById('commText').focus();
+      }
+    });
+    var commOverlayEl = document.getElementById('commOverlay');
+    if (commOverlayEl) commOverlayEl.addEventListener('click', function (e) { if (e.target === commOverlayEl) closeComposer(); });
+
     render();
   }
 
