@@ -54,7 +54,7 @@
   </div>
   <script type="module">
     import { initCrmPage } from '../assets/js/app.js';
-    import { mountPermissionsPage, mountRolePermissions } from '../assets/js/permissions-manager.js';
+    import { mountPermissionsPage, mountRolePermissions } from '../assets/js/permissions-manager.js?v=2';
     const ctx = await initCrmPage('permissions', 'permissions');
     if (!ctx.redirected) {
       await mountRolePermissions(ctx);

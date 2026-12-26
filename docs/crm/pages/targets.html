@@ -65,7 +65,7 @@
   </div>
   <script type="module">
     import { initCrmPage } from '../assets/js/app.js';
-    import { mountTargetsPage } from '../assets/js/targets.js';
+    import { mountTargetsPage } from '../assets/js/targets.js?v=2';
     const ctx = await initCrmPage('targets', 'targets');
     if (!ctx.redirected) await mountTargetsPage(ctx);
   </script>
