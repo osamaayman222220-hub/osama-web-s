@@ -86,6 +86,8 @@ export const STAFF_ROLES = [
   { key: 'super_admin', ar: 'مدير عام للنظام', en: 'System Owner', level: 100 },
   { key: 'admin', ar: 'مدير إداري', en: 'Administrator', level: 80 },
   { key: 'cs_manager', ar: 'مدير خدمة العملاء', en: 'Customer Service Manager', level: 70 },
+  { key: 'key_account_manager', ar: 'مسؤول كبار العملاء', en: 'Key Account Manager', level: 50 },
+  { key: 'pr_manager', ar: 'مدير علاقات عامة', en: 'PR Manager', level: 45 },
   { key: 'sales_manager', ar: 'مشرف مبيعات', en: 'Sales Supervisor', level: 60 },
   { key: 'sales_employee', ar: 'مندوب مبيعات', en: 'Sales Agent', level: 40 },
   { key: 'followup_agent', ar: 'مسؤول متابعة', en: 'Follow-up Agent', level: 20 },

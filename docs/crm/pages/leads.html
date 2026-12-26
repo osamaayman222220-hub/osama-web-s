@@ -40,6 +40,7 @@
             <button type="button" id="btn-export-leads" class="btn btn-secondary">📤 تصدير Excel</button>
             <a href="./add-lead.html" class="btn btn-primary">+ إضافة عميل</a>
           </div>
+          <div id="key-segment-bar" hidden></div>
           <div id="leads-table-container"><div class="crm-loading">جاري التحميل...</div></div>
         </div>
       </main>
@@ -47,7 +48,7 @@
   </div>
   <script type="module">
     import { initCrmPage } from '../assets/js/app.js';
-    import { mountLeadsPage } from '../assets/js/leads.js?v=2';
+    import { mountLeadsPage } from '../assets/js/leads.js?v=3';
     const ctx = await initCrmPage('leads', 'leads');
     await mountLeadsPage(ctx);
   </script>

@@ -189,6 +189,45 @@ export async function mountLeadsPage(ctx) {
   staffList.forEach((st) => ownerFilter?.insertAdjacentHTML('beforeend', `<option value="${escapeHtml(st.id)}">${escapeHtml(st.full_name)}</option>`));
   ownerFilter?.addEventListener('change', (e) => { query.assignedTo = e.target.value; query.page = 1; load(); });
 
+  const canSetSegment = hasRolePermission(currentStaff, 'settings.manage');
+  let segmentOwnerId = '';
+
+  async function loadSegmentOwner() {
+    const bar = document.getElementById('key-segment-bar');
+    if (!bar) return;
+    if (!query.keyOnly) { bar.hidden = true; bar.innerHTML = ''; return; }
+    bar.hidden = false;
+    let ownerName = lang === 'ar' ? 'غير محدد' : 'Not set';
+    try {
+      const { data } = await getSupabaseClient()
+        .from('crm_settings').select('setting_value').eq('setting_key', 'key_accounts_owner').maybeSingle();
+      segmentOwnerId = data?.setting_value?.staff_id || '';
+      const st = staffList.find((x) => String(x.id) === String(segmentOwnerId));
+      if (st) ownerName = st.full_name;
+    } catch { /* keep the placeholder */ }
+
+    bar.innerHTML = `
+      <div class="crm-alert crm-alert-warning" style="margin:0 0 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <span>⭐ ${lang === 'ar' ? 'مسؤول كبار العملاء:' : 'Key accounts owner:'} <strong>${escapeHtml(ownerName)}</strong></span>
+        ${canSetSegment ? `
+          <select id="key-segment-select" class="crm-select" style="max-width:200px;padding:6px 10px">
+            <option value="">${lang === 'ar' ? 'بدون مسؤول للشريحة' : 'No segment owner'}</option>
+            ${staffList.map((st) => `<option value="${escapeHtml(st.id)}" ${String(segmentOwnerId) === String(st.id) ? 'selected' : ''}>${escapeHtml(st.full_name)}</option>`).join('')}
+          </select>` : ''}
+      </div>`;
+
+    document.getElementById('key-segment-select')?.addEventListener('change', async (e) => {
+      const value = e.target.value || null;
+      const payload = { setting_key: 'key_accounts_owner', setting_value: { staff_id: value }, description: 'الموظف المسؤول عن شريحة كبار العملاء' };
+      try {
+        const { error } = await getSupabaseClient().from('crm_settings').upsert(payload, { onConflict: 'setting_key' });
+        if (error) throw error;
+        showToast(lang === 'ar' ? 'تم تحديد مسؤول كبار العملاء' : 'Segment owner saved', 'success');
+        await loadSegmentOwner();
+      } catch (err) { showToast(err.message, 'error'); }
+    });
+  }
+
   const keyBtn = document.getElementById('btn-key-only');
   keyBtn?.addEventListener('click', () => {
     query.keyOnly = !query.keyOnly;
@@ -205,6 +244,7 @@ export async function mountLeadsPage(ctx) {
       return;
     }
     container.innerHTML = `<div class="crm-loading">${escapeHtml(t('common.loading', lang))}</div>`;
+    await loadSegmentOwner();
     try {
       const { data, count } = await leadsService.list(query);
       const totalPages = Math.max(1, Math.ceil(count / query.pageSize));

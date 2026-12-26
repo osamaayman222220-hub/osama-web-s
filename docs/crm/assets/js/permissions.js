@@ -13,6 +13,14 @@ const ROLE_DEFAULTS = {
     'roles.view', 'targets.view', 'targets.manage',
     'approvals.view', 'approvals.request', 'approvals.decide', 'customers.view_360',
   ],
+  key_account_manager: [
+    'leads.view_all', 'leads.edit', 'leads.assign', 'pipeline.move_stage',
+    'activities.view', 'activities.create', 'tasks.view_all', 'tasks.manage',
+    'requests.view', 'reports.view', 'customers.view_360', 'targets.view', 'approvals.request',
+  ],
+  pr_manager: [
+    'leads.view_all', 'activities.view', 'tasks.view_all', 'reports.view', 'customers.view_360',
+  ],
   followup_agent: [
     'leads.view_assigned', 'leads.create', 'activities.view', 'activities.create',
     'tasks.manage', 'requests.view',
