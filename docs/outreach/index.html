@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#0e2340">
+<meta name="robots" content="noindex, nofollow">
+<title>كارك — متابعة التواصل</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e2340'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23e11d38'/%3E%3C/svg%3E">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:#f4f6f9;color:#12202f;
+    font-family:"Segoe UI",Tahoma,Arial,"Noto Naskh Arabic","Noto Sans Arabic",sans-serif;
+    font-size:15px;line-height:1.6;-webkit-text-size-adjust:100%;
+  }
+  header{background:linear-gradient(160deg,#0e2340 0%,#16345c 100%);color:#fff;padding:14px 0 13px;border-bottom:4px solid #c8102e}
+  .wrap{max-width:900px;margin:0 auto;padding:0 12px 40px}
+  .wrap.head{padding-bottom:0}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;letter-spacing:.5px}
+  .brand .dot{width:9px;height:9px;border-radius:50%;background:#e11d38;box-shadow:0 0 0 4px rgba(225,29,56,.22)}
+  h1{font-size:16px;margin:7px 0 2px;font-weight:700}
+  header .sub{margin:0;font-size:12.5px;color:#c2d2e6}
+
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 10px}
+  .stat{background:#fff;border:1px solid #e2e7ee;border-radius:12px;padding:9px 11px}
+  .stat b{display:block;font-size:22px;line-height:1.15;color:#0e2340;font-variant-numeric:tabular-nums}
+  .stat span{font-size:12px;color:#5b6b7f}
+  .stat.accent{border-color:#f0c9d1;background:#fff7f8}
+  .stat.accent b{color:#c8102e}
+  @media(min-width:660px){.stats{grid-template-columns:repeat(4,1fr)}}
+
+  .panel{background:#fff;border:1px solid #e2e7ee;border-radius:12px;padding:10px;margin-bottom:12px}
+  .panel h2{font-size:13px;margin:0 0 8px;color:#16345c;font-weight:700}
+  .grid2{display:grid;grid-template-columns:1fr;gap:0 10px}
+  @media(min-width:660px){.grid2{grid-template-columns:1fr 1fr}}
+  .field{display:flex;flex-direction:column;gap:4px;margin-bottom:9px}
+  label{font-size:12.5px;color:#5b6b7f;font-weight:600}
+  .req{color:#c8102e}
+  input,select,textarea{
+    font-family:inherit;font-size:16px;padding:10px;width:100%;
+    border:1px solid #d3dbe6;border-radius:9px;background:#fff;color:#12202f;
+  }
+  textarea{min-height:66px;resize:vertical;line-height:1.5}
+  input:focus,select:focus,textarea:focus{outline:2px solid rgba(22,52,92,.18);border-color:#16345c}
+  .btns{display:flex;flex-wrap:wrap;gap:8px}
+  button{font-family:inherit;font-size:15px;cursor:pointer}
+  .btn{border-radius:10px;padding:11px 14px;font-weight:700;border:1px solid transparent;min-height:44px}
+  .btn-primary{background:#c8102e;color:#fff}
+  .btn-primary:active{background:#a50d26}
+  .btn-navy{background:#0e2340;color:#fff}
+  .btn-ghost{background:#eef2f7;color:#16345c;border-color:#d3dbe6;font-weight:600}
+  .btn-sm{padding:7px 11px;min-height:36px;font-size:13px;border-radius:8px}
+  .btn[disabled]{opacity:.5}
+
+  .note{display:flex;gap:8px;background:#fff8f9;border:1px solid #f0c9d1;border-right:4px solid #c8102e;border-radius:10px;padding:9px 11px;margin:0 0 12px;font-size:12.5px;color:#7a2233}
+  .note b{color:#c8102e}
+
+  .listhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:2px 0 8px}
+  .listhead h2{font-size:13.5px;margin:0;color:#16345c}
+  .count{font-size:12px;color:#5b6b7f}
+
+  .row{background:#fff;border:1px solid #e2e7ee;border-right:4px solid #16345c;border-radius:12px;padding:11px 12px;margin-bottom:10px}
+  .row.good{border-right-color:#0f7a4a}
+  .row.mid{border-right-color:#b07400}
+  .row.bad{border-right-color:#c8102e}
+  .row.none{border-right-color:#9aa7b6}
+  .rowtop{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+  .rname{font-weight:800;font-size:15.5px;color:#0e2340;word-break:break-word}
+  .chip{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap;background:#eef2f7;color:#3b4c60}
+  .chip.good{background:#e3f5ec;color:#0f7a4a}
+  .chip.mid{background:#fdf1dd;color:#8a5a00}
+  .chip.bad{background:#fde8eb;color:#b00d26}
+  .chip.none{background:#eef2f7;color:#5b6b7f}
+  .meta{font-size:12px;color:#5b6b7f;margin:3px 0 6px}
+  .meta .sep{color:#b8c3d0;margin:0 3px}
+  .kv{font-size:13.5px;margin:3px 0;word-break:break-word}
+  .kv b{color:#16345c;font-weight:700}
+  .rowacts{display:flex;gap:8px;margin-top:9px}
+  .rowacts .btn{flex:0 0 auto}
+
+  .empty{background:#fff;border:2px dashed #cfd8e4;border-radius:14px;padding:22px 16px;text-align:center}
+  .empty .ico{font-size:26px;line-height:1}
+  .empty h3{font-size:15.5px;margin:8px 0 4px;color:#0e2340}
+  .empty p{font-size:13px;color:#5b6b7f;margin:0 auto 12px;max-width:34ch}
+  .empty ol{text-align:right;font-size:13px;color:#3b4c60;margin:0 auto 12px;max-width:34ch;padding-inline-start:18px}
+  .empty ol li{margin-bottom:3px}
+
+  .hidden{display:none!important}
+  footer{text-align:center;font-size:11.5px;color:#8a97a7;margin-top:18px}
+  footer .rd{color:#c8102e;font-weight:700}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap head">
+    <div class="brand"><span class="dot"></span>كارك</div>
+    <h1>متابعة التواصل مع الموردين والشركاء</h1>
+    <p class="sub">كل تواصل، بعت إيه، رد إيه، والرد كان كويس ولا لأ</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section class="stats" aria-label="الإحصائيات">
+    <div class="stat"><b id="cTotal">0</b><span>إجمالي التواصل</span></div>
+    <div class="stat"><b id="cReplied">0</b><span>اللي ردّوا</span></div>
+    <div class="stat accent"><b id="cGood">0</b><span>ردود كويسة</span></div>
+    <div class="stat"><b id="cRate">0%</b><span>نسبة الرد</span></div>
+  </section>
+
+  <div class="note">
+    <span aria-hidden="true">💾</span>
+    <div><b>البيانات على الموبايل ده بس.</b> بتتحفظ في المتصفح على جهازك، مفيش سيرفر ولا حساب.
+    عشان متضيعش لو مسحت بيانات المتصفح أو غيّرت الموبايل، نزّل <b>نسخة JSON</b> من وقت للتاني، وترجعها بـ«استيراد».</div>
+  </div>
+
+  <section class="panel" aria-label="بحث وفلتر">
+    <div class="field">
+      <label for="search">بحث</label>
+      <input id="search" type="search" placeholder="اسم، رد، ملاحظة…" autocomplete="off">
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label for="fType">النوع</label>
+        <select id="fType"><option value="">كل الأنواع</option></select>
+      </div>
+      <div class="field">
+        <label for="fVerdict">تقييم الرد</label>
+        <select id="fVerdict"><option value="">كل التقييمات</option></select>
+      </div>
+    </div>
+    <div class="btns">
+      <button class="btn btn-primary" id="btnNew" type="button">＋ تواصل جديد</button>
+      <button class="btn btn-ghost btn-sm" id="btnCSV" type="button">تنزيل CSV</button>
+      <button class="btn btn-ghost btn-sm" id="btnJSON" type="button">نسخة JSON</button>
+      <button class="btn btn-ghost btn-sm" id="btnImport" type="button">استيراد</button>
+      <input id="fileInput" type="file" accept="application/json,.json" class="hidden">
+    </div>
+  </section>
+
+  <section class="panel hidden" id="formPanel" aria-label="نموذج التواصل">
+    <h2 id="formTitle">تواصل جديد</h2>
+    <form id="form" novalidate>
+      <div class="field">
+        <label for="fName">اسم المورد / الورشة / الشركة <span class="req">*</span></label>
+        <input id="fName" type="text" required autocomplete="off" placeholder="مثال: محلات النور لقطع الغيار">
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="fKind">النوع</label>
+          <select id="fKind"></select>
+        </div>
+        <div class="field">
+          <label for="fChannel">طريقة التواصل</label>
+          <select id="fChannel"></select>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="fDate">التاريخ</label>
+          <input id="fDate" type="date">
+        </div>
+        <div class="field">
+          <label for="fVerdictSel">تقييم الرد</label>
+          <select id="fVerdictSel"></select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="fSent">بعت إيه</label>
+        <textarea id="fSent" placeholder="ملخص الرسالة اللي بعتها"></textarea>
+      </div>
+      <div class="field">
+        <label for="fReply">الرد</label>
+        <textarea id="fReply" placeholder="قال إيه بالظبط، أو سايب"></textarea>
+      </div>
+      <div class="field">
+        <label for="fNext">الخطوة الجاية</label>
+        <input id="fNext" type="text" autocomplete="off" placeholder="مثال: أروح لهم الأسبوع الجاي">
+      </div>
+      <div class="field">
+        <label for="fNotes">ملاحظات</label>
+        <textarea id="fNotes" placeholder="أي حاجة تحب تفتكرها"></textarea>
+      </div>
+      <div class="btns">
+        <button class="btn btn-navy" id="btnSave" type="submit">حفظ</button>
+        <button class="btn btn-ghost" id="btnCancel" type="button">إلغاء</button>
+      </div>
+    </form>
+  </section>
+
+  <div class="listhead">
+    <h2>قائمة التواصل</h2>
+    <span class="count" id="countLine"></span>
+  </div>
+
+  <section id="list" aria-live="polite"></section>
+
+  <footer>كارك — <span class="rd">كل ما تحتاجه لسيارتك في مكان واحد</span></footer>
+</div>
+
+<noscript><div class="wrap"><p>الصفحة دي محتاجة JavaScript شغال في المتصفح.</p></div></noscript>
+
+<script>
+(function () {
+  'use strict';
+
+  var KEY = 'carak_outreach_v1';
+  var TYPES = ['تاجر قطع غيار', 'ورشة', 'ونش', 'شريك تاني'];
+  var CHANNELS = ['واتساب', 'إيميل', 'تليفون', 'رسالة من الموقع'];
+  var VERDICTS = ['كويس', 'متوسط', 'وحش', 'مفيش رد'];
+
+  var contacts = [];
+  var editingId = null;
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function uid() {
+    return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  /* ---------- storage ---------- */
+
+  function readStore() {
+    var raw;
+    try { raw = localStorage.getItem(KEY); } catch (e) { return []; }
+    if (!raw) return [];
+    var data;
+    try { data = JSON.parse(raw); } catch (e) { return []; }
+    if (Array.isArray(data)) return data;
+    if (data && Array.isArray(data.contacts)) return data.contacts;
+    return [];
+  }
+
+  function writeStore() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({
+        app: 'carak-outreach', version: 1,
+        savedAt: new Date().toISOString(), contacts: contacts
+      }));
+    } catch (e) {
+      alert('مش قادر أحفظ في المتصفح. يمكن الذاكرة مليانة أو التصفح متخفي.');
+    }
+  }
+
+  /* ---------- helpers ---------- */
+
+  function fmtDate(v) {
+    if (!v) return '';
+    var p = String(v).split('-');
+    if (p.length === 3) return p[2] + '/' + p[1] + '/' + p[0];
+    return v;
+  }
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+  function vClass(v) {
+    return v === 'كويس' ? 'good' : v === 'متوسط' ? 'mid' : v === 'وحش' ? 'bad' : 'none';
+  }
+  function normalize(raw) {
+    var c = {};
+    c.id = (raw && typeof raw.id === 'string' && raw.id) ? raw.id : uid();
+    c.name = String((raw && raw.name) || '').trim();
+    c.type = TYPES.indexOf(raw && raw.type) >= 0 ? raw.type : (raw && raw.type ? String(raw.type) : '');
+    c.channel = CHANNELS.indexOf(raw && raw.channel) >= 0 ? raw.channel : (raw && raw.channel ? String(raw.channel) : '');
+    c.date = String((raw && raw.date) || '');
+    c.sent = String((raw && raw.sent) || '');
+    c.reply = String((raw && raw.reply) || '');
+    c.verdict = VERDICTS.indexOf(raw && raw.verdict) >= 0 ? raw.verdict : (raw && raw.verdict ? String(raw.verdict) : '');
+    c.next = String((raw && raw.next) || '');
+    c.notes = String((raw && raw.notes) || '');
+    c.createdAt = String((raw && raw.createdAt) || new Date().toISOString());
+    c.updatedAt = String((raw && raw.updatedAt) || c.createdAt);
+    return c;
+  }
+  function indexOfId(id) {
+    for (var i = 0; i < contacts.length; i++) if (contacts[i].id === id) return i;
+    return -1;
+  }
+
+  /* ---------- rendering ---------- */
+
+  function updateStats() {
+    var total = contacts.length;
+    var noReply = 0, replied = 0, good = 0;
+    contacts.forEach(function (c) {
+      if (c.verdict === 'كويس') { good++; replied++; }
+      else if (c.verdict === 'متوسط' || c.verdict === 'وحش') { replied++; }
+      else { noReply++; }
+    });
+    $('#cTotal').textContent = total;
+    $('#cReplied').textContent = replied;
+    $('#cGood').textContent = good;
+    $('#cRate').textContent = (total ? Math.round(replied * 100 / total) : 0) + '%';
+  }
+
+  function filtersActive() {
+    return !!($('#search').value.trim() || $('#fType').value || $('#fVerdict').value);
+  }
+
+  function visibleRows() {
+    var q = $('#search').value.trim().toLowerCase();
+    var t = $('#fType').value;
+    var v = $('#fVerdict').value;
+    return contacts.filter(function (c) {
+      if (t && c.type !== t) return false;
+      if (v && c.verdict !== v) return false;
+      if (q) {
+        var hay = [c.name, c.type, c.channel, c.sent, c.reply, c.notes, c.next, fmtDate(c.date)].join(' ').toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    }).sort(function (a, b) {
+      var d = String(b.date || '').localeCompare(String(a.date || ''));
+      if (d !== 0) return d;
+      return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+    });
+  }
+
+  function emptyState() {
+    return '<div class="empty">' +
+      '<div class="ico" aria-hidden="true">📋</div>' +
+      '<h3>لسه مفيش تواصل متسجل</h3>' +
+      '<p>أول حاجة: سجّل أول مورد أو ورشة كلّمتهم، وبعدها كل رد تجيلك حدّثه من نفس الصف.</p>' +
+      '<ol>' +
+      '<li>دوس <b>＋ تواصل جديد</b> فوق.</li>' +
+      '<li>اكتب اسم المورد، نوعه، وبعتله إيه.</li>' +
+      '<li>لما يرد، افتح الصف، دوس <b>تعديل</b>، واكتب رده وتقييمك.</li>' +
+      '</ol>' +
+      '<button class="btn btn-primary" id="btnNewEmpty" type="button">＋ ابدأ بأول تواصل</button>' +
+      '</div>';
+  }
+
+  function rowHTML(c) {
+    var parts = [];
+    if (c.type) parts.push(esc(c.type));
+    if (c.channel) parts.push(esc(c.channel));
+    if (c.date) parts.push(esc(fmtDate(c.date)));
+    var body = '';
+    if (c.sent) body += '<div class="kv"><b>بعت:</b> ' + esc(c.sent) + '</div>';
+    if (c.reply) body += '<div class="kv"><b>الرد:</b> ' + esc(c.reply) + '</div>';
+    if (c.next) body += '<div class="kv"><b>الخطوة الجاية:</b> ' + esc(c.next) + '</div>';
+    if (c.notes) body += '<div class="kv"><b>ملاحظات:</b> ' + esc(c.notes) + '</div>';
+    var chip = c.verdict ? '<span class="chip ' + vClass(c.verdict) + '">' + esc(c.verdict) + '</span>' : '<span class="chip none">مفيش تقييم</span>';
+    return '<article class="row ' + vClass(c.verdict) + '" data-id="' + esc(c.id) + '">' +
+      '<div class="rowtop"><div class="rname">' + esc(c.name) + '</div>' + chip + '</div>' +
+      (parts.length ? '<div class="meta">' + parts.join(' <span class="sep">·</span> ') + '</div>' : '') +
+      body +
+      '<div class="rowacts">' +
+      '<button class="btn btn-ghost btn-sm" type="button" data-act="edit" data-id="' + esc(c.id) + '">تعديل</button>' +
+      '<button class="btn btn-ghost btn-sm" type="button" data-act="del" data-id="' + esc(c.id) + '">حذف</button>' +
+      '</div></article>';
+  }
+
+  function render() {
+    updateStats();
+    var rows = visibleRows();
+    var list = $('#list');
+    var countLine = $('#countLine');
+
+    if (contacts.length === 0) {
+      list.innerHTML = emptyState();
+      countLine.textContent = '';
+      var b = $('#btnNewEmpty');
+      if (b) b.addEventListener('click', function () { openForm(null); });
+      return;
+    }
+    if (rows.length === 0) {
+      list.innerHTML = '<div class="empty"><div class="ico" aria-hidden="true">🔎</div><h3>مفيش نتايج</h3>' +
+        '<p>مفيش تواصل مطابق للبحث أو الفلتر. جرّب كلمة تانية أو شيل الفلتر.</p></div>';
+      countLine.textContent = 'بيظهر 0 من ' + contacts.length;
+      return;
+    }
+    list.innerHTML = rows.map(rowHTML).join('');
+    countLine.textContent = filtersActive()
+      ? 'بيظهر ' + rows.length + ' من ' + contacts.length
+      : contacts.length + ' تواصل';
+  }
+
+  /* ---------- form ---------- */
+
+  function fillSelect(sel, values, withAll) {
+    var html = withAll ? '<option value="">' + withAll + '</option>' : '';
+    values.forEach(function (v) { html += '<option value="' + esc(v) + '">' + esc(v) + '</option>'; });
+    sel.innerHTML = html;
+  }
+
+  function openForm(id) {
+    editingId = id || null;
+    var panel = $('#formPanel');
+    var c = id ? contacts[indexOfId(id)] : null;
+    $('#formTitle').textContent = c ? 'تعديل: ' + c.name : 'تواصل جديد';
+    $('#fName').value = c ? c.name : '';
+    $('#fKind').value = c && c.type ? c.type : TYPES[0];
+    $('#fChannel').value = c && c.channel ? c.channel : CHANNELS[0];
+    $('#fDate').value = c && c.date ? c.date : todayStr();
+    $('#fVerdictSel').value = c && c.verdict ? c.verdict : 'مفيش رد';
+    $('#fSent').value = c ? c.sent : '';
+    $('#fReply').value = c ? c.reply : '';
+    $('#fNext').value = c ? c.next : '';
+    $('#fNotes').value = c ? c.notes : '';
+    panel.classList.remove('hidden');
+    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(function () { $('#fName').focus(); }, 200);
+  }
+
+  function closeForm() {
+    editingId = null;
+    $('#formPanel').classList.add('hidden');
+    $('#form').reset();
+  }
+
+  function onSubmit(e) {
+    e.preventDefault();
+    var name = $('#fName').value.trim();
+    if (!name) {
+      alert('اكتب اسم المورد أو الورشة الأول.');
+      $('#fName').focus();
+      return;
+    }
+    var data = {
+      name: name,
+      type: $('#fKind').value,
+      channel: $('#fChannel').value,
+      date: $('#fDate').value || todayStr(),
+      sent: $('#fSent').value.trim(),
+      reply: $('#fReply').value.trim(),
+      verdict: $('#fVerdictSel').value,
+      next: $('#fNext').value.trim(),
+      notes: $('#fNotes').value.trim(),
+      updatedAt: new Date().toISOString()
+    };
+    if (editingId) {
+      var i = indexOfId(editingId);
+      if (i >= 0) contacts[i] = Object.assign({}, contacts[i], data);
+    } else {
+      data.id = uid();
+      data.createdAt = data.updatedAt;
+      contacts.push(data);
+    }
+    writeStore();
+    closeForm();
+    render();
+  }
+
+  function removeRow(id) {
+    var i = indexOfId(id);
+    if (i < 0) return;
+    if (!confirm('تحذف «' + contacts[i].name + '» من القائمة؟')) return;
+    contacts.splice(i, 1);
+    writeStore();
+    if (editingId === id) closeForm();
+    render();
+  }
+
+  /* ---------- export / import ---------- */
+
+  function download(name, text, mime) {
+    var blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); if (a.parentNode) a.parentNode.removeChild(a); }, 2000);
+  }
+
+  function csvCell(v) {
+    return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  }
+
+  function buildCSV(rows) {
+    var head = ['الاسم', 'النوع', 'طريقة التواصل', 'التاريخ', 'بعت إيه', 'الرد', 'تقييم الرد', 'الخطوة الجاية', 'ملاحظات'];
+    var out = [head.map(csvCell).join(',')];
+    rows.forEach(function (c) {
+      out.push([c.name, c.type, c.channel, fmtDate(c.date), c.sent, c.reply, c.verdict, c.next, c.notes].map(csvCell).join(','));
+    });
+    return '\ufeff' + out.join('\r\n') + '\r\n';
+  }
+
+  function stamp() {
+    var d = new Date();
+    return d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2);
+  }
+
+  function exportCSV() {
+    if (!contacts.length) { alert('مفيش بيانات تتصدّر لسه.'); return; }
+    download('carak-outreach-' + stamp() + '.csv', buildCSV(contacts), 'text/csv;charset=utf-8');
+  }
+
+  function exportJSON() {
+    var payload = {
+      app: 'carak-outreach', version: 1,
+      exportedAt: new Date().toISOString(),
+      count: contacts.length,
+      contacts: contacts
+    };
+    download('carak-outreach-backup-' + stamp() + '.json', JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
+  }
+
+  function importJSON(file) {
+    var fr = new FileReader();
+    fr.onload = function () {
+      var data;
+      try { data = JSON.parse(String(fr.result)); }
+      catch (e) { alert('الملف مش JSON صالح.'); return; }
+      var arr = Array.isArray(data) ? data : (data && Array.isArray(data.contacts) ? data.contacts : null);
+      if (!arr) { alert('الملف ده مش نسخة احتياطية من الداشبورد (مفيش contacts).'); return; }
+      var added = 0, updated = 0, skipped = 0;
+      arr.forEach(function (raw) {
+        if (!raw || typeof raw !== 'object' || !raw.name) { skipped++; return; }
+        var c = normalize(raw);
+        var i = indexOfId(c.id);
+        if (i >= 0) { contacts[i] = Object.assign({}, contacts[i], c); updated++; }
+        else { contacts.push(c); added++; }
+      });
+      writeStore();
+      render();
+      alert('تم الاستيراد: ' + added + ' جديد، ' + updated + ' محدّث' + (skipped ? '، ' + skipped + ' صف مش صالح' : '') + '.');
+    };
+    fr.onerror = function () { alert('مش قادر أقرا الملف.'); };
+    fr.readAsText(file);
+  }
+
+  /* ---------- wire up ---------- */
+
+  function init() {
+    fillSelect($('#fType'), TYPES, 'كل الأنواع');
+    fillSelect($('#fVerdict'), VERDICTS, 'كل التقييمات');
+    fillSelect($('#fKind'), TYPES, null);
+    fillSelect($('#fChannel'), CHANNELS, null);
+    fillSelect($('#fVerdictSel'), VERDICTS, null);
+
+    contacts = readStore().map(normalize);
+
+    $('#btnNew').addEventListener('click', function () { openForm(null); });
+    $('#btnCancel').addEventListener('click', closeForm);
+    $('#form').addEventListener('submit', onSubmit);
+
+    $('#search').addEventListener('input', render);
+    $('#fType').addEventListener('change', render);
+    $('#fVerdict').addEventListener('change', render);
+
+    $('#btnCSV').addEventListener('click', exportCSV);
+    $('#btnJSON').addEventListener('click', exportJSON);
+    $('#btnImport').addEventListener('click', function () { $('#fileInput').click(); });
+    $('#fileInput').addEventListener('change', function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (f) importJSON(f);
+      e.target.value = '';
+    });
+
+    $('#list').addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('button[data-act]') : null;
+      if (!btn) return;
+      var id = btn.getAttribute('data-id');
+      if (btn.getAttribute('data-act') === 'edit') openForm(id);
+      else if (btn.getAttribute('data-act') === 'del') removeRow(id);
+    });
+
+    render();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
