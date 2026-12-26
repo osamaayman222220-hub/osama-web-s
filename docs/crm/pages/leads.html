@@ -25,6 +25,8 @@
             <select id="leads-stage" class="crm-select" style="max-width:170px"><option value="">كل المراحل</option></select>
             <select id="leads-type" class="crm-select" style="max-width:160px"><option value="">كل الأنواع</option></select>
             <select id="leads-source" class="crm-select" style="max-width:160px"><option value="">كل المصادر</option></select>
+            <select id="leads-owner" class="crm-select" style="max-width:180px"><option value="">كل المسؤولين</option></select>
+            <button type="button" id="btn-key-only" class="btn btn-outline" aria-pressed="false">⭐ كبير العملاء</button>
             <select id="leads-sort" class="crm-select" style="max-width:170px">
               <option value="created_at:desc">الأحدث أولًا</option>
               <option value="created_at:asc">الأقدم أولًا</option>
@@ -45,7 +47,7 @@
   </div>
   <script type="module">
     import { initCrmPage } from '../assets/js/app.js';
-    import { mountLeadsPage } from '../assets/js/leads.js';
+    import { mountLeadsPage } from '../assets/js/leads.js?v=2';
     const ctx = await initCrmPage('leads', 'leads');
     await mountLeadsPage(ctx);
   </script>

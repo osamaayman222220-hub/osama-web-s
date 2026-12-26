@@ -9,6 +9,7 @@ import { PIPELINE_STAGES, LEAD_TYPES, LEAD_SOURCES, ACTIVITY_TYPES, REQUEST_TYPE
 import { labelOf, t } from './i18n.js';
 import { escapeHtml, formatCurrencyEGP, formatDateTime, showToast, withSubmitLock } from './app.js';
 import { isMissingDbFeature } from './feature-gate.js';
+import { hasRolePermission } from './permissions.js';
 
 const KIND_META = {
   created: { icon: '🌱', ar: 'بداية', en: 'Start', color: 'var(--info)' },
@@ -80,6 +81,16 @@ export async function mountCustomerPage(ctx) {
     return;
   }
 
+  const canAssign = hasRolePermission(currentStaff, 'leads.assign');
+  const canEdit = hasRolePermission(currentStaff, 'leads.edit');
+  let staffList = [];
+  if (canAssign) {
+    try {
+      const { data } = await supabase.from('crm_staff').select('id, full_name').eq('is_active', true).order('full_name');
+      staffList = data || [];
+    } catch { /* falls back to the plain name */ }
+  }
+
   // Tasks and requests load in parallel; neither is fatal for the page.
   const [tasksRes, requestsRes] = await Promise.all([
     supabase.from('crm_tasks').select('*, assignee:crm_staff!crm_tasks_assigned_to_fkey(id, full_name)')
@@ -98,7 +109,9 @@ export async function mountCustomerPage(ctx) {
     <div class="crm-card mb-16" style="border-right:5px solid ${stage?.color || 'var(--muted)'}">
       <div class="flex-gap" style="justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
         <div style="flex:1;min-width:230px">
-          <h2 style="margin:0 0 6px;font-size:22px">${escapeHtml(lead.name)}</h2>
+          <h2 style="margin:0 0 6px;font-size:22px">${escapeHtml(lead.name)}
+            ${lead.is_key_account ? `<span class="crm-pill" style="background:#f59e0b;color:#111;font-size:12px;vertical-align:middle">⭐ ${lang === 'ar' ? 'كبير عملاء' : 'Key account'}</span>` : ''}
+          </h2>
           <div class="flex-gap" style="gap:8px;flex-wrap:wrap">
             <span class="crm-pill" style="background:${stage?.color || 'var(--muted)'};color:#fff">${escapeHtml(labelOf(PIPELINE_STAGES, lead.stage, lang))}</span>
             <span class="crm-pill">${escapeHtml(labelOf(LEAD_TYPES, lead.type, lang))}</span>
@@ -109,10 +122,17 @@ export async function mountCustomerPage(ctx) {
             ${lead.area ? ` · ${escapeHtml(lead.area)}` : ''}
             ${lead.car_model ? ` · ${escapeHtml(lead.car_model)}${lead.car_model_year ? ` ${escapeHtml(lead.car_model_year)}` : ''}` : ''}
           </p>
-          <p class="text-muted" style="margin:6px 0 0">
-            ${lang === 'ar' ? 'المسؤول:' : 'Owner:'} <strong>${escapeHtml(lead.assignee?.full_name || (lang === 'ar' ? 'غير مسند' : 'Unassigned'))}</strong>
-            ${lead.follow_up_date ? ` · ${lang === 'ar' ? 'متابعة:' : 'Follow-up:'} ${escapeHtml(formatDateTime(lead.follow_up_date, lang))}` : ''}
-          </p>
+          <div class="flex-gap" style="margin:8px 0 0;gap:8px;align-items:center;flex-wrap:wrap">
+            <span class="text-muted">${lang === 'ar' ? 'المسؤول:' : 'Owner:'}</span>
+            ${canAssign
+              ? `<select class="crm-select" id="customer-owner" style="max-width:200px;padding:6px 10px">
+                   <option value="">${lang === 'ar' ? 'بدون مسؤول' : 'Unassigned'}</option>
+                   ${staffList.map((st) => `<option value="${escapeHtml(st.id)}" ${String(lead.assigned_to) === String(st.id) ? 'selected' : ''}>${escapeHtml(st.full_name)}</option>`).join('')}
+                 </select>`
+              : `<strong>${escapeHtml(lead.assignee?.full_name || (lang === 'ar' ? 'غير مسند' : 'Unassigned'))}</strong>`}
+            ${canEdit ? `<button type="button" class="btn btn-sm btn-outline" id="customer-key-toggle">${lead.is_key_account ? `☆ ${lang === 'ar' ? 'إلغاء كبير العملاء' : 'Clear key account'}` : `⭐ ${lang === 'ar' ? 'تعليم كعميل كبير' : 'Mark as key account'}`}</button>` : ''}
+          </div>
+          ${lead.follow_up_date ? `<p class="text-muted" style="margin:6px 0 0">${lang === 'ar' ? 'متابعة:' : 'Follow-up:'} ${escapeHtml(formatDateTime(lead.follow_up_date, lang))}</p>` : ''}
         </div>
         <div class="flex-gap" style="gap:8px;flex-wrap:wrap">
           <a class="btn btn-sm btn-outline" href="./lead-details.html?id=${escapeHtml(lead.id)}">${lang === 'ar' ? 'تعديل البيانات' : 'Edit record'}</a>
@@ -270,6 +290,27 @@ export async function mountCustomerPage(ctx) {
         await loadTimeline();
       } catch (err) { showToast(err.message, 'error'); }
     });
+  });
+
+  document.getElementById('customer-owner')?.addEventListener('change', async (e) => {
+    try {
+      const { error } = await supabase.from('crm_leads').update({ assigned_to: e.target.value || null }).eq('id', leadId);
+      if (error) throw error;
+      showToast(lang === 'ar' ? 'تم تغيير المسؤول' : 'Owner changed', 'success');
+      window.location.reload();
+    } catch (err) { showToast(err.message, 'error'); }
+  });
+
+  document.getElementById('customer-key-toggle')?.addEventListener('click', async () => {
+    const next = !lead.is_key_account;
+    try {
+      const { error } = await supabase.from('crm_leads').update({ is_key_account: next }).eq('id', leadId);
+      if (error) throw error;
+      showToast(next
+        ? (lang === 'ar' ? 'تم تعليمه كعميل كبير' : 'Marked as a key account')
+        : (lang === 'ar' ? 'تم إلغاء تعليم العميل الكبير' : 'Key account cleared'), 'success');
+      window.location.reload();
+    } catch (err) { showToast(err.message, 'error'); }
   });
 
   await loadTimeline();

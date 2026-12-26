@@ -8,12 +8,13 @@ import { normalizePhone, validateLeadPayload } from './validation.js';
 import { labelOf, t } from './i18n.js';
 import { escapeHtml, formatCurrencyEGP, formatDateTime, showToast, withSubmitLock } from './app.js';
 import { openExcelImporterModal } from './excel-importer.js';
+import { hasRolePermission } from './permissions.js';
 import { exportToExcel } from './exporter.js';
 
 export const leadsService = {
   async list({
     search = '', stage = '', type = '', source = '', area = '',
-    assignedTo = '', dateFrom = '', dateTo = '',
+    assignedTo = '', dateFrom = '', dateTo = '', keyOnly = false,
     sortBy = 'created_at', sortAsc = false,
     page = 1, pageSize = CRM_CONFIG.defaultPageSize,
   } = {}) {
@@ -39,6 +40,7 @@ export const leadsService = {
     if (source) query = query.eq('source', source);
     if (area) query = query.ilike('area', `%${area}%`);
     if (assignedTo) query = query.eq('assigned_to', assignedTo);
+    if (keyOnly) query = query.eq('is_key_account', true);
     if (dateFrom) query = query.gte('created_at', dateFrom);
     if (dateTo) query = query.lte('created_at', `${dateTo}T23:59:59.999Z`);
 
@@ -172,7 +174,30 @@ export async function mountLeadsPage(ctx) {
   LEAD_TYPES.forEach((lt) => typeSel.insertAdjacentHTML('beforeend', `<option value="${lt.key}">${escapeHtml(lang === 'ar' ? lt.ar : lt.en)}</option>`));
   LEAD_SOURCES.forEach((sr) => sourceSel.insertAdjacentHTML('beforeend', `<option value="${sr.key}">${escapeHtml(lang === 'ar' ? sr.ar : sr.en)}</option>`));
 
-  const query = { search: '', stage: '', type: '', source: '', area: '', dateFrom: '', dateTo: '', sortBy: 'created_at', sortAsc: false, page: 1, pageSize: 20 };
+  const query = { search: '', stage: '', type: '', source: '', area: '', dateFrom: '', dateTo: '', assignedTo: '', keyOnly: false, sortBy: 'created_at', sortAsc: false, page: 1, pageSize: 20 };
+
+  const canAssign = hasRolePermission(currentStaff, 'leads.assign');
+  const canEdit = hasRolePermission(currentStaff, 'leads.edit');
+  let staffList = [];
+  try {
+    const supabase0 = getSupabaseClient();
+    const { data } = await supabase0.from('crm_staff').select('id, full_name').eq('is_active', true).order('full_name');
+    staffList = data || [];
+  } catch { /* the owner column still shows names without the picker */ }
+
+  const ownerFilter = document.getElementById('leads-owner');
+  staffList.forEach((st) => ownerFilter?.insertAdjacentHTML('beforeend', `<option value="${escapeHtml(st.id)}">${escapeHtml(st.full_name)}</option>`));
+  ownerFilter?.addEventListener('change', (e) => { query.assignedTo = e.target.value; query.page = 1; load(); });
+
+  const keyBtn = document.getElementById('btn-key-only');
+  keyBtn?.addEventListener('click', () => {
+    query.keyOnly = !query.keyOnly;
+    keyBtn.setAttribute('aria-pressed', String(query.keyOnly));
+    keyBtn.classList.toggle('btn-primary', query.keyOnly);
+    keyBtn.classList.toggle('btn-outline', !query.keyOnly);
+    query.page = 1;
+    load();
+  });
 
   async function load() {
     if (!isSupabaseConfigured()) {
@@ -198,15 +223,23 @@ export async function mountLeadsPage(ctx) {
           </tr></thead>
           <tbody>
             ${data.map((l) => `<tr>
-              <td><a href="./customer.html?id=${escapeHtml(l.id)}"><strong>${escapeHtml(l.name)}</strong></a></td>
+              <td><a href="./customer.html?id=${escapeHtml(l.id)}"><strong>${escapeHtml(l.name)}</strong></a>${l.is_key_account ? ` <span class="crm-pill" style="background:#f59e0b;color:#111">⭐ ${lang === 'ar' ? 'كبير عملاء' : 'Key'}</span>` : ''}</td>
               <td>${escapeHtml(l.phone)}</td>
               <td>${escapeHtml(labelOf(LEAD_TYPES, l.type, lang))}</td>
               <td>${escapeHtml(labelOf(LEAD_SOURCES, l.source, lang))}</td>
               <td><span class="crm-pill">${escapeHtml(labelOf(PIPELINE_STAGES, l.stage, lang))}</span></td>
-              <td>${escapeHtml(l.assignee?.full_name || '—')}</td>
+              <td>${canAssign
+                ? `<select class="crm-select lead-owner" data-id="${escapeHtml(l.id)}" style="min-width:130px">
+                     <option value="">${lang === 'ar' ? 'بدون مسؤول' : 'Unassigned'}</option>
+                     ${staffList.map((st) => `<option value="${escapeHtml(st.id)}" ${String(l.assigned_to) === String(st.id) ? 'selected' : ''}>${escapeHtml(st.full_name)}</option>`).join('')}
+                   </select>`
+                : escapeHtml(l.assignee?.full_name || '—')}</td>
               <td>${escapeHtml(formatCurrencyEGP(l.estimated_value_egp, lang))}</td>
               <td>${escapeHtml(formatDateTime(l.follow_up_date, lang))}</td>
-              <td><a class="btn btn-sm btn-outline" href="./lead-details.html?id=${escapeHtml(l.id)}">${escapeHtml(t('common.view', lang))}</a></td>
+              <td><div class="flex-gap">
+                <a class="btn btn-sm btn-outline" href="./customer.html?id=${escapeHtml(l.id)}">${escapeHtml(t('common.view', lang))}</a>
+                ${canEdit ? `<button type="button" class="btn btn-sm btn-outline lead-key" data-id="${escapeHtml(l.id)}" data-on="${l.is_key_account ? '1' : '0'}" title="${lang === 'ar' ? 'كبير عملاء' : 'Key account'}">${l.is_key_account ? '⭐' : '☆'}</button>` : ''}
+              </div></td>
             </tr>`).join('')}
           </tbody>
         </table></div>
@@ -217,6 +250,33 @@ export async function mountLeadsPage(ctx) {
             <button type="button" class="btn btn-sm btn-outline" id="pg-next" ${query.page >= totalPages ? 'disabled' : ''}>${t('common.next', lang)}</button>
           </div>
         </div>`;
+      container.querySelectorAll('.lead-owner').forEach((sel) => {
+        sel.addEventListener('change', async (e) => {
+          try {
+            const { error } = await getSupabaseClient().from('crm_leads')
+              .update({ assigned_to: e.target.value || null }).eq('id', sel.dataset.id);
+            if (error) throw error;
+            showToast(lang === 'ar' ? 'تم تغيير المسؤول' : 'Owner changed', 'success');
+            await load();
+          } catch (err) { showToast(err.message, 'error'); await load(); }
+        });
+      });
+
+      container.querySelectorAll('.lead-key').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const next = btn.dataset.on !== '1';
+          try {
+            const { error } = await getSupabaseClient().from('crm_leads')
+              .update({ is_key_account: next }).eq('id', btn.dataset.id);
+            if (error) throw error;
+            showToast(next
+              ? (lang === 'ar' ? 'تم تعليمه كعميل كبير' : 'Marked as a key account')
+              : (lang === 'ar' ? 'تم إلغاء تعليم العميل الكبير' : 'Key account cleared'), 'success');
+            await load();
+          } catch (err) { showToast(err.message, 'error'); }
+        });
+      });
+
       document.getElementById('pg-prev')?.addEventListener('click', () => { if (query.page > 1) { query.page -= 1; load(); } });
       document.getElementById('pg-next')?.addEventListener('click', () => { if (query.page < totalPages) { query.page += 1; load(); } });
     } catch (err) {
