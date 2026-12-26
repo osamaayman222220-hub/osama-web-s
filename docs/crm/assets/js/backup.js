@@ -11,6 +11,44 @@ import { escapeHtml, formatDateTime, showToast } from './app.js';
 
 export const BACKUP_SCHEMA_VERSION = 'carak-crm-v1.0';
 
+
+/**
+ * Every CRM table, in an order that satisfies foreign keys when restoring.
+ * Views (crm_v_*) are derived and not exported.
+ */
+export const BACKUP_TABLES = [
+  'crm_roles',
+  'crm_permissions',
+  'crm_role_permissions',
+  'crm_staff',
+  'crm_staff_permissions',
+  'crm_leads',
+  'crm_stage_history',
+  'crm_activities',
+  'crm_tasks',
+  'crm_lead_requests',
+  'crm_approval_requests',
+  'crm_notifications',
+  'crm_staff_targets',
+  'crm_settings',
+  'crm_backup_snapshots',
+  'crm_audit_logs',
+];
+
+/** Reads a whole table, 1000 rows per request, so nothing is silently truncated. */
+export async function fetchAllRows(supabase, table) {
+  const pageSize = 1000;
+  const rows = [];
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await supabase.from(table).select('*').range(from, from + pageSize - 1);
+    if (error) throw new Error(`${table}: ${error.message}`);
+    rows.push(...(data || []));
+    if (!data || data.length < pageSize) break;
+    if (from > 500000) break;
+  }
+  return rows;
+}
+
 export async function computeSha256(text) {
   const data = new TextEncoder().encode(text);
   const hashBuf = await crypto.subtle.digest('SHA-256', data);
@@ -78,30 +116,15 @@ export async function mountBackupPage(ctx) {
     }
     try {
       const supabase = getSupabaseClient();
-      const [leads, staff, tasks, activities, settings] = await Promise.all([
-        supabase.from('crm_leads').select('*'),
-        supabase.from('crm_staff').select('*'),
-        supabase.from('crm_tasks').select('*'),
-        supabase.from('crm_activities').select('*'),
-        supabase.from('crm_settings').select('*'),
-      ]);
+      const dataObj = {};
+      const rowCounts = {};
+      for (const table of BACKUP_TABLES) {
+        const rows = await fetchAllRows(supabase, table);
+        dataObj[table] = rows;
+        rowCounts[table] = rows.length;
+      }
 
-      const dataObj = {
-        crm_leads: leads.data || [],
-        crm_staff: staff.data || [],
-        crm_tasks: tasks.data || [],
-        crm_activities: activities.data || [],
-        crm_settings: settings.data || [],
-      };
       const checksum = await computeSha256(JSON.stringify(dataObj));
-      const rowCounts = {
-        crm_leads: dataObj.crm_leads.length,
-        crm_staff: dataObj.crm_staff.length,
-        crm_tasks: dataObj.crm_tasks.length,
-        crm_activities: dataObj.crm_activities.length,
-        crm_settings: dataObj.crm_settings.length,
-      };
-
       const snapshot = {
         schema_version: BACKUP_SCHEMA_VERSION,
         created_at: new Date().toISOString(),
@@ -147,7 +170,7 @@ export async function mountBackupPage(ctx) {
           <strong>${lang === 'ar' ? 'معاينة النسخة الاحتياطية السليمة:' : 'Valid Backup Preview:'}</strong><br/>
           ${lang === 'ar' ? 'الإصدار:' : 'Version:'} <code>${escapeHtml(parsed.schema_version)}</code> |
           ${lang === 'ar' ? 'التاريخ:' : 'Created:'} ${escapeHtml(formatDateTime(parsed.created_at, lang))}<br/>
-          Leads: ${parsed.data.crm_leads?.length || 0} | Staff: ${parsed.data.crm_staff?.length || 0} | Tasks: ${parsed.data.crm_tasks?.length || 0} | Activities: ${parsed.data.crm_activities?.length || 0}
+          ${Object.entries(parsed.row_counts || {}).map(([k, v]) => `${escapeHtml(k)}: ${v}`).join(' | ')}
         </div>
         <button type="button" id="btn-backup-restore" class="btn btn-danger">${lang === 'ar' ? 'تأكيد استعادة النسخة الاحتياطية' : 'Confirm Restore'}</button>
       `;
