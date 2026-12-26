@@ -194,7 +194,7 @@ export async function mountCustomerPage(ctx) {
       (hist.data || []).forEach((h) => built.push({
         event_at: h.changed_at, kind: 'stage',
         title: `${lang === 'ar' ? 'المرحلة' : 'Stage'}: ${labelOf(PIPELINE_STAGES, h.from_stage, lang)} ← ${labelOf(PIPELINE_STAGES, h.to_stage, lang)}`,
-        body: h.reason || '', actor_name: h.actor?.full_name || '', amount_egp: null,
+        body: '', actor_name: h.actor?.full_name || '', amount_egp: null,
       }));
       (acts.data || []).forEach((a) => built.push({
         event_at: a.activity_date, kind: 'activity',

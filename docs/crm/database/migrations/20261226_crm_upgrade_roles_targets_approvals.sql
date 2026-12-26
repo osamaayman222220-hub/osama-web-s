@@ -435,7 +435,7 @@ begin
       elsif v_req.request_type = 'lead_delete' and v_req.lead_id is not null then
         update public.crm_leads
            set deleted_at = now(),
-               deleted_reason = coalesce(v_req.details, 'طلب حذف معتمد')
+               delete_reason = coalesce(v_req.details, 'طلب حذف معتمد')
          where id::text = v_req.lead_id and deleted_at is null;
       elsif v_req.request_type = 'request_discount' and v_req.entity_id is not null then
         update public.crm_lead_requests
@@ -509,7 +509,7 @@ language sql stable security definer set search_path = public as $fn$
     select ld.created_at as event_at, 'created'::text as kind,
            'تسجيل العميل في النظام'::text as title,
            coalesce(ld.notes, '')::text as body,
-           coalesce(ld.created_by_name, '')::text as actor_name,
+           ''::text as actor_name,
            null::numeric as amount_egp,
            jsonb_build_object('stage', ld.stage, 'source', ld.source, 'type', ld.type) as meta
     from lead_row ld
@@ -518,7 +518,7 @@ language sql stable security definer set search_path = public as $fn$
     -- stage changes
     select h.changed_at, 'stage'::text,
            'تغيير المرحلة: ' || coalesce(h.from_stage, '—') || ' ← ' || coalesce(h.to_stage, '—'),
-           coalesce(h.reason, '')::text,
+           ''::text,
            coalesce(s.full_name, 'النظام')::text,
            null::numeric,
            jsonb_build_object('from', h.from_stage, 'to', h.to_stage)
