@@ -30,7 +30,7 @@
     </div>
   </div>
   <script type="module">
-    import { initCrmPage } from '../assets/js/app.js';
+    import { initCrmPage } from '../assets/js/app.js?v=2';
     import { mountStaffWorkPage } from '../assets/js/staff-work.js';
     const ctx = await initCrmPage('staff', 'staff');
     if (!ctx.redirected) await mountStaffWorkPage(ctx);

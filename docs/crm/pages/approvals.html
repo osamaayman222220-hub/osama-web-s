@@ -60,7 +60,7 @@
     </div>
   </div>
   <script type="module">
-    import { initCrmPage } from '../assets/js/app.js';
+    import { initCrmPage } from '../assets/js/app.js?v=2';
     import { mountApprovalsPage } from '../assets/js/approvals.js?v=2';
     const ctx = await initCrmPage('approvals', 'approvals');
     if (!ctx.redirected) await mountApprovalsPage(ctx);
