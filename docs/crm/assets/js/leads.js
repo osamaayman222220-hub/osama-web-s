@@ -9,6 +9,7 @@ import { labelOf, t } from './i18n.js';
 import { escapeHtml, formatCurrencyEGP, formatDateTime, showToast, withSubmitLock } from './app.js';
 import { openExcelImporterModal } from './excel-importer.js';
 import { hasRolePermission } from './permissions.js';
+import { openCommModal, commButtonsHtml } from './comm.js';
 import { exportToExcel } from './exporter.js';
 
 export const leadsService = {
@@ -279,6 +280,7 @@ export async function mountLeadsPage(ctx) {
               <td><div class="flex-gap">
                 <a class="btn btn-sm btn-outline" href="./customer.html?id=${escapeHtml(l.id)}">${escapeHtml(t('common.view', lang))}</a>
                 ${canEdit ? `<button type="button" class="btn btn-sm btn-outline lead-key" data-id="${escapeHtml(l.id)}" data-on="${l.is_key_account ? '1' : '0'}" title="${lang === 'ar' ? 'كبير عملاء' : 'Key account'}">${l.is_key_account ? '⭐' : '☆'}</button>` : ''}
+                ${commButtonsHtml(l, lang)}
               </div></td>
             </tr>`).join('')}
           </tbody>
@@ -290,6 +292,14 @@ export async function mountLeadsPage(ctx) {
             <button type="button" class="btn btn-sm btn-outline" id="pg-next" ${query.page >= totalPages ? 'disabled' : ''}>${t('common.next', lang)}</button>
           </div>
         </div>`;
+      container.querySelectorAll('.comm-open').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const lead = data.find((x) => String(x.id) === btn.dataset.id);
+          if (!lead) return;
+          openCommModal({ lead, lang, staffId: currentStaff?.id, onLogged: () => load() });
+        });
+      });
+
       container.querySelectorAll('.lead-owner').forEach((sel) => {
         sel.addEventListener('change', async (e) => {
           try {

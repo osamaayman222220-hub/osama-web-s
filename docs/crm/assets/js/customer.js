@@ -10,6 +10,7 @@ import { labelOf, t } from './i18n.js';
 import { escapeHtml, formatCurrencyEGP, formatDateTime, showToast, withSubmitLock } from './app.js';
 import { isMissingDbFeature } from './feature-gate.js';
 import { hasRolePermission } from './permissions.js';
+import { openCommModal } from './comm.js';
 
 const KIND_META = {
   created: { icon: '🌱', ar: 'بداية', en: 'Start', color: 'var(--info)' },
@@ -163,6 +164,18 @@ export async function mountCustomerPage(ctx) {
           : `<div class="crm-empty">${lang === 'ar' ? 'مفيش مهام مفتوحة' : 'No open tasks'}</div>`}</div>
       </div>
       <div class="crm-card">
+        <h3 class="crm-card-title">${lang === 'ar' ? 'تواصل مع العميل' : 'Contact the customer'}</h3>
+        <p class="text-muted" style="margin:-4px 0 10px;font-size:13px">${lang === 'ar'
+          ? 'بتفتح واتساب أو تطبيق الإيميل برسالة جاهزة تقدر تعدّلها الأول، والتواصل بيتسجل تلقائيًا.'
+          : 'Opens WhatsApp or your mail app with a ready message you can edit first; the contact is logged for you.'}</p>
+        <div class="flex-gap" style="gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-primary" id="cust-wa">💬 ${lang === 'ar' ? 'واتساب' : 'WhatsApp'}</button>
+          <button type="button" class="btn btn-secondary" id="cust-mail">✉️ ${lang === 'ar' ? 'إيميل' : 'Email'}</button>
+        </div>
+        ${lead.email ? `<p class="text-muted" style="margin:8px 0 0;font-size:12px" dir="ltr">${escapeHtml(lead.email)}</p>` : `<p class="text-muted" style="margin:8px 0 0;font-size:12px">${lang === 'ar' ? 'مفيش إيميل مسجل للعميل — ضيفه من «تعديل البيانات».' : 'No email on file.'}</p>`}
+      </div>
+
+      <div class="crm-card">
         <h3 class="crm-card-title">${lang === 'ar' ? 'تسجيل نشاط' : 'Log an activity'}</h3>
         <form id="customer-activity-form" class="crm-form-grid">
           <div class="crm-field"><label>${lang === 'ar' ? 'النوع' : 'Type'}</label>
@@ -292,6 +305,10 @@ export async function mountCustomerPage(ctx) {
       } catch (err) { showToast(err.message, 'error'); }
     });
   });
+
+  const openComm = () => openCommModal({ lead, lang, staffId: currentStaff?.id, onLogged: () => loadTimeline() });
+  document.getElementById('cust-wa')?.addEventListener('click', openComm);
+  document.getElementById('cust-mail')?.addEventListener('click', openComm);
 
   document.getElementById('customer-owner')?.addEventListener('change', async (e) => {
     try {

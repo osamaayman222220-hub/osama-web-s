@@ -178,6 +178,14 @@
         <textarea id="fSent" placeholder="ملخص الرسالة اللي بعتها"></textarea>
       </div>
       <div class="field">
+        <label for="fPhone">رقم الواتساب</label>
+        <input id="fPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="01xxxxxxxxx" />
+      </div>
+      <div class="field">
+        <label for="fEmail">الإيميل</label>
+        <input id="fEmail" type="email" autocomplete="off" placeholder="name@example.com" dir="ltr" />
+      </div>
+      <div class="field">
         <label for="fReply">الرد</label>
         <textarea id="fReply" placeholder="قال إيه بالظبط، أو سايب"></textarea>
       </div>
@@ -204,6 +212,22 @@
   <section id="list" aria-live="polite"></section>
 
   <footer>كارك — <span class="rd">كل ما تحتاجه لسيارتك في مكان واحد</span></footer>
+</div>
+
+<div id="commOverlay" style="display:none;position:fixed;inset:0;background:rgba(10,20,40,.55);z-index:60;align-items:flex-end;justify-content:center;padding:0">
+  <div style="background:#fff;width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:16px 16px 20px;box-shadow:0 -8px 30px rgba(0,0,0,.25)">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+      <h3 id="commTitle" style="margin:0;font-size:17px;color:#0e2340">رسالة</h3>
+      <button type="button" id="commClose" style="background:none;border:0;font-size:20px;line-height:1;cursor:pointer;color:#64748b">✕</button>
+    </div>
+    <p id="commHint" style="margin:0 0 10px;font-size:12.5px;color:#5b6b7f;line-height:1.6"></p>
+    <textarea id="commText" rows="8" style="width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:10px;padding:10px;font-family:inherit;font-size:14px;line-height:1.7;resize:vertical"></textarea>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+      <button type="button" id="commGo" class="btn btn-navy" style="flex:1;min-width:140px">افتح وأرسل</button>
+      <button type="button" id="commFollow" class="btn btn-ghost">نص المتابعة</button>
+    </div>
+    <p style="margin:10px 0 0;font-size:12px;color:#5b6b7f" id="commFoot"></p>
+  </div>
 </div>
 
 <noscript><div class="wrap"><p>الصفحة دي محتاجة JavaScript شغال في المتصفح.</p></div></noscript>
@@ -281,6 +305,8 @@
     c.verdict = VERDICTS.indexOf(raw && raw.verdict) >= 0 ? raw.verdict : (raw && raw.verdict ? String(raw.verdict) : '');
     c.next = String((raw && raw.next) || '');
     c.notes = String((raw && raw.notes) || '');
+    c.phone = String((raw && raw.phone) || '');
+    c.email = String((raw && raw.email) || '');
     c.createdAt = String((raw && raw.createdAt) || new Date().toISOString());
     c.updatedAt = String((raw && raw.updatedAt) || c.createdAt);
     return c;
@@ -359,6 +385,8 @@
       (parts.length ? '<div class="meta">' + parts.join(' <span class="sep">·</span> ') + '</div>' : '') +
       body +
       '<div class="rowacts">' +
+      (c.phone ? '<button class="btn btn-outline btn-sm" type="button" data-act="wa" data-id="' + esc(c.id) + '">💬 واتساب</button>' : '') +
+      (c.email ? '<button class="btn btn-outline btn-sm" type="button" data-act="mail" data-id="' + esc(c.id) + '">✉️ إيميل</button>' : '') +
       '<button class="btn btn-ghost btn-sm" type="button" data-act="edit" data-id="' + esc(c.id) + '">تعديل</button>' +
       '<button class="btn btn-ghost btn-sm" type="button" data-act="del" data-id="' + esc(c.id) + '">حذف</button>' +
       '</div></article>';
@@ -411,6 +439,8 @@
     $('#fReply').value = c ? c.reply : '';
     $('#fNext').value = c ? c.next : '';
     $('#fNotes').value = c ? c.notes : '';
+    $('#fPhone').value = c ? c.phone : '';
+    $('#fEmail').value = c ? c.email : '';
     panel.classList.remove('hidden');
     panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
     setTimeout(function () { $('#fName').focus(); }, 200);
@@ -440,6 +470,8 @@
       verdict: $('#fVerdictSel').value,
       next: $('#fNext').value.trim(),
       notes: $('#fNotes').value.trim(),
+      phone: $('#fPhone').value.trim(),
+      email: $('#fEmail').value.trim(),
       updatedAt: new Date().toISOString()
     };
     if (editingId) {
@@ -462,6 +494,94 @@
     contacts.splice(i, 1);
     writeStore();
     if (editingId === id) closeForm();
+    render();
+  }
+
+
+  /* ---------- outbound messages (wa.me / mailto) ---------- */
+
+  function waNumber(raw) {
+    var d = String(raw || '').replace(/[^\d]/g, '');
+    if (!d) return '';
+    if (d.indexOf('00') === 0) return d.slice(2);
+    if (d.indexOf('20') === 0) return d;
+    if (d[0] === '0') return '20' + d.slice(1);
+    if (d.length === 10) return '20' + d;
+    return d;
+  }
+
+  var INTRO = 'أنا من كارك — كل ما تحتاجه لسيارتك في مكان واحد (قطع غيار، صيانة، وونش إنقاذ). بنبدأ في القاهرة والجيزة.';
+
+  function msgFor(c) {
+    var n = c.name;
+    if (c.type === 'تاجر قطع غيار') {
+      return 'أهلاً ' + n + '،\n' + INTRO + '\nعايزين نعرض قطع الغيار بتاعتكم على عملاء كارك. الحساب: 10% على الطلبات اللي تيجي من كارك والباقي ليكم.\nينفع نتكلم 10 دقايق؟';
+    }
+    if (c.type === 'ورشة') {
+      return 'أهلاً ' + n + '،\n' + INTRO + '\nالطلبات اللي تيجي من عملاء في منطقتكم نوجّهها لكم، والحساب 10% على الطلبات اللي تيجي من كارك والباقي ليكم.\nتحبوا نبعتلكم تفاصيل الشغل إزاي بيوصل؟';
+    }
+    if (c.type === 'ونش') {
+      return 'أهلاً ' + n + '،\n' + INTRO + '\nعايزين نعرف مناطق شغلكم ومواعيدكم، ولو عندكم سعر للكيلو نقوله للعميل من الأول. الحساب: 10% على الطلبات اللي تيجي من كارك.\nينفع نتكلم؟';
+    }
+    return 'أهلاً ' + n + '،\n' + INTRO + '\nكنا عايزين نتكلم معاكم بخصوص التعاون.';
+  }
+
+  function followupFor(c) {
+    return 'أهلاً ' + c.name + '،\nبتابع معاك بخصوص رسالتي السابقة من كارك. لو مش مناسب دلوقتي قولي وأنا مش هزنّ تاني.';
+  }
+
+  var composerState = null;
+
+  function openComposer(id, channel) {
+    var c = contacts[indexOfId(id)];
+    if (!c) return;
+    composerState = { id: id, channel: channel };
+    $('#commTitle').textContent = 'رسالة إلى ' + c.name;
+    $('#commText').value = msgFor(c);
+    $('#commHint').textContent = channel === 'wa'
+      ? 'راجع النص وعدّله قبل الإرسال. الزرار بيفتح واتساب عندك على نفس الرقم، ومفيش حاجة بتتبعت لوحدها.'
+      : 'راجع النص وعدّله قبل الإرسال. الزرار بيفتح تطبيق الإيميل عندك، ومفيش حاجة بتتبعت لوحدها.';
+    $('#commFoot').textContent = 'أول ما تفتح، «بعت إيه» والتاريخ بيتحدثوا لوحدهم.';
+    $('#commGo').textContent = channel === 'wa' ? 'افتح واتساب' : 'افتح الإيميل';
+    var ov = $('#commOverlay');
+    ov.style.display = 'flex';
+    $('#commText').focus();
+  }
+
+  function closeComposer() {
+    $('#commOverlay').style.display = 'none';
+    composerState = null;
+  }
+
+  function confirmComposer() {
+    if (!composerState) return;
+    var c = contacts[indexOfId(composerState.id)];
+    if (!c) return closeComposer();
+    var text = $('#commText').value.trim();
+    if (!text) { alert('اكتب رسالة الأول.'); return; }
+
+    var label = composerState.channel === 'wa' ? 'رسالة واتساب' : 'إيميل';
+    var url = '';
+    if (composerState.channel === 'wa') {
+      var n = waNumber(c.phone);
+      if (!n) { alert('مفيش رقم واتساب مسجل.'); return; }
+      url = 'https://wa.me/' + n + '?text=' + encodeURIComponent(text);
+    } else {
+      if (!c.email) { alert('مفيش إيميل مسجل.'); return; }
+      var subject = 'كارك — تعاون مع ' + c.name;
+      url = 'mailto:' + encodeURIComponent(c.email) + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text);
+    }
+
+    if (composerState.channel === 'wa') window.open(url, '_blank', 'noopener');
+    else window.location.href = url;
+
+    var line = label + ': ' + text.replace(/\s+/g, ' ').slice(0, 160);
+    c.sent = c.sent ? (c.sent + ' | ' + line) : line;
+    c.date = todayStr();
+    c.channel = composerState.channel === 'wa' ? 'واتساب' : 'إيميل';
+    c.updatedAt = new Date().toISOString();
+    writeStore();
+    closeComposer();
     render();
   }
 
@@ -569,6 +689,8 @@
       if (!btn) return;
       var id = btn.getAttribute('data-id');
       if (btn.getAttribute('data-act') === 'edit') openForm(id);
+      else if (btn.getAttribute('data-act') === 'wa') openComposer(id, 'wa');
+      else if (btn.getAttribute('data-act') === 'mail') openComposer(id, 'mail');
       else if (btn.getAttribute('data-act') === 'del') removeRow(id);
     });
 
@@ -579,5 +701,6 @@
   else init();
 })();
 </script>
+
 </body>
 </html>
