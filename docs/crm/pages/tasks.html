@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CARAK CRM — المهام والتنبيهات</title>
+  <link rel="stylesheet" href="../assets/css/main.css" />
+  <link rel="stylesheet" href="../assets/css/layout.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/dashboard.css" />
+  <link rel="stylesheet" href="../assets/css/responsive.css" />
+  <link rel="stylesheet" href="../assets/css/theme-customizer.css" />
+  <script src="../assets/vendor/supabase.min.js"></script>
+</head>
+<body>
+  <div class="crm-layout">
+    <aside class="crm-sidebar" id="crm-sidebar"></aside>
+    <div class="crm-main">
+      <header class="crm-topbar" id="crm-topbar"></header>
+      <div id="connection-banner" class="crm-alert crm-alert-warning" hidden></div>
+      <main class="crm-content">
+        <div class="crm-grid crm-grid-4 mb-16">
+          <div class="crm-card crm-kpi-card"><div class="crm-kpi-label">إجمالي المهام</div><div class="crm-kpi-value" id="kpi-total-tasks">0</div></div>
+          <div class="crm-card crm-kpi-card"><div class="crm-kpi-label">مهام اليوم</div><div class="crm-kpi-value" id="kpi-today-tasks">0</div></div>
+          <div class="crm-card crm-kpi-card"><div class="crm-kpi-label">المهام المتأخرة</div><div class="crm-kpi-value text-danger" id="kpi-overdue-tasks">0</div></div>
+        </div>
+        <div class="crm-card mb-16">
+          <h3 class="crm-card-title">إضافة مهمة جديدة</h3>
+          <form id="task-form" class="crm-form-grid">
+            <div class="crm-field"><label>عنوان المهمة *</label><input type="text" class="crm-input" name="title" required minlength="2" /></div>
+            <div class="crm-field"><label>الموظف المسؤول *</label><select class="crm-select" name="assigned_to" id="task-assignee" required></select></div>
+            <div class="crm-field"><label>العميل المرتبط</label><select class="crm-select" name="lead_id" id="task-lead"><option value="">—</option></select></div>
+            <div class="crm-field"><label>تاريخ الاستحقاق *</label><input type="datetime-local" class="crm-input" name="due_date" required /></div>
+            <div class="crm-field"><label>الأولوية</label><select class="crm-select" name="priority" id="task-priority"></select></div>
+            <div class="crm-field" style="justify-content:flex-end"><button type="submit" class="btn btn-primary">إنشاء المهمة</button></div>
+          </form>
+        </div>
+        <div class="crm-card">
+          <h3 class="crm-card-title">قائمة المهام</h3>
+          <div id="tasks-list"><div class="crm-loading">جاري التحميل...</div></div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script type="module">
+    import { initCrmPage } from '../assets/js/app.js';
+    import { mountTasksPage } from '../assets/js/tasks.js';
+    const ctx = await initCrmPage('tasks', 'tasks');
+    await mountTasksPage(ctx);
+  </script>
+</body>
+</html>

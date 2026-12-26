@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CARAK CRM — تفاصيل العميل</title>
+  <link rel="stylesheet" href="../assets/css/main.css" />
+  <link rel="stylesheet" href="../assets/css/layout.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/responsive.css" />
+  <link rel="stylesheet" href="../assets/css/theme-customizer.css" />
+  <script src="../assets/vendor/supabase.min.js"></script>
+</head>
+<body>
+  <div class="crm-layout">
+    <aside class="crm-sidebar" id="crm-sidebar"></aside>
+    <div class="crm-main">
+      <header class="crm-topbar" id="crm-topbar"></header>
+      <div id="connection-banner" class="crm-alert crm-alert-warning" hidden></div>
+      <main class="crm-content">
+        <div class="mb-12"><a href="./leads.html" class="btn btn-sm btn-outline">← العودة إلى قائمة العملاء</a></div>
+        <div id="lead-details-root"><div class="crm-loading">جاري التحميل...</div></div>
+      </main>
+    </div>
+  </div>
+  <script type="module">
+    import { initCrmPage } from '../assets/js/app.js';
+    import { mountLeadDetailsPage } from '../assets/js/leads.js';
+    const ctx = await initCrmPage('leads', 'leads');
+    await mountLeadDetailsPage(ctx);
+  </script>
+</body>
+</html>

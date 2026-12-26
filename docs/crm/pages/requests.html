@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CARAK CRM — طلبات العملاء</title>
+  <link rel="stylesheet" href="../assets/css/main.css" />
+  <link rel="stylesheet" href="../assets/css/layout.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/responsive.css" />
+  <link rel="stylesheet" href="../assets/css/theme-customizer.css" />
+  <script src="../assets/vendor/supabase.min.js"></script>
+</head>
+<body>
+  <div class="crm-layout">
+    <aside class="crm-sidebar" id="crm-sidebar"></aside>
+    <div class="crm-main">
+      <header class="crm-topbar" id="crm-topbar"></header>
+      <div id="connection-banner" class="crm-alert crm-alert-warning" hidden></div>
+      <main class="crm-content">
+        <div class="crm-card mb-16">
+          <h3 class="crm-card-title">تسجيل طلب عميل جديد (مرتبط بالعميل الأصلي دون تكرار)</h3>
+          <form id="req-form" class="crm-form-grid">
+            <div class="crm-field"><label>العميل *</label><select id="req-lead" name="lead_id" class="crm-select" required><option value="">— اختر العميل —</option></select></div>
+            <div class="crm-field"><label>نوع الطلب *</label><select id="req-type" name="request_type" class="crm-select" required></select></div>
+            <div class="crm-field"><label>عنوان الطلب *</label><input type="text" name="title" class="crm-input" required minlength="2" /></div>
+            <div class="crm-field"><label>القيمة التقديرية (EGP)</label><input type="number" min="0" step="0.01" name="estimated_amount_egp" class="crm-input" value="0" /></div>
+            <div class="crm-field"><label>مرجع طلب CARAK (اختياري)</label><input type="text" name="external_order_ref" class="crm-input" placeholder="ORD-..." /></div>
+            <div class="crm-field crm-field-full"><label>تفاصيل وملاحظات</label><textarea name="description" class="crm-textarea" rows="2"></textarea></div>
+            <div class="crm-field"><button type="submit" class="btn btn-primary">حفظ الطلب</button></div>
+          </form>
+        </div>
+
+        <div class="crm-card">
+          <div class="crm-toolbar">
+            <h3 class="crm-card-title" style="margin:0">قائمة طلبات العملاء</h3>
+            <select id="req-filter-type" class="crm-select" style="max-width:180px"><option value="">كل الأنواع</option></select>
+            <select id="req-filter-status" class="crm-select" style="max-width:180px"><option value="">كل الحالات</option></select>
+          </div>
+          <div id="req-list"><div class="crm-loading">جاري التحميل...</div></div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script type="module">
+    import { initCrmPage } from '../assets/js/app.js';
+    import { mountRequestsPage } from '../assets/js/requests.js';
+    const ctx = await initCrmPage('requests', 'requests');
+    await mountRequestsPage(ctx);
+  </script>
+</body>
+</html>

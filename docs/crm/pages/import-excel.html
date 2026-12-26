@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CARAK CRM — استيراد Excel الذكي</title>
+  <link rel="stylesheet" href="../assets/css/main.css" />
+  <link rel="stylesheet" href="../assets/css/layout.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/dashboard.css" />
+  <link rel="stylesheet" href="../assets/css/responsive.css" />
+  <link rel="stylesheet" href="../assets/css/theme-customizer.css" />
+  <script src="../assets/vendor/xlsx.full.min.js"></script>
+  <script src="../assets/vendor/supabase.min.js"></script>
+</head>
+<body>
+  <div class="crm-layout">
+    <aside class="crm-sidebar" id="crm-sidebar"></aside>
+    <div class="crm-main">
+      <header class="crm-topbar" id="crm-topbar"></header>
+      <div id="connection-banner" class="crm-alert crm-alert-warning" hidden></div>
+      <main class="crm-content">
+        <div class="crm-card">
+          <h3 class="crm-card-title">📥 استيراد Excel / CSV الذكي (SheetJS v0.18.5)</h3>
+          <div id="import-excel-root"><div class="crm-loading">جاري التحميل...</div></div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script type="module">
+    import { initCrmPage } from '../assets/js/app.js';
+    import { mountImportExcelPage } from '../assets/js/excel-importer.js';
+    const ctx = await initCrmPage('import-excel', 'importExcel');
+    mountImportExcelPage(ctx);
+  </script>
+</body>
+</html>

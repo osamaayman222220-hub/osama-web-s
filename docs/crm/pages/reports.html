@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CARAK CRM — التقارير والتصدير</title>
+  <link rel="stylesheet" href="../assets/css/main.css" />
+  <link rel="stylesheet" href="../assets/css/layout.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/responsive.css" />
+  <link rel="stylesheet" href="../assets/css/theme-customizer.css" />
+  <script src="../assets/vendor/xlsx.full.min.js"></script>
+  <script src="../assets/vendor/supabase.min.js"></script>
+</head>
+<body>
+  <div class="crm-layout">
+    <aside class="crm-sidebar" id="crm-sidebar"></aside>
+    <div class="crm-main">
+      <header class="crm-topbar" id="crm-topbar"></header>
+      <div id="connection-banner" class="crm-alert crm-alert-warning" hidden></div>
+      <main class="crm-content">
+        <div class="crm-card mb-16">
+          <h3 class="crm-card-title">تصفية ونطاق التقارير</h3>
+          <div class="crm-form-grid">
+            <div class="crm-field"><label>من تاريخ</label><input type="date" class="crm-input" id="rep-from" /></div>
+            <div class="crm-field"><label>إلى تاريخ</label><input type="date" class="crm-input" id="rep-to" /></div>
+            <div class="crm-field"><label>الموظف</label><select class="crm-select" id="rep-staff"><option value="">الكل</option></select></div>
+            <div class="crm-field"><label>المحافظة / المدينة</label><input type="text" class="crm-input" id="rep-area" placeholder="القاهرة..." /></div>
+            <div class="crm-field"><label>نوع العميل</label><select class="crm-select" id="rep-type"><option value="">الكل</option></select></div>
+            <div class="crm-field"><label>المصدر</label><select class="crm-select" id="rep-source"><option value="">الكل</option></select></div>
+            <div class="crm-field"><label>المرحلة</label><select class="crm-select" id="rep-stage"><option value="">الكل</option></select></div>
+          </div>
+        </div>
+        <div class="crm-grid crm-grid-2">
+          <div class="crm-card flex-gap" style="justify-content:space-between"><strong>تقرير العملاء الشامل</strong><div class="flex-gap"><button class="btn btn-sm btn-outline exp-btn" data-type="leads" data-fmt="csv">CSV</button><button class="btn btn-sm btn-primary exp-btn" data-type="leads" data-fmt="excel">Excel</button></div></div>
+          <div class="crm-card flex-gap" style="justify-content:space-between"><strong>تقرير المبيعات والمراحل</strong><div class="flex-gap"><button class="btn btn-sm btn-outline exp-btn" data-type="sales" data-fmt="csv">CSV</button><button class="btn btn-sm btn-primary exp-btn" data-type="sales" data-fmt="excel">Excel</button></div></div>
+          <div class="crm-card flex-gap" style="justify-content:space-between"><strong>تقرير أداء الموظفين</strong><div class="flex-gap"><button class="btn btn-sm btn-outline exp-btn" data-type="staff" data-fmt="csv">CSV</button><button class="btn btn-sm btn-primary exp-btn" data-type="staff" data-fmt="excel">Excel</button></div></div>
+          <div class="crm-card flex-gap" style="justify-content:space-between"><strong>تقرير مصادر العملاء</strong><div class="flex-gap"><button class="btn btn-sm btn-outline exp-btn" data-type="sources" data-fmt="csv">CSV</button><button class="btn btn-sm btn-primary exp-btn" data-type="sources" data-fmt="excel">Excel</button></div></div>
+          <div class="crm-card flex-gap" style="justify-content:space-between"><strong>تقرير العملاء المفقودين</strong><div class="flex-gap"><button class="btn btn-sm btn-outline exp-btn" data-type="lost" data-fmt="csv">CSV</button><button class="btn btn-sm btn-primary exp-btn" data-type="lost" data-fmt="excel">Excel</button></div></div>
+          <div class="crm-card flex-gap" style="justify-content:space-between"><strong>تقرير المتابعات المستحقة</strong><div class="flex-gap"><button class="btn btn-sm btn-outline exp-btn" data-type="followups" data-fmt="csv">CSV</button><button class="btn btn-sm btn-primary exp-btn" data-type="followups" data-fmt="excel">Excel</button></div></div>
+          <div class="crm-card flex-gap" style="justify-content:space-between"><strong>تقرير معدل التحويل</strong><div class="flex-gap"><button class="btn btn-sm btn-outline exp-btn" data-type="conversion" data-fmt="csv">CSV</button><button class="btn btn-sm btn-primary exp-btn" data-type="conversion" data-fmt="excel">Excel</button></div></div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script type="module">
+    import { initCrmPage } from '../assets/js/app.js';
+    import { mountReportsPage } from '../assets/js/reports.js';
+    const ctx = await initCrmPage('reports', 'reports');
+    await mountReportsPage(ctx);
+  </script>
+</body>
+</html>

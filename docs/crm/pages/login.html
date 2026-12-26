@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CARAK CRM — تسجيل الدخول</title>
+  <link rel="stylesheet" href="../assets/css/main.css" />
+  <link rel="stylesheet" href="../assets/css/layout.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/responsive.css" />
+  <script src="../assets/vendor/supabase.min.js"></script>
+</head>
+<body>
+  <main class="crm-content" style="max-width:440px;margin:64px auto">
+    <div class="crm-card">
+      <div class="flex-gap mb-16">
+        <img src="../assets/images/carak-logo.svg" alt="CARAK" width="44" height="44" />
+        <div>
+          <h1 style="margin:0;font-size:20px">CARAK CRM</h1>
+          <small class="text-muted">تسجيل دخول الموظفين — Supabase Auth</small>
+        </div>
+      </div>
+
+      <div id="login-conn-warn" class="crm-alert crm-alert-warning mb-16" style="margin:0 0 16px" hidden>
+        الاتصال بـ Supabase غير مهيأ بعد. يمكنك ضبطه من <a href="./settings.html">صفحة الإعدادات</a>.
+      </div>
+
+      <form id="login-form" class="crm-form-grid" style="grid-template-columns:1fr">
+        <div class="crm-field">
+          <label>البريد الإلكتروني</label>
+          <input type="email" id="login-email" class="crm-input" required autocomplete="email" />
+        </div>
+        <div class="crm-field">
+          <label>كلمة المرور</label>
+          <input type="password" id="login-password" class="crm-input" required autocomplete="current-password" />
+        </div>
+        <div id="login-error" class="crm-alert crm-alert-danger" style="margin:0" hidden></div>
+        <button type="submit" class="btn btn-primary" id="login-submit">تسجيل الدخول</button>
+      </form>
+
+      <div class="mt-16 flex-gap" style="justify-content:space-between">
+        <a href="./settings.html" class="text-muted">⚙️ إعدادات الاتصال</a>
+        <span class="text-muted">EGP | 10%</span>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { isSupabaseConfigured } from '../assets/js/supabase.js';
+    import { getCurrentUser, signInWithPassword } from '../assets/js/auth.js';
+    import { loadAndApplySavedTheme } from '../assets/js/theme-customizer.js';
+    import { getLang, setLang } from '../assets/js/i18n.js';
+
+    setLang(getLang());
+    await loadAndApplySavedTheme();
+
+    if (new URLSearchParams(window.location.search).get('disabled') === '1') {
+      const errBox = document.getElementById('login-error');
+      errBox.hidden = false;
+      errBox.textContent = 'حسابك معطل أو غير مصرح له بالدخول. تواصل مع المدير العام.';
+    }
+
+    if (!isSupabaseConfigured()) {
+      document.getElementById('login-conn-warn').hidden = false;
+    } else {
+      const existing = await getCurrentUser();
+      if (existing) {
+        window.location.href = './dashboard.html';
+      }
+    }
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('login-error');
+      const btn = document.getElementById('login-submit');
+      errBox.hidden = true;
+      btn.disabled = true;
+      try {
+        await signInWithPassword(
+          document.getElementById('login-email').value.trim(),
+          document.getElementById('login-password').value
+        );
+        window.location.href = './dashboard.html';
+      } catch (err) {
+        errBox.hidden = false;
+        errBox.textContent = err.message || 'فشل تسجيل الدخول. تأكد من البريد وكلمة المرور.';
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

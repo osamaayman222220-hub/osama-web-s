@@ -1,0 +1,160 @@
+/* ==========================================================================
+   CARAK CRM - Layout (Sidebar, Topbar, Main Content, Grids)
+   ========================================================================== */
+.crm-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.crm-sidebar {
+  width: 260px;
+  background: var(--sidebar-bg);
+  color: var(--sidebar-text);
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  flex-shrink: 0;
+  transition: transform 0.25s ease;
+}
+
+.crm-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.crm-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 800;
+  font-size: 20px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.crm-brand h1 {
+  margin: 0;
+  font-size: 16px;
+  color: #fff;
+}
+
+.crm-brand small {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.crm-nav {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.crm-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--sidebar-text);
+  text-decoration: none;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.crm-nav-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  text-decoration: none;
+}
+
+.crm-nav-item.active {
+  background: var(--primary);
+  color: #fff;
+  font-weight: 600;
+}
+
+.crm-sidebar-footer {
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.crm-staff-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #e2e8f0;
+}
+
+.crm-staff-badge .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--success);
+}
+
+.crm-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.crm-topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.crm-topbar-start,
+.crm-topbar-end {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.crm-topbar h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.crm-menu-btn {
+  display: none;
+  font-size: 20px;
+}
+
+.crm-content {
+  padding: 24px;
+  flex: 1;
+}
+
+.crm-grid {
+  display: grid;
+  gap: 16px;
+}
+
+.crm-grid-4 {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+.crm-grid-2 {
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+}

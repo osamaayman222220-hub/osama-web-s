@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CARAK CRM — مراقبة العمليات وسجل التدقيق</title>
+  <link rel="stylesheet" href="../assets/css/main.css" />
+  <link rel="stylesheet" href="../assets/css/layout.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/responsive.css" />
+  <link rel="stylesheet" href="../assets/css/theme-customizer.css" />
+  <script src="../assets/vendor/supabase.min.js"></script>
+</head>
+<body>
+  <div class="crm-layout">
+    <aside class="crm-sidebar" id="crm-sidebar"></aside>
+    <div class="crm-main">
+      <header class="crm-topbar" id="crm-topbar"></header>
+      <div id="connection-banner" class="crm-alert crm-alert-warning" hidden></div>
+      <main class="crm-content">
+        <div class="crm-card mb-16">
+          <form id="aud-filter-form" class="crm-form-grid">
+            <div class="crm-field"><label>الموظف</label><select id="aud-actor" class="crm-select"><option value="">الكل</option></select></div>
+            <div class="crm-field"><label>نوع العملية</label>
+              <select id="aud-action" class="crm-select">
+                <option value="">الكل</option>
+                <option value="INSERT">INSERT</option>
+                <option value="UPDATE">UPDATE</option>
+                <option value="SOFT_DELETE">SOFT_DELETE</option>
+                <option value="RESTORE">RESTORE</option>
+                <option value="HARD_DELETE">HARD_DELETE</option>
+                <option value="IMPORT">IMPORT</option>
+                <option value="EXPORT">EXPORT</option>
+                <option value="BACKUP">BACKUP</option>
+              </select>
+            </div>
+            <div class="crm-field"><label>من تاريخ</label><input type="date" id="aud-from" class="crm-input" /></div>
+            <div class="crm-field"><label>إلى تاريخ</label><input type="date" id="aud-to" class="crm-input" /></div>
+            <div class="crm-field" style="justify-content:flex-end"><button type="submit" class="btn btn-primary">تصفية</button></div>
+          </form>
+        </div>
+        <div class="crm-card">
+          <h3 class="crm-card-title">📋 سجل العمليات والتدقيق (محمي ضد التعديل والحذف)</h3>
+          <div id="aud-list"><div class="crm-loading">جاري التحميل...</div></div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script type="module">
+    import { initCrmPage } from '../assets/js/app.js';
+    import { mountAuditPage } from '../assets/js/audit.js';
+    const ctx = await initCrmPage('audit', 'audit');
+    await mountAuditPage(ctx);
+  </script>
+</body>
+</html>

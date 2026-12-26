@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CARAK CRM — إدارة الموظفين</title>
+  <link rel="stylesheet" href="../assets/css/main.css" />
+  <link rel="stylesheet" href="../assets/css/layout.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/responsive.css" />
+  <link rel="stylesheet" href="../assets/css/theme-customizer.css" />
+  <script src="../assets/vendor/xlsx.full.min.js"></script>
+  <script src="../assets/vendor/supabase.min.js"></script>
+</head>
+<body>
+  <div class="crm-layout">
+    <aside class="crm-sidebar" id="crm-sidebar"></aside>
+    <div class="crm-main">
+      <header class="crm-topbar" id="crm-topbar"></header>
+      <div id="connection-banner" class="crm-alert crm-alert-warning" hidden></div>
+      <main class="crm-content">
+        <div id="staff-superadmin-notice" class="crm-alert crm-alert-warning mb-16" hidden>
+          إنشاء حسابات الموظفين وإدارة كلمات المرور متاح للمدير العام (Super Admin) فقط.
+        </div>
+        <div id="staff-create-card" class="crm-card mb-16" hidden>
+          <div class="flex-gap mb-12" style="justify-content:space-between">
+            <h3 class="crm-card-title" style="margin:0">إضافة موظف وحساب دخول</h3>
+            <button type="button" id="btn-import-staff" class="btn btn-outline">📥 استيراد Excel</button>
+          </div>
+          <form id="staff-form" class="crm-form-grid">
+            <div class="crm-field"><label>الاسم الكامل *</label><input type="text" class="crm-input" name="full_name" required minlength="2" /></div>
+            <div class="crm-field"><label>البريد الإلكتروني *</label><input type="email" class="crm-input" name="email" required autocomplete="off" /></div>
+            <div class="crm-field"><label>الهاتف</label><input type="tel" class="crm-input" name="phone" /></div>
+            <div class="crm-field"><label>الدور الوظيفي *</label><select class="crm-select" name="role" id="staff-role" required></select></div>
+            <div class="crm-field"><label>المدير المباشر</label><select class="crm-select" name="manager_id" id="staff-manager"><option value="">—</option></select></div>
+            <div class="crm-field"><label>كلمة المرور *</label><input type="password" class="crm-input" name="password" id="staff-password" required minlength="8" autocomplete="new-password" placeholder="8 أحرف على الأقل" /></div>
+            <div class="crm-field"><label>تأكيد كلمة المرور *</label><input type="password" class="crm-input" name="confirm_password" id="staff-confirm-password" required minlength="8" autocomplete="new-password" placeholder="أعد إدخال كلمة المرور" /></div>
+            <details class="crm-field" style="grid-column:1/-1">
+              <summary style="cursor:pointer;font-weight:600">صلاحيات إضافية (اختياري)</summary>
+              <div id="staff-extra-perms" class="flex-gap" style="flex-wrap:wrap;margin-top:8px"></div>
+            </details>
+            <div class="crm-field" style="justify-content:flex-end"><button type="submit" class="btn btn-primary">إضافة الموظف وإنشاء الحساب</button></div>
+          </form>
+        </div>
+        <div class="crm-card mb-16">
+          <h3 class="crm-card-title">دليل الموظفين والأدوار</h3>
+          <div id="staff-list"><div class="crm-loading">جاري التحميل...</div></div>
+        </div>
+        <div class="crm-card">
+          <h3 class="crm-card-title">أداء الموظفين</h3>
+          <div id="staff-perf"><div class="crm-loading">جاري التحميل...</div></div>
+        </div>
+      </main>
+
+      <!-- Edit Staff Modal -->
+      <div id="staff-edit-modal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:999;align-items:center;justify-content:center;padding:16px">
+        <div class="crm-card" style="width:100%;max-width:480px">
+          <div class="flex-gap mb-12" style="justify-content:space-between">
+            <h3 class="crm-card-title" style="margin:0">تعديل بيانات الموظف</h3>
+            <button type="button" class="btn btn-sm btn-ghost" id="edit-modal-close">✕</button>
+          </div>
+          <form id="staff-edit-form" class="crm-form-grid" style="grid-template-columns:1fr">
+            <input type="hidden" name="staff_id" id="edit-staff-id" />
+            <div class="crm-field"><label>الاسم الكامل *</label><input type="text" class="crm-input" name="full_name" id="edit-full-name" required minlength="2" /></div>
+            <div class="crm-field"><label>الهاتف</label><input type="tel" class="crm-input" name="phone" id="edit-phone" /></div>
+            <div class="crm-field"><label>الدور الوظيفي *</label><select class="crm-select" name="role" id="edit-role" required></select></div>
+            <div class="crm-field"><label>المدير المباشر</label><select class="crm-select" name="manager_id" id="edit-manager"><option value="">—</option></select></div>
+            <div class="flex-gap" style="justify-content:flex-end">
+              <button type="button" class="btn btn-outline" id="edit-modal-cancel">إلغاء</button>
+              <button type="submit" class="btn btn-primary">حفظ التعديلات</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Reset Password Modal -->
+      <div id="staff-pw-modal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:999;align-items:center;justify-content:center;padding:16px">
+        <div class="crm-card" style="width:100%;max-width:420px">
+          <div class="flex-gap mb-12" style="justify-content:space-between">
+            <h3 class="crm-card-title" style="margin:0">إعادة تعيين كلمة المرور</h3>
+            <button type="button" class="btn btn-sm btn-ghost" id="pw-modal-close">✕</button>
+          </div>
+          <p id="pw-modal-staff-name" class="text-muted" style="margin:0 0 12px"></p>
+          <form id="staff-pw-form" class="crm-form-grid" style="grid-template-columns:1fr">
+            <input type="hidden" name="staff_id" id="pw-staff-id" />
+            <div class="crm-field"><label>كلمة المرور الجديدة *</label><input type="password" class="crm-input" name="password" id="pw-new" required minlength="8" autocomplete="new-password" /></div>
+            <div class="crm-field"><label>تأكيد كلمة المرور الجديدة *</label><input type="password" class="crm-input" name="confirm_password" id="pw-confirm" required minlength="8" autocomplete="new-password" /></div>
+            <div class="flex-gap" style="justify-content:flex-end">
+              <button type="button" class="btn btn-outline" id="pw-modal-cancel">إلغاء</button>
+              <button type="submit" class="btn btn-primary">تحديث كلمة المرور</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="module">
+    import { initCrmPage } from '../assets/js/app.js';
+    import { mountStaffPage } from '../assets/js/staff.js';
+    const ctx = await initCrmPage('staff', 'staff');
+    await mountStaffPage(ctx);
+  </script>
+</body>
+</html>

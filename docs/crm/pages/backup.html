@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CARAK CRM — النسخ الاحتياطي والاستعادة</title>
+  <link rel="stylesheet" href="../assets/css/main.css" />
+  <link rel="stylesheet" href="../assets/css/layout.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/responsive.css" />
+  <link rel="stylesheet" href="../assets/css/theme-customizer.css" />
+  <script src="../assets/vendor/supabase.min.js"></script>
+</head>
+<body>
+  <div class="crm-layout">
+    <aside class="crm-sidebar" id="crm-sidebar"></aside>
+    <div class="crm-main">
+      <header class="crm-topbar" id="crm-topbar"></header>
+      <div id="connection-banner" class="crm-alert crm-alert-warning" hidden></div>
+      <main class="crm-content">
+        <div class="crm-grid crm-grid-2 mb-16">
+          <div class="crm-card">
+            <h3 class="crm-card-title">💾 إنشاء نسخة احتياطية كاملة (JSON + SHA-256)</h3>
+            <p class="text-muted">يشمل العملاء والموظفين والمهام والأنشطة والإعدادات مع بصمة تحقق وإصدار قاعدة البيانات.</p>
+            <button type="button" id="btn-backup-export" class="btn btn-primary">تصدير نسخة احتياطية الآن</button>
+          </div>
+          <div class="crm-card">
+            <h3 class="crm-card-title">♻️ استعادة نسخة احتياطية (Super Admin فقط)</h3>
+            <input type="file" id="backup-file" accept=".json" class="crm-input mb-12" />
+            <div id="backup-preview"></div>
+          </div>
+        </div>
+        <div class="crm-card">
+          <h3 class="crm-card-title">سجل عمليات النسخ الاحتياطي والاستعادة</h3>
+          <div id="backup-history"><div class="crm-loading">جاري التحميل...</div></div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script type="module">
+    import { initCrmPage } from '../assets/js/app.js';
+    import { mountBackupPage } from '../assets/js/backup.js';
+    const ctx = await initCrmPage('backup', 'backup');
+    await mountBackupPage(ctx);
+  </script>
+</body>
+</html>

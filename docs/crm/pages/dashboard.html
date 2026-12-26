@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CARAK CRM — لوحة التحكم</title>
+  <link rel="stylesheet" href="../assets/css/main.css" />
+  <link rel="stylesheet" href="../assets/css/layout.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/dashboard.css" />
+  <link rel="stylesheet" href="../assets/css/responsive.css" />
+  <link rel="stylesheet" href="../assets/css/theme-customizer.css" />
+  <script src="../assets/vendor/supabase.min.js"></script>
+</head>
+<body>
+  <div class="crm-layout">
+    <aside class="crm-sidebar" id="crm-sidebar"></aside>
+    <div class="crm-main">
+      <header class="crm-topbar" id="crm-topbar"></header>
+      <div id="connection-banner" class="crm-alert crm-alert-warning" hidden></div>
+      <main class="crm-content">
+        <div class="crm-card mb-16">
+          <form id="dash-filters" class="crm-form-grid">
+            <div class="crm-field"><label>من تاريخ</label><input type="date" class="crm-input" name="dateFrom" /></div>
+            <div class="crm-field"><label>إلى تاريخ</label><input type="date" class="crm-input" name="dateTo" /></div>
+            <div class="crm-field"><label>نوع العميل</label><select class="crm-select" name="type" id="dash-type"><option value="">الكل</option></select></div>
+            <div class="crm-field"><label>المنطقة</label><input type="text" class="crm-input" name="area" placeholder="القاهرة..." /></div>
+            <div class="crm-field" style="justify-content:flex-end">
+              <div class="flex-gap">
+                <button type="submit" class="btn btn-primary">تصفية</button>
+                <a href="./import-excel.html?mode=leads" class="btn btn-outline">📥 استيراد Excel</a>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div id="dash-body"><div class="crm-loading">جاري التحميل...</div></div>
+      </main>
+    </div>
+  </div>
+  <script type="module">
+    import { initCrmPage } from '../assets/js/app.js';
+    import { mountDashboardPage } from '../assets/js/reports.js';
+    const ctx = await initCrmPage('dashboard', 'dashboard');
+    await mountDashboardPage(ctx);
+  </script>
+</body>
+</html>

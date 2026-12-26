@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CARAK CRM — قائمة العملاء</title>
+  <link rel="stylesheet" href="../assets/css/main.css" />
+  <link rel="stylesheet" href="../assets/css/layout.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/responsive.css" />
+  <link rel="stylesheet" href="../assets/css/theme-customizer.css" />
+  <script src="../assets/vendor/xlsx.full.min.js"></script>
+  <script src="../assets/vendor/supabase.min.js"></script>
+</head>
+<body>
+  <div class="crm-layout">
+    <aside class="crm-sidebar" id="crm-sidebar"></aside>
+    <div class="crm-main">
+      <header class="crm-topbar" id="crm-topbar"></header>
+      <div id="connection-banner" class="crm-alert crm-alert-warning" hidden></div>
+      <main class="crm-content">
+        <div class="crm-card">
+          <div class="crm-toolbar">
+            <input type="search" id="leads-search" class="crm-input" style="max-width:260px" placeholder="بحث بالاسم، الهاتف، السيارة..." />
+            <select id="leads-stage" class="crm-select" style="max-width:170px"><option value="">كل المراحل</option></select>
+            <select id="leads-type" class="crm-select" style="max-width:160px"><option value="">كل الأنواع</option></select>
+            <select id="leads-source" class="crm-select" style="max-width:160px"><option value="">كل المصادر</option></select>
+            <select id="leads-sort" class="crm-select" style="max-width:170px">
+              <option value="created_at:desc">الأحدث أولًا</option>
+              <option value="created_at:asc">الأقدم أولًا</option>
+              <option value="follow_up_date:asc">موعد المتابعة</option>
+              <option value="name:asc">الاسم (أ-ي)</option>
+            </select>
+            <input type="text" id="leads-area" class="crm-input" style="max-width:140px" placeholder="المحافظة / المنطقة" />
+            <input type="date" id="leads-from" class="crm-input" style="max-width:145px" title="من تاريخ" />
+            <input type="date" id="leads-to" class="crm-input" style="max-width:145px" title="إلى تاريخ" />
+            <button type="button" id="btn-import-leads" class="btn btn-outline">📥 استيراد Excel</button>
+            <button type="button" id="btn-export-leads" class="btn btn-secondary">📤 تصدير Excel</button>
+            <a href="./add-lead.html" class="btn btn-primary">+ إضافة عميل</a>
+          </div>
+          <div id="leads-table-container"><div class="crm-loading">جاري التحميل...</div></div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script type="module">
+    import { initCrmPage } from '../assets/js/app.js';
+    import { mountLeadsPage } from '../assets/js/leads.js';
+    const ctx = await initCrmPage('leads', 'leads');
+    await mountLeadsPage(ctx);
+  </script>
+</body>
+</html>

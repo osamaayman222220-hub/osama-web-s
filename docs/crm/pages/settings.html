@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CARAK CRM — إعدادات CRM</title>
+  <link rel="stylesheet" href="../assets/css/main.css" />
+  <link rel="stylesheet" href="../assets/css/layout.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/responsive.css" />
+  <link rel="stylesheet" href="../assets/css/theme-customizer.css" />
+  <script src="../assets/vendor/xlsx.full.min.js"></script>
+  <script src="../assets/vendor/supabase.min.js"></script>
+</head>
+<body>
+  <div class="crm-layout">
+    <aside class="crm-sidebar" id="crm-sidebar"></aside>
+    <div class="crm-main">
+      <header class="crm-topbar" id="crm-topbar"></header>
+      <div id="connection-banner" class="crm-alert crm-alert-warning" hidden></div>
+      <main class="crm-content">
+        <div class="crm-grid crm-grid-2 mb-16">
+          <div class="crm-card">
+            <h3 class="crm-card-title">إعدادات اتصال Supabase</h3>
+            <form id="conn-form" class="crm-form-grid">
+              <div class="crm-field crm-field-full">
+                <label>Supabase URL</label>
+                <input type="url" class="crm-input" name="url" id="cfg-url" placeholder="https://zgadatffggaolxpezpme.supabase.co" required />
+              </div>
+              <div class="crm-field crm-field-full">
+                <label>Supabase Public Anon / Publishable Key</label>
+                <input type="text" class="crm-input" name="anonKey" id="cfg-key" placeholder="sb_publishable_..." required />
+              </div>
+              <div class="crm-field flex-gap">
+                <button type="submit" class="btn btn-primary">حفظ الاتصال</button>
+                <button type="button" id="btn-test-conn" class="btn btn-outline">🔍 فحص الاتصال وقاعدة البيانات</button>
+              </div>
+              <div id="conn-test-result" class="crm-field crm-field-full"></div>
+            </form>
+          </div>
+          <div class="crm-card">
+            <h3 class="crm-card-title">ثوابت منصة CARAK</h3>
+            <p><strong>العملة:</strong> الجنيه المصري (EGP)</p>
+            <p><strong>عمولة المنصة:</strong> 10% (محفوظة دون تعديل)</p>
+            <div class="flex-gap mt-16">
+              <button type="button" id="btn-settings-theme" class="btn btn-primary">🎨 تخصيص الألوان</button>
+              <button type="button" id="btn-settings-import" class="btn btn-outline">📥 استيراد Excel</button>
+            </div>
+          </div>
+        </div>
+        <div class="crm-card">
+          <h3 class="crm-card-title">التنبيهات غير المقروءة</h3>
+          <div id="notif-list"><div class="crm-empty">لا توجد تنبيهات غير مقروءة</div></div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script type="module">
+    import { CRM_CONFIG } from '../assets/js/config.js';
+    import { resetSupabaseClientCache, testSupabaseConnection } from '../assets/js/supabase.js';
+    import { notificationsService } from '../assets/js/notifications.js';
+    import { openThemeCustomizer } from '../assets/js/theme-customizer.js';
+    import { openExcelImporterModal } from '../assets/js/excel-importer.js';
+    import { initCrmPage, escapeHtml, showToast } from '../assets/js/app.js';
+
+    const ctx = await initCrmPage('settings', 'settings');
+    document.getElementById('btn-settings-theme').addEventListener('click', () => openThemeCustomizer(ctx.lang));
+    document.getElementById('btn-settings-import').addEventListener('click', () => openExcelImporterModal({ mode: 'leads', lang: ctx.lang, currentStaff: ctx.currentStaff }));
+    document.getElementById('cfg-url').value = CRM_CONFIG.supabaseUrl;
+    document.getElementById('cfg-key').value = CRM_CONFIG.supabaseAnonKey;
+
+    document.getElementById('conn-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      localStorage.setItem('carak_crm_supabase_url', document.getElementById('cfg-url').value.trim());
+      localStorage.setItem('carak_crm_supabase_anon_key', document.getElementById('cfg-key').value.trim());
+      resetSupabaseClientCache();
+      showToast(ctx.lang === 'ar' ? 'تم حفظ بيانات الاتصال' : 'Connection saved', 'success');
+      window.location.reload();
+    });
+
+    document.getElementById('btn-test-conn').addEventListener('click', async () => {
+      const box = document.getElementById('conn-test-result');
+      box.innerHTML = `<div class="crm-loading" style="padding:8px">جاري فحص الاتصال...</div>`;
+      const res = await testSupabaseConnection();
+      box.innerHTML = `<div class="crm-alert ${res.ok ? 'crm-alert-warning' : 'crm-alert-danger'}" style="margin:0">${escapeHtml(res.message)}</div>`;
+    });
+
+    try {
+      const notifs = await notificationsService.listUnread();
+      if (notifs.length) {
+        document.getElementById('notif-list').innerHTML = `<div class="crm-table-wrap"><table class="crm-table"><tbody>${notifs.map((n) => `<tr><td><strong>${escapeHtml(n.title)}</strong><br/><small>${escapeHtml(n.message)}</small></td><td><button class="btn btn-sm btn-outline mk-read" data-id="${escapeHtml(n.id)}">✓</button></td></tr>`).join('')}</tbody></table></div>`;
+        document.querySelectorAll('.mk-read').forEach((b) => b.addEventListener('click', async () => {
+          await notificationsService.markRead(b.dataset.id);
+          window.location.reload();
+        }));
+      }
+    } catch {
+      // Handled gracefully when disconnected
+    }
+  </script>
+</body>
+</html>

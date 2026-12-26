@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CARAK CRM — إضافة عميل جديد</title>
+  <link rel="stylesheet" href="../assets/css/main.css" />
+  <link rel="stylesheet" href="../assets/css/layout.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/responsive.css" />
+  <link rel="stylesheet" href="../assets/css/theme-customizer.css" />
+  <script src="../assets/vendor/supabase.min.js"></script>
+</head>
+<body>
+  <div class="crm-layout">
+    <aside class="crm-sidebar" id="crm-sidebar"></aside>
+    <div class="crm-main">
+      <header class="crm-topbar" id="crm-topbar"></header>
+      <div id="connection-banner" class="crm-alert crm-alert-warning" hidden></div>
+      <main class="crm-content">
+        <div class="crm-card">
+          <h3 class="crm-card-title">بيانات العميل الجديد</h3>
+          <form id="add-lead-form" class="crm-form-grid">
+            <div class="crm-field"><label>الاسم *</label><input type="text" class="crm-input" name="name" required minlength="2" /></div>
+            <div class="crm-field">
+              <label>رقم الهاتف *</label>
+              <input type="tel" class="crm-input" name="phone" id="add-phone" required />
+              <small id="phone-norm-preview" class="text-muted"></small>
+            </div>
+            <div class="crm-field"><label>البريد الإلكتروني</label><input type="email" class="crm-input" name="email" /></div>
+            <div class="crm-field"><label>نوع العميل *</label><select class="crm-select" name="type" id="add-type" required></select></div>
+            <div class="crm-field"><label>مصدر العميل *</label><select class="crm-select" name="source" id="add-source" required></select></div>
+            <div class="crm-field"><label>المنطقة</label><input type="text" class="crm-input" name="area" /></div>
+            <div class="crm-field"><label>نوع السيارة</label><input type="text" class="crm-input" name="car_model" /></div>
+            <div class="crm-field"><label>سنة السيارة</label><input type="number" min="1950" max="2100" class="crm-input" name="car_model_year" /></div>
+            <div class="crm-field"><label>الموظف المسؤول</label><select class="crm-select" name="assigned_to" id="add-assigned"><option value="">—</option></select></div>
+            <div class="crm-field"><label>المرحلة الابتدائية</label><select class="crm-select" name="stage" id="add-stage"></select></div>
+            <div class="crm-field"><label>القيمة التقديرية (EGP)</label><input type="number" min="0" step="0.01" class="crm-input" name="estimated_value_egp" value="0" /></div>
+            <div class="crm-field"><label>موعد المتابعة</label><input type="datetime-local" class="crm-input" name="follow_up_date" /></div>
+            <div class="crm-field crm-field-full"><label>احتياج العميل</label><textarea class="crm-textarea" name="need" rows="2"></textarea></div>
+            <div class="crm-field crm-field-full"><label>ملاحظات</label><textarea class="crm-textarea" name="notes" rows="2"></textarea></div>
+            <div class="crm-field crm-field-full">
+              <label class="flex-gap"><input type="checkbox" name="consent_given" value="true" checked /><span>وافق العميل على التواصل وحفظ البيانات</span></label>
+            </div>
+            <div class="crm-field"><button type="submit" class="btn btn-primary">حفظ العميل</button></div>
+          </form>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script type="module">
+    import { initCrmPage } from '../assets/js/app.js';
+    import { mountAddLeadPage } from '../assets/js/leads.js';
+    const ctx = await initCrmPage('add-lead', 'addLead');
+    await mountAddLeadPage(ctx);
+  </script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+/* ==========================================================================
+   CARAK CRM - Dashboard KPI & Breakdown Styles
+   ========================================================================== */
+.crm-kpi-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-inline-start: 4px solid var(--primary);
+}
+
+.crm-kpi-label {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.crm-kpi-value {
+  font-size: 28px;
+  font-weight: 800;
+  margin-top: 6px;
+}
+
+.crm-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.crm-bar-track {
+  flex: 1;
+  height: 8px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.crm-bar-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 999px;
+}

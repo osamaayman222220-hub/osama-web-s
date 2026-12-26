@@ -1,0 +1,35 @@
+/**
+ * CARAK CRM - Client-side UI Permission Hints
+ * Note: Real authorization is ALWAYS enforced in PostgreSQL RLS & Triggers.
+ */
+
+const ROLE_DEFAULTS = {
+  super_admin: ['*'],
+  admin: [
+    'leads.view_all', 'leads.create', 'leads.edit', 'leads.assign',
+    'pipeline.move_stage', 'activities.view', 'activities.create',
+    'tasks.view_all', 'tasks.manage', 'requests.view', 'requests.manage',
+    'staff.view', 'staff.manage', 'reports.view', 'reports.export', 'audit.view',
+  ],
+  sales_manager: [
+    'leads.view_team', 'leads.create', 'leads.edit', 'leads.assign',
+    'pipeline.move_stage', 'activities.view', 'activities.create',
+    'tasks.manage', 'requests.view', 'requests.manage',
+    'staff.view', 'reports.view', 'reports.export',
+  ],
+  sales_employee: [
+    'leads.view_assigned', 'leads.create', 'leads.edit',
+    'pipeline.move_stage', 'activities.view', 'activities.create',
+    'tasks.manage', 'requests.view', 'requests.manage', 'reports.view',
+  ],
+  customer_support: [
+    'leads.view_assigned', 'leads.create', 'activities.view',
+    'activities.create', 'tasks.manage', 'requests.view', 'requests.manage',
+  ],
+};
+
+export function hasRolePermission(staffProfile, permissionKey) {
+  if (!staffProfile || !staffProfile.is_active) return false;
+  const list = ROLE_DEFAULTS[staffProfile.role] || [];
+  return list.includes('*') || list.includes(permissionKey);
+}
