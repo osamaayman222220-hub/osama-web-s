@@ -94,6 +94,16 @@ overwrites, it cannot undo an unwanted edit — use Option B for that.
 - Storage files, if any are added later.
 - The project's API keys and edge functions.
 
+## One caveat today
+
+The export runs with the signed-in user's own permissions, and notifications are
+row-level protected (`recipient_staff_id = me`). So `crm_notifications` in the
+file holds **the exporting user's** notifications, not everyone's. Everything else
+(leads, staff, activities, audit logs, approvals, settings) is exported in full for
+a Super Admin. A `crm_backup_table()` function that reads any table as the owner
+would close this gap; until then, export from the Super Admin account and treat
+other people's notifications as not covered.
+
 ## Automatic check
 
 The backup page writes an entry to `crm_backup_snapshots` every time an export
