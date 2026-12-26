@@ -143,7 +143,7 @@ export async function mountRolePermissions(ctx) {
 
   try {
     const [rolesRes, permsRes, rpRes] = await Promise.all([
-      supabase.from('crm_roles').select('*').order('level', { ascending: false }),
+      supabase.from('crm_roles').select('*').order('hierarchy_level', { ascending: false }),
       supabase.from('crm_permissions').select('*').order('module'),
       supabase.from('crm_role_permissions').select('*'),
     ]);
@@ -165,7 +165,7 @@ export async function mountRolePermissions(ctx) {
   roles.forEach((r) => {
     roleSel.insertAdjacentHTML(
       'beforeend',
-      `<option value="${escapeHtml(r.role_key)}">${escapeHtml(lang === 'ar' ? r.name_ar : r.name_en)}</option>`
+      `<option value="${escapeHtml(r.role_key)}">${escapeHtml(lang === 'ar' ? (r.display_name_ar || r.role_key) : (r.display_name_en || r.role_key))}</option>`
     );
   });
 
@@ -188,8 +188,8 @@ export async function mountRolePermissions(ctx) {
     grid.innerHTML = `
       <div class="crm-alert crm-alert-warning" style="margin:0 0 12px">
         ${lang === 'ar'
-          ? `الدور: <strong>${escapeHtml(role?.name_ar || roleKey)}</strong> — ${escapeHtml(role?.description_ar || '')}`
-          : `Role: <strong>${escapeHtml(role?.name_en || roleKey)}</strong>`}
+          ? `الدور: <strong>${escapeHtml(role?.display_name_ar || roleKey)}</strong>${role?.description ? ` — ${escapeHtml(role.description)}` : ''}`
+          : `Role: <strong>${escapeHtml(role?.display_name_en || roleKey)}</strong>`}
         ${isSuper ? (lang === 'ar' ? '<br/>مدير النظام عنده كل الصلاحيات دائمًا.' : '<br/>The system owner always has every permission.') : ''}
       </div>
       ${Array.from(byModule.entries()).map(([mod, perms]) => `

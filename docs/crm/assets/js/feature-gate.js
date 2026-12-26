@@ -19,12 +19,12 @@ export function dbUpgradeNoticeHtml(lang = 'ar') {
   return lang === 'ar'
     ? `<div class="crm-alert crm-alert-warning">
          <strong>هذه الشاشة محتاجة تحديث قاعدة البيانات.</strong><br/>
-         الملف <code>database/migrations/20261226_crm_upgrade_roles_targets_approvals.sql</code> لسه ما اتطبقش على مشروع Supabase،
+         الملف <code style="overflow-wrap:anywhere;word-break:break-word">database/migrations/20261226_crm_upgrade_roles_targets_approvals.sql</code> لسه ما اتطبقش على مشروع Supabase،
          فالجداول والدوال اللي بتقرأ منها الشاشة مش موجودة. البيانات الحالية كلها زي ما هي ومفيش حاجة اتغيرت.
        </div>`
     : `<div class="crm-alert crm-alert-warning">
          <strong>This screen needs the database upgrade.</strong><br/>
-         <code>database/migrations/20261226_crm_upgrade_roles_targets_approvals.sql</code> has not been applied to the Supabase project yet,
+         <code style="overflow-wrap:anywhere;word-break:break-word">database/migrations/20261226_crm_upgrade_roles_targets_approvals.sql</code> has not been applied to the Supabase project yet,
          so the tables and functions this screen reads do not exist. Existing data is untouched.
        </div>`;
 }
