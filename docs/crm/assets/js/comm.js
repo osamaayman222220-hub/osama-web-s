@@ -57,7 +57,7 @@ export function waUrl(phone, text) {
 
 export function mailtoUrl(email, subject, body) {
   if (!email) return '';
-  return `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
 function ensureModal() {

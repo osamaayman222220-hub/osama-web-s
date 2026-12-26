@@ -172,7 +172,7 @@ export async function mountCustomerPage(ctx) {
           <button type="button" class="btn btn-primary" id="cust-wa">💬 ${lang === 'ar' ? 'واتساب' : 'WhatsApp'}</button>
           <button type="button" class="btn btn-secondary" id="cust-mail">✉️ ${lang === 'ar' ? 'إيميل' : 'Email'}</button>
         </div>
-        ${lead.email ? `<p class="text-muted" style="margin:8px 0 0;font-size:12px" dir="ltr">${escapeHtml(lead.email)}</p>` : `<p class="text-muted" style="margin:8px 0 0;font-size:12px">${lang === 'ar' ? 'مفيش إيميل مسجل للعميل — ضيفه من «تعديل البيانات».' : 'No email on file.'}</p>`}
+        <p class="text-muted" style="margin:8px 0 0;font-size:12px" dir="ltr">${lead.phone ? '💬 ' + escapeHtml(lead.phone) : (lang === 'ar' ? 'مفيش رقم مسجل' : 'No phone')} &nbsp;·&nbsp; ${lead.email ? '✉️ ' + escapeHtml(lead.email) : (lang === 'ar' ? 'مفيش إيميل مسجل' : 'No email')}</p>
       </div>
 
       <div class="crm-card">
