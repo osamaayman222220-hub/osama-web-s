@@ -8,7 +8,7 @@ import { getLang, setLang, t } from './i18n.js';
 import { renderNavigation } from './navigation.js';
 import { refreshNotificationBadge } from './notifications.js';
 import { loadAndApplySavedTheme } from './theme-customizer.js';
-import { startIdleLogout } from './idle.js';
+import { restoreDraft, startIdleLogout } from './idle.js';
 
 export function escapeHtml(value) {
   if (value === null || value === undefined) return '';
@@ -140,10 +140,22 @@ export async function initCrmPage(activePageKey, pageTitleKey) {
       }
     }
   }
-  // Idle session guard: every internal page signs the user out after the period
-  // configured in crm_settings (one minute by default). The login page is skipped.
+  // Idle session guard: every internal page signs the user out silently after the
+  // period configured in crm_settings (one minute by default). The login page is
+  // skipped. Anything typed in a form is stashed first and put back the next time
+  // the same user signs in on this page within half an hour.
   if (isSupabaseConfigured() && activePageKey !== 'login') {
-    startIdleLogout({ lang }).catch(() => {});
+    startIdleLogout({ pageKey: activePageKey }).catch(() => {});
+    const userId = currentStaff?.user_id || null;
+    if (userId) {
+      setTimeout(() => {
+        try {
+          if (restoreDraft(activePageKey, userId) > 0) {
+            showToast(lang === 'ar' ? 'رجّعنا اللي كتبته قبل الخروج التلقائي' : 'Your unsaved input was restored', 'success');
+          }
+        } catch { /* nothing to restore */ }
+      }, 700);
+    }
   }
 
   return { lang, currentStaff, redirected: false };

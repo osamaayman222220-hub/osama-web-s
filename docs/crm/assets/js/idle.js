@@ -1,10 +1,14 @@
 /**
  * CARAK CRM - Idle session guard
  *
- * Signs the user out after a period with no mouse, keyboard, touch or scroll
- * activity. A short warning with a countdown appears first, so a long page or a
- * half-filled form is never dropped without notice. The duration is read from
- * crm_settings.idle_timeout_seconds so it can be changed from the settings page.
+ * Signs the user out silently after a period with no mouse, keyboard, touch or
+ * scroll activity: no warning, no countdown, nothing to click. Before ending the
+ * session it stashes whatever was typed in a form into sessionStorage, keyed to
+ * the page and the user, and the page puts it back the next time that same user
+ * signs in there within a short window.
+ *
+ * The duration is read from crm_settings.idle_timeout_seconds so it can be
+ * changed from the settings page.
  */
 
 import { getSupabaseClient } from './supabase.js';
@@ -12,9 +16,10 @@ import { signOut } from './auth.js';
 
 export const IDLE_SETTING_KEY = 'idle_timeout_seconds';
 export const DEFAULT_IDLE_SECONDS = 60;
-export const WARN_SECONDS = 15;
 const MIN_SECONDS = 30;
 const MAX_SECONDS = 3600;
+const DRAFT_PREFIX = 'crm_draft';
+const DRAFT_TTL_MS = 30 * 60 * 1000;
 
 function clampSeconds(value) {
   const n = Number(value);
@@ -54,41 +59,85 @@ export async function saveIdleTimeoutSeconds(seconds, staffId) {
   return clampSeconds(seconds);
 }
 
-function buildWarning(lang) {
-  const ar = lang !== 'en';
-  const el = document.createElement('div');
-  el.id = 'idle-warning';
-  el.setAttribute('role', 'alertdialog');
-  el.setAttribute('dir', ar ? 'rtl' : 'ltr');
-  el.style.cssText = [
-    'position:fixed', 'inset:auto 12px 12px 12px', 'z-index:9999',
-    'background:#0f172a', 'color:#fff', 'border-radius:14px',
-    'padding:14px 16px', 'box-shadow:0 12px 32px rgba(0,0,0,.35)',
-    'font-family:inherit', 'display:none', 'max-width:520px', 'margin:0 auto',
-  ].join(';');
-  el.innerHTML = `
-    <div style="font-size:14px;line-height:1.7;margin-bottom:10px">
-      ${ar ? 'هيتم تسجيل خروجك خلال' : 'Signing you out in'}
-      <strong id="idle-count">15</strong>
-      ${ar ? 'ثانية بسبب عدم النشاط.' : 'seconds because of inactivity.'}
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button type="button" id="idle-stay" style="flex:1;min-width:130px;background:#22c55e;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600;cursor:pointer">
-        ${ar ? 'أكمل الجلسة' : 'Stay signed in'}
-      </button>
-      <button type="button" id="idle-out" style="background:transparent;color:#cbd5e1;border:1px solid #475569;border-radius:10px;padding:10px 14px;font-size:13px;cursor:pointer">
-        ${ar ? 'تسجيل الخروج الآن' : 'Sign out now'}
-      </button>
-    </div>`;
-  document.body.appendChild(el);
-  return el;
+/* ---------- unsaved form drafts ---------- */
+
+function draftKey(pageKey, userId) {
+  return `${DRAFT_PREFIX}:${pageKey}:${userId}`;
+}
+
+function fieldKey(el, index) {
+  const form = el.closest('form');
+  const formId = form?.id || form?.getAttribute('name') || `form${index}`;
+  const own = el.id || el.getAttribute('name') || `field${index}`;
+  return `${formId}::${own}`;
+}
+
+function isDraftable(el) {
+  if (!el || el.disabled || el.readOnly) return false;
+  if (el.tagName === 'TEXTAREA') return true;
+  if (el.tagName === 'SELECT') return true;
+  if (el.tagName !== 'INPUT') return false;
+  const type = (el.type || 'text').toLowerCase();
+  return !['password', 'hidden', 'submit', 'button', 'reset', 'file', 'image', 'checkbox', 'radio'].includes(type);
+}
+
+/** Stores the current form input of the page for this user. */
+export function captureDraft(pageKey, userId) {
+  if (!pageKey || !userId) return 0;
+  const fields = {};
+  let count = 0;
+  document.querySelectorAll('form input, form textarea, form select').forEach((el, index) => {
+    if (!isDraftable(el)) return;
+    const value = String(el.value ?? '');
+    if (!value.trim()) return;
+    fields[fieldKey(el, index)] = value;
+    count += 1;
+  });
+  try {
+    if (count) {
+      sessionStorage.setItem(draftKey(pageKey, userId), JSON.stringify({ savedAt: Date.now(), fields }));
+    } else {
+      sessionStorage.removeItem(draftKey(pageKey, userId));
+    }
+  } catch { /* storage full or blocked: nothing else to do */ }
+  return count;
+}
+
+/**
+ * Puts a stored draft back into the page. Only empty fields are filled, so a
+ * page that already loaded its own values is never overwritten.
+ */
+export function restoreDraft(pageKey, userId) {
+  if (!pageKey || !userId) return 0;
+  let raw = null;
+  try { raw = sessionStorage.getItem(draftKey(pageKey, userId)); } catch { return 0; }
+  if (!raw) return 0;
+  let parsed = null;
+  try { parsed = JSON.parse(raw); } catch { return 0; }
+  if (!parsed || !parsed.fields) return 0;
+  if (!parsed.savedAt || Date.now() - parsed.savedAt > DRAFT_TTL_MS) {
+    try { sessionStorage.removeItem(draftKey(pageKey, userId)); } catch { /* ignore */ }
+    return 0;
+  }
+  let restored = 0;
+  document.querySelectorAll('form input, form textarea, form select').forEach((el, index) => {
+    if (!isDraftable(el)) return;
+    const key = fieldKey(el, index);
+    if (!(key in parsed.fields)) return;
+    if (String(el.value ?? '').trim()) return;
+    el.value = parsed.fields[key];
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+    restored += 1;
+  });
+  return restored;
 }
 
 /**
  * Starts the idle guard. Returns a stop() function, or null when there is no
  * session to guard (e.g. the settings page opened before signing in).
  */
-export async function startIdleLogout({ lang = 'ar' } = {}) {
+export async function startIdleLogout({ pageKey = 'crm' } = {}) {
   const supabase = getSupabaseClient();
   let session = null;
   try {
@@ -97,70 +146,35 @@ export async function startIdleLogout({ lang = 'ar' } = {}) {
   } catch { /* treated as no session */ }
   if (!session) return null;
 
+  const userId = session.user?.id || null;
   const seconds = await getIdleTimeoutSeconds();
-  const warning = buildWarning(lang);
-  const countEl = warning.querySelector('#idle-count');
   let last = Date.now();
   let firing = false;
-  let warned = false;
 
-  const showWarning = () => {
-    if (warned) return;
-    warned = true;
-    warning.style.display = 'block';
-  };
-  const hideWarning = () => {
-    if (!warned) return;
-    warned = false;
-    warning.style.display = 'none';
-  };
-
-  const onActivity = () => {
-    last = Date.now();
-    hideWarning();
-  };
+  const onActivity = () => { last = Date.now(); };
 
   const events = ['mousemove', 'mousedown', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'touchmove', 'scroll'];
   events.forEach((name) => {
     window.addEventListener(name, onActivity, { passive: true, capture: true });
   });
 
-  const finish = async (reason) => {
+  const finish = async () => {
     if (firing) return;
     firing = true;
     clearInterval(timer);
     events.forEach((name) => window.removeEventListener(name, onActivity, { capture: true }));
-    hideWarning();
+    try { captureDraft(pageKey, userId); } catch { /* keep going */ }
     try { await signOut(); } catch { /* sign out anyway */ }
-    const target = reason === 'manual' ? './login.html?reason=signedout' : './login.html?reason=idle';
-    window.location.replace(target);
+    window.location.replace('./login.html');
   };
-
-  warning.querySelector('#idle-stay')?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    onActivity();
-  });
-  warning.querySelector('#idle-out')?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    finish('manual');
-  });
 
   const timer = setInterval(() => {
     if (firing) return;
-    const remaining = seconds - (Date.now() - last) / 1000;
-    if (remaining <= 0) {
-      finish('idle');
-      return;
-    }
-    if (remaining <= WARN_SECONDS) {
-      showWarning();
-      if (countEl) countEl.textContent = String(Math.ceil(remaining));
-    }
+    if (Date.now() - last >= seconds * 1000) finish();
   }, 500);
 
   return () => {
     clearInterval(timer);
     events.forEach((name) => window.removeEventListener(name, onActivity, { capture: true }));
-    warning.remove();
   };
 }

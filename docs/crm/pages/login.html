@@ -35,7 +35,6 @@
           <input type="password" id="login-password" class="crm-input" required autocomplete="current-password" />
         </div>
         <div id="login-error" class="crm-alert crm-alert-danger" style="margin:0" hidden></div>
-          <div id="login-idle-note" class="crm-alert crm-alert-warning" style="margin:0" hidden></div>
         <button type="submit" class="btn btn-primary" id="login-submit">تسجيل الدخول</button>
       </form>
 
@@ -54,15 +53,6 @@
 
     setLang(getLang());
     await loadAndApplySavedTheme();
-
-    const reason = new URLSearchParams(window.location.search).get('reason');
-    if (reason === 'idle' || reason === 'signedout') {
-      const note = document.getElementById('login-idle-note');
-      note.hidden = false;
-      note.textContent = reason === 'idle'
-        ? 'تم تسجيل خروجك تلقائيًا بعد دقيقة من عدم النشاط. سجّل الدخول من جديد للمتابعة.'
-        : 'تم تسجيل خروجك. سجّل الدخول من جديد للمتابعة.';
-    }
 
     if (new URLSearchParams(window.location.search).get('disabled') === '1') {
       const errBox = document.getElementById('login-error');

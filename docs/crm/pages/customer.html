@@ -44,7 +44,7 @@
     </div>
   </div>
   <script type="module">
-    import { initCrmPage } from '../assets/js/app.js?v=2';
+    import { initCrmPage } from '../assets/js/app.js?v=3';
     import { mountCustomerPage } from '../assets/js/customer.js?v=6';
     const ctx = await initCrmPage('leads', 'leads');
     if (!ctx.redirected) await mountCustomerPage(ctx);
