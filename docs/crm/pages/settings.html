@@ -48,6 +48,21 @@
             </div>
           </div>
         </div>
+          <div class="crm-card">
+            <h3 class="crm-card-title">الجلسة والأمان</h3>
+            <p class="text-muted" style="margin:-4px 0 12px;font-size:13px">بعد المدة دي من غير حركة (ماوس، كيبورد، لمس، سكرول) النظام يسجّل خروج الموظف تلقائيًا. هينبّه قبلها بـ15 ثانية.</p>
+            <form id="idle-form" class="crm-form-grid">
+              <div class="crm-field crm-field-full">
+                <label for="cfg-idle">مدة الخروج التلقائي عند عدم النشاط (بالثواني)</label>
+                <input type="number" class="crm-input" id="cfg-idle" name="idle_seconds" min="30" max="3600" step="30" value="60" required />
+                <small class="text-muted">الحد الأدنى 30 ثانية، والافتراضي 60 ثانية (دقيقة واحدة).</small>
+              </div>
+              <div class="crm-field flex-gap">
+                <button type="submit" class="btn btn-primary">حفظ المدة</button>
+                <span id="idle-saved" class="text-muted" style="font-size:13px"></span>
+              </div>
+            </form>
+          </div>
         <div class="crm-card">
           <h3 class="crm-card-title">التنبيهات غير المقروءة</h3>
           <div id="notif-list"><div class="crm-empty">لا توجد تنبيهات غير مقروءة</div></div>
@@ -57,7 +72,8 @@
   </div>
   <script type="module">
     import { CRM_CONFIG } from '../assets/js/config.js';
-    import { resetSupabaseClientCache, testSupabaseConnection } from '../assets/js/supabase.js';
+    import { resetSupabaseClientCache, testSupabaseConnection, getSupabaseClient } from '../assets/js/supabase.js';
+    import { getIdleTimeoutSeconds, saveIdleTimeoutSeconds } from '../assets/js/idle.js';
     import { notificationsService } from '../assets/js/notifications.js';
     import { openThemeCustomizer } from '../assets/js/theme-customizer.js';
     import { openExcelImporterModal } from '../assets/js/excel-importer.js';
@@ -83,6 +99,30 @@
       box.innerHTML = `<div class="crm-loading" style="padding:8px">جاري فحص الاتصال...</div>`;
       const res = await testSupabaseConnection();
       box.innerHTML = `<div class="crm-alert ${res.ok ? 'crm-alert-warning' : 'crm-alert-danger'}" style="margin:0">${escapeHtml(res.message)}</div>`;
+    });
+
+    // Idle auto-logout duration (crm_settings.idle_timeout_seconds)
+    const idleInput = document.getElementById('cfg-idle');
+    const idleSaved = document.getElementById('idle-saved');
+    try {
+      const current = await getIdleTimeoutSeconds();
+      idleInput.value = String(current);
+      idleSaved.textContent = `المدة الحالية: ${current} ثانية`;
+    } catch { /* keep the default shown in the field */ }
+    document.getElementById('idle-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = e.target.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      try {
+        const saved = await saveIdleTimeoutSeconds(idleInput.value, ctx.currentStaff?.id);
+        idleInput.value = String(saved);
+        idleSaved.textContent = `تم الحفظ: ${saved} ثانية`;
+        showToast(`تم حفظ مدة الخروج التلقائي: ${saved} ثانية`, 'success');
+      } catch (err) {
+        showToast(err.message || 'تعذر حفظ المدة', 'error');
+      } finally {
+        btn.disabled = false;
+      }
     });
 
     try {

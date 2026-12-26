@@ -8,6 +8,7 @@ import { getLang, setLang, t } from './i18n.js';
 import { renderNavigation } from './navigation.js';
 import { refreshNotificationBadge } from './notifications.js';
 import { loadAndApplySavedTheme } from './theme-customizer.js';
+import { startIdleLogout } from './idle.js';
 
 export function escapeHtml(value) {
   if (value === null || value === undefined) return '';
@@ -139,5 +140,11 @@ export async function initCrmPage(activePageKey, pageTitleKey) {
       }
     }
   }
+  // Idle session guard: every internal page signs the user out after the period
+  // configured in crm_settings (one minute by default). The login page is skipped.
+  if (isSupabaseConfigured() && activePageKey !== 'login') {
+    startIdleLogout({ lang }).catch(() => {});
+  }
+
   return { lang, currentStaff, redirected: false };
 }
