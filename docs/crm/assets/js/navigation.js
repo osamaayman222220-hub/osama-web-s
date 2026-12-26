@@ -6,6 +6,7 @@ import { getLang, setLang, t } from './i18n.js';
 import { openThemeCustomizer } from './theme-customizer.js';
 import { signOut } from './auth.js';
 import { hasRolePermission } from './permissions.js';
+import { openNotificationsPanel } from './notifications.js';
 
 export const NAV_ITEMS = [
   { key: 'dashboard', href: './dashboard.html', navKey: 'dashboard', icon: '📊' },
@@ -83,12 +84,16 @@ export function renderNavigation(activePageKey, pageTitleKey, currentStaff = nul
         <button type="button" class="btn btn-sm btn-outline" id="btn-open-theme">
           🎨 ${lang === 'ar' ? 'تخصيص الألوان' : 'Customize Theme'}
         </button>
-        <a class="btn btn-sm btn-ghost" href="./settings.html" title="Notifications">
+        <button type="button" class="btn btn-sm btn-ghost" id="btn-notifications" title="${lang === 'ar' ? 'التنبيهات' : 'Notifications'}">
           🔔 <span class="badge" id="notif-count">0</span>
-        </a>
+        </button>
       </div>
     `;
   }
+
+  document.getElementById('btn-notifications')?.addEventListener('click', () => {
+    openNotificationsPanel(lang);
+  });
 
   document.getElementById('btn-open-theme')?.addEventListener('click', () => {
     openThemeCustomizer(lang);
