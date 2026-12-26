@@ -6,7 +6,7 @@ import { getLang, setLang, t } from './i18n.js';
 import { openThemeCustomizer } from './theme-customizer.js';
 import { signOut } from './auth.js';
 import { hasRolePermission } from './permissions.js';
-import { openNotificationsPanel } from './notifications.js';
+import { openNotificationsPanel } from './notifications.js?v=2';
 
 export const NAV_ITEMS = [
   { key: 'dashboard', href: './dashboard.html', navKey: 'dashboard', icon: '📊' },
