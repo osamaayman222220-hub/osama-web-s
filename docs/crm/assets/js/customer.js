@@ -5,7 +5,7 @@
  */
 
 import { getSupabaseClient, isSupabaseConfigured } from './supabase.js';
-import { PIPELINE_STAGES, LEAD_TYPES, LEAD_SOURCES, ACTIVITY_TYPES, REQUEST_TYPES, TASK_STATUSES } from './config.js';
+import { PIPELINE_STAGES, LEAD_TYPES, LEAD_SOURCES, ACTIVITY_TYPES, REQUEST_TYPES, TASK_STATUSES, TASK_PRIORITIES, APPROVAL_TYPES } from './config.js';
 import { labelOf, t } from './i18n.js';
 import { escapeHtml, formatCurrencyEGP, formatDateTime, showToast, withSubmitLock } from './app.js';
 import { isMissingDbFeature } from './feature-gate.js';
@@ -19,6 +19,29 @@ const KIND_META = {
   approval: { icon: '🛡️', ar: 'موافقة', en: 'Approval', color: 'var(--warning)' },
   audit: { icon: '📋', ar: 'سجل', en: 'Audit', color: 'var(--muted)' },
 };
+
+
+const STATUS_WORDS = [
+  { key: 'open', ar: 'مفتوح' }, { key: 'in_progress', ar: 'قيد التنفيذ' }, { key: 'quoted', ar: 'تم التسعير' },
+  { key: 'converted_to_order', ar: 'تحول لطلب' }, { key: 'closed', ar: 'مغلق' }, { key: 'cancelled', ar: 'ملغي' },
+  { key: 'pending', ar: 'قيد الانتظار' }, { key: 'approved', ar: 'معتمد' }, { key: 'refused', ar: 'مرفوض' },
+  { key: 'completed', ar: 'مكتملة' },
+];
+
+function localizeToken(token, lang) {
+  if (lang !== 'ar' || !token) return token;
+  const t = String(token).trim();
+  for (const cat of [ACTIVITY_TYPES, REQUEST_TYPES, APPROVAL_TYPES, TASK_STATUSES, TASK_PRIORITIES, STATUS_WORDS, PIPELINE_STAGES]) {
+    const hit = cat.find((c) => c.key === t);
+    if (hit) return hit.ar;
+  }
+  return t;
+}
+
+function localizeBody(body, lang) {
+  if (!body) return '';
+  return String(body).split(' • ').map((part) => localizeToken(part, lang)).join(' · ');
+}
 
 function daysSince(iso) {
   if (!iso) return null;
@@ -156,11 +179,11 @@ export async function mountCustomerPage(ctx) {
         <span class="cust-dot" style="background:${meta.color}">${meta.icon}</span>
         <div class="cust-body">
           <div class="flex-gap" style="gap:8px;flex-wrap:wrap;align-items:baseline">
-            <strong>${escapeHtml(e.title || '')}</strong>
+            <strong>${escapeHtml(localizeToken(e.title, lang))}</strong>
             <span class="crm-pill" style="font-size:11px">${escapeHtml(lang === 'ar' ? meta.ar : meta.en)}</span>
             ${e.amount_egp ? `<span class="crm-pill" style="font-size:11px">${escapeHtml(formatCurrencyEGP(e.amount_egp, lang))}</span>` : ''}
           </div>
-          ${e.body ? `<div class="text-muted" style="margin-top:2px">${escapeHtml(e.body)}</div>` : ''}
+          ${e.body ? `<div class="text-muted" style="margin-top:2px">${escapeHtml(localizeBody(e.body, lang))}</div>` : ''}
           <small class="text-muted">${escapeHtml(formatDateTime(e.event_at, lang))}${e.actor_name ? ` · ${escapeHtml(e.actor_name)}` : ''}</small>
         </div>
       </li>`;
