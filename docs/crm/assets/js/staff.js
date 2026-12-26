@@ -65,9 +65,9 @@ function codeErrorMessage(err, lang) {
 
 // The staff-account edge function still validates roles against the original five keys,
 // so a role change made there comes back as "الدور الوظيفي غير صالح" and the row keeps
-// its old role. The profile row is therefore written straight to crm_staff (RLS and the
-// guard trigger still apply), and the function is called afterwards only to keep the
-// auth account in step.
+// its old role. It also treats a missing is_active as false, which deactivates the
+// employee and bans the auth login. Profile and role edits therefore go straight to
+// crm_staff (RLS and the guard trigger still apply) and never touch the account.
 const LEGACY_FN_ROLES = ['super_admin', 'admin', 'sales_manager', 'sales_employee', 'customer_support'];
 
 async function writeStaffRow(staffId, fields) {
@@ -76,13 +76,6 @@ async function writeStaffRow(staffId, fields) {
   if (error) throw error;
 }
 
-function syncAccountBestEffort(staffId, payload) {
-  const body = { ...payload };
-  if (body.role && !LEGACY_FN_ROLES.includes(body.role)) delete body.role;
-  staffService.updateAccount(staffId, body).catch((err) => {
-    console.warn('[staff] account sync skipped:', err?.message || err);
-  });
-}
 
 export const staffService = {
   async list() {
@@ -218,7 +211,6 @@ export async function mountStaffPage(ctx) {
           const role = e.target.value;
           try {
             await writeStaffRow(sel.dataset.id, { role });
-            syncAccountBestEffort(sel.dataset.id, { role });
             showToast(lang === 'ar' ? 'تم تحديث الدور الوظيفي' : 'Role updated', 'success');
             setTimeout(() => window.location.reload(), 700);
           } catch (err) {
@@ -277,12 +269,6 @@ export async function mountStaffPage(ctx) {
               showToast(codeErrorMessage(profileErr, lang), 'error');
               return;
             }
-            syncAccountBestEffort(fd.get('staff_id'), {
-              full_name: profile.full_name,
-              phone: profile.phone,
-              role: profile.role,
-              manager_id: profile.manager_id,
-            });
             showToast(lang === 'ar' ? 'تم تحديث بيانات الموظف' : 'Staff updated', 'success');
             setTimeout(() => window.location.reload(), 900);
           } catch (err) { showToast(err.message, 'error'); }
