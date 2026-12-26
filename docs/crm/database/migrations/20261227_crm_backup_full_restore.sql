@@ -32,7 +32,7 @@ begin
       continue;
     end if;
     execute format(
-      'insert into public.%I select * from json_populate_recordset(null::public.%I, $1) on conflict do nothing',
+      'insert into public.%I select * from json_populate_recordset(null::public.%I, $1::json) on conflict do nothing',
       v_table, v_table
     ) using v_rows;
     get diagnostics v_count = row_count;
