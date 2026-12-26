@@ -91,7 +91,7 @@ export async function mountRequestsPage(ctx) {
             <tbody>
               ${rows.map((r) => `
                 <tr>
-                  <td><a href="./lead-details.html?id=${escapeHtml(r.lead_id)}"><strong>${escapeHtml(r.lead?.name || '—')}</strong></a><br/><small class="text-muted">${escapeHtml(r.lead?.phone || '')}</small></td>
+                  <td><a href="./customer.html?id=${escapeHtml(r.lead_id)}"><strong>${escapeHtml(r.lead?.name || '—')}</strong></a><br/><small class="text-muted">${escapeHtml(r.lead?.phone || '')}</small></td>
                   <td>${escapeHtml(r.title)}</td>
                   <td>${escapeHtml(labelOf(REQUEST_TYPES, r.request_type, lang))}</td>
                   <td>${escapeHtml(formatCurrencyEGP(r.estimated_amount_egp, lang))}</td>

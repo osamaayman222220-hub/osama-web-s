@@ -49,7 +49,7 @@ export async function mountPipelinePage(ctx) {
           </div>
           ${colLeads.map((l) => `
             <div class="crm-kanban-card" draggable="true" data-lead-id="${escapeHtml(l.id)}">
-              <a href="./lead-details.html?id=${escapeHtml(l.id)}"><strong>${escapeHtml(l.name)}</strong></a>
+              <a href="./customer.html?id=${escapeHtml(l.id)}"><strong>${escapeHtml(l.name)}</strong></a>
               <small>${escapeHtml(l.phone)} • ${escapeHtml(l.car_model || '—')}</small>
               <small>${escapeHtml(formatCurrencyEGP(l.estimated_value_egp, lang))}</small>
               <small class="text-muted">${lang === 'ar' ? 'أعلى مرحلة:' : 'Peak:'} ${escapeHtml(labelOf(PIPELINE_STAGES, l.highest_stage, lang))}</small>

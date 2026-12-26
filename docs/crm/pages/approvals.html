@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CARAK CRM — طلبات الموافقة</title>
+  <link rel="stylesheet" href="../assets/css/main.css" />
+  <link rel="stylesheet" href="../assets/css/layout.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/dashboard.css" />
+  <link rel="stylesheet" href="../assets/css/responsive.css" />
+  <link rel="stylesheet" href="../assets/css/theme-customizer.css" />
+  <script src="../assets/vendor/supabase.min.js"></script>
+</head>
+<body>
+  <div class="crm-layout">
+    <aside class="crm-sidebar" id="crm-sidebar"></aside>
+    <div class="crm-main">
+      <header class="crm-topbar" id="crm-topbar"></header>
+      <div id="connection-banner" class="crm-alert crm-alert-warning" hidden></div>
+      <main class="crm-content">
+        <div class="crm-grid crm-grid-4 mb-16" id="approvals-kpis"></div>
+
+        <div class="crm-card mb-16" id="approval-form-card">
+          <h3 class="crm-card-title">طلب موافقة جديد</h3>
+          <p class="text-muted" style="margin:-6px 0 12px">أي حاجة فيها فلوس أو بتشيل عميل من النظام بتتبعت هنا وتستنى قرار المدير قبل ما تتنفذ.</p>
+          <form id="approval-form" class="crm-form-grid">
+            <div class="crm-field"><label>نوع الطلب</label><select class="crm-select" name="request_type" id="apv-type" required></select></div>
+            <div class="crm-field"><label>العميل</label><select class="crm-select" name="lead_id" id="apv-lead"><option value="">—</option></select></div>
+            <div class="crm-field"><label>عنوان الطلب</label><input type="text" class="crm-input" name="title" required minlength="3" /></div>
+            <div class="crm-field"><label>المبلغ (لو فيه)</label><input type="number" min="0" step="0.01" class="crm-input" name="amount_egp" /></div>
+            <div class="crm-field crm-field-full"><label>التفاصيل</label><textarea class="crm-textarea" name="details" rows="2"></textarea></div>
+            <div class="crm-field" style="justify-content:flex-end"><button type="submit" class="btn btn-primary">إرسال للمدير</button></div>
+          </form>
+        </div>
+
+        <div class="crm-card mb-16">
+          <form id="apv-filter-form" class="crm-toolbar" style="gap:10px;flex-wrap:wrap">
+            <div class="crm-field" style="margin:0;max-width:220px">
+              <label for="apv-status">الحالة</label>
+              <select class="crm-select" id="apv-status">
+                <option value="">الكل</option>
+                <option value="pending" selected>بانتظار القرار</option>
+                <option value="approved">معتمدة</option>
+                <option value="refused">مرفوضة</option>
+                <option value="cancelled">ملغية</option>
+              </select>
+            </div>
+            <div class="crm-field" style="margin:0;justify-content:flex-end"><button class="btn btn-sm btn-outline" type="submit">تحديث</button></div>
+          </form>
+        </div>
+
+        <div id="approvals-list"><div class="crm-loading">جاري التحميل...</div></div>
+      </main>
+    </div>
+  </div>
+  <script type="module">
+    import { initCrmPage } from '../assets/js/app.js';
+    import { mountApprovalsPage } from '../assets/js/approvals.js';
+    const ctx = await initCrmPage('approvals', 'approvals');
+    if (!ctx.redirected) await mountApprovalsPage(ctx);
+  </script>
+</body>
+</html>

@@ -198,7 +198,7 @@ export async function mountLeadsPage(ctx) {
           </tr></thead>
           <tbody>
             ${data.map((l) => `<tr>
-              <td><a href="./lead-details.html?id=${escapeHtml(l.id)}"><strong>${escapeHtml(l.name)}</strong></a></td>
+              <td><a href="./customer.html?id=${escapeHtml(l.id)}"><strong>${escapeHtml(l.name)}</strong></a></td>
               <td>${escapeHtml(l.phone)}</td>
               <td>${escapeHtml(labelOf(LEAD_TYPES, l.type, lang))}</td>
               <td>${escapeHtml(labelOf(LEAD_SOURCES, l.source, lang))}</td>

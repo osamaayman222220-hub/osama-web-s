@@ -17,6 +17,8 @@ export const NAV_ITEMS = [
   { key: 'activities', href: './activities.html', navKey: 'activities', icon: '📞', perm: 'activities.view' },
   { key: 'tasks', href: './tasks.html', navKey: 'tasks', icon: '✅', perm: 'tasks.manage' },
   { key: 'staff', href: './staff.html', navKey: 'staff', icon: '🛡️', perm: 'staff.view' },
+  { key: 'targets', href: './targets.html', navKey: 'targets', icon: '🎯', perm: 'targets.view' },
+  { key: 'approvals', href: './approvals.html', navKey: 'approvals', icon: '✅', perm: 'approvals.view' },
   { key: 'permissions', href: './permissions.html', navKey: 'permissions', icon: '🔐', roles: ['super_admin', 'admin'] },
   { key: 'trash', href: './trash.html', navKey: 'trash', icon: '🗑️', roles: ['super_admin'] },
   { key: 'backup', href: './backup.html', navKey: 'backup', icon: '💾', roles: ['super_admin'] },

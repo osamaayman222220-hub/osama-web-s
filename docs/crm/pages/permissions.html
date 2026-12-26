@@ -19,8 +19,23 @@
       <div id="connection-banner" class="crm-alert crm-alert-warning" hidden></div>
       <main class="crm-content">
         <div class="crm-card mb-16">
+          <h3 class="crm-card-title">صلاحيات الأدوار الوظيفية</h3>
+          <p class="text-muted" style="margin:-6px 0 12px">كل دور ليه صلاحياته الافتراضية. أي موظف بياخد صلاحيات دوره، وأي تعديل هنا بيسري على كل الموظفين اللي على الدور ده.</p>
           <div class="crm-field" style="max-width:380px">
-            <label>اختر الموظف لتعديل صلاحياته المستقلة</label>
+            <label for="perm-role-select">اختر الدور</label>
+            <select id="perm-role-select" class="crm-select">
+              <option value="">— اختر دورًا —</option>
+            </select>
+          </div>
+        </div>
+        <div class="crm-card mb-16" id="role-perm-grid">
+          <div class="crm-loading">جاري التحميل...</div>
+        </div>
+
+        <div class="crm-card mb-16">
+          <h3 class="crm-card-title">صلاحيات موظف بعينه</h3>
+          <div class="crm-field" style="max-width:380px">
+            <label for="perm-staff-select">اختر الموظف لتعديل صلاحياته المستقلة</label>
             <select id="perm-staff-select" class="crm-select">
               <option value="">— اختر موظفًا —</option>
             </select>
@@ -34,9 +49,12 @@
   </div>
   <script type="module">
     import { initCrmPage } from '../assets/js/app.js';
-    import { mountPermissionsPage } from '../assets/js/permissions-manager.js';
+    import { mountPermissionsPage, mountRolePermissions } from '../assets/js/permissions-manager.js';
     const ctx = await initCrmPage('permissions', 'permissions');
-    await mountPermissionsPage(ctx);
+    if (!ctx.redirected) {
+      await mountRolePermissions(ctx);
+      await mountPermissionsPage(ctx);
+    }
   </script>
 </body>
 </html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CARAK CRM — الأهداف والأداء</title>
+  <link rel="stylesheet" href="../assets/css/main.css" />
+  <link rel="stylesheet" href="../assets/css/layout.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/dashboard.css" />
+  <link rel="stylesheet" href="../assets/css/responsive.css" />
+  <link rel="stylesheet" href="../assets/css/theme-customizer.css" />
+  <script src="../assets/vendor/supabase.min.js"></script>
+</head>
+<body>
+  <div class="crm-layout">
+    <aside class="crm-sidebar" id="crm-sidebar"></aside>
+    <div class="crm-main">
+      <header class="crm-topbar" id="crm-topbar"></header>
+      <div id="connection-banner" class="crm-alert crm-alert-warning" hidden></div>
+      <main class="crm-content">
+        <div class="crm-card mb-16">
+          <div class="flex-gap" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+            <h3 class="crm-card-title" style="margin:0">الأهداف الشهرية</h3>
+            <div class="crm-field" style="margin:0;max-width:200px">
+              <label for="targets-month">الشهر</label>
+              <input type="month" id="targets-month" class="crm-input" />
+            </div>
+          </div>
+        </div>
+
+        <div class="crm-grid crm-grid-4 mb-16" id="targets-kpis"></div>
+
+        <div class="crm-card mb-16" id="target-form-card">
+          <h3 class="crm-card-title">تحديد هدف لموظف</h3>
+          <form id="target-form" class="crm-form-grid">
+            <div class="crm-field">
+              <label>الموظف</label>
+              <select class="crm-select" name="staff_id" id="target-staff" required></select>
+            </div>
+            <div class="crm-field">
+              <label>نوع الفترة</label>
+              <select class="crm-select" name="period_type" id="target-period"></select>
+            </div>
+            <div class="crm-field"><label>هدف التواصل</label><input type="number" min="0" class="crm-input" name="target_contacts" id="target-contacts" value="0" /></div>
+            <div class="crm-field"><label>هدف عملاء جدد</label><input type="number" min="0" class="crm-input" name="target_new_leads" id="target-new-leads" value="0" /></div>
+            <div class="crm-field"><label>هدف التحويلات</label><input type="number" min="0" class="crm-input" name="target_conversions" id="target-conversions" value="0" /></div>
+            <div class="crm-field"><label>هدف الإيراد (ج.م)</label><input type="number" min="0" step="100" class="crm-input" name="target_revenue_egp" id="target-revenue" value="0" /></div>
+            <div class="crm-field crm-field-full"><label>ملاحظة (اختياري)</label><input type="text" class="crm-input" name="note" id="target-note" /></div>
+            <div class="crm-field" style="justify-content:flex-end"><button type="submit" class="btn btn-primary">حفظ الهدف</button></div>
+          </form>
+        </div>
+
+        <div class="crm-card">
+          <h3 class="crm-card-title">الأداء مقابل الهدف</h3>
+          <div id="targets-list"><div class="crm-loading">جاري التحميل...</div></div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script type="module">
+    import { initCrmPage } from '../assets/js/app.js';
+    import { mountTargetsPage } from '../assets/js/targets.js';
+    const ctx = await initCrmPage('targets', 'targets');
+    if (!ctx.redirected) await mountTargetsPage(ctx);
+  </script>
+</body>
+</html>

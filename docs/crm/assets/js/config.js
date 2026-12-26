@@ -83,9 +83,30 @@ export const TASK_PRIORITIES = [
 ];
 
 export const STAFF_ROLES = [
-  { key: 'super_admin', ar: 'مدير عام للنظام', en: 'Super Admin' },
-  { key: 'admin', ar: 'مدير إداري', en: 'Admin' },
-  { key: 'sales_manager', ar: 'مدير مبيعات', en: 'Sales Manager' },
-  { key: 'sales_employee', ar: 'موظف مبيعات', en: 'Sales Employee' },
-  { key: 'customer_support', ar: 'دعم العملاء', en: 'Customer Support' },
+  { key: 'super_admin', ar: 'مدير عام للنظام', en: 'System Owner', level: 100 },
+  { key: 'admin', ar: 'مدير إداري', en: 'Administrator', level: 80 },
+  { key: 'cs_manager', ar: 'مدير خدمة العملاء', en: 'Customer Service Manager', level: 70 },
+  { key: 'sales_manager', ar: 'مشرف مبيعات', en: 'Sales Supervisor', level: 60 },
+  { key: 'sales_employee', ar: 'مندوب مبيعات', en: 'Sales Agent', level: 40 },
+  { key: 'followup_agent', ar: 'مسؤول متابعة', en: 'Follow-up Agent', level: 30 },
+  { key: 'customer_support', ar: 'دعم العملاء', en: 'Customer Support', level: 30 },
+];
+
+/** Roles that may see and decide the approval queue. */
+export const MANAGER_ROLES = ['super_admin', 'admin', 'cs_manager', 'sales_manager'];
+
+/** Approval request catalog: what waits for the manager. */
+export const APPROVAL_TYPES = [
+  { key: 'lead_convert', ar: 'تحويل عميل إلى «تم التحويل»', en: 'Convert a lead', money: true },
+  { key: 'request_discount', ar: 'خصم على طلب عميل', en: 'Discount on a request', money: true },
+  { key: 'request_refund', ar: 'رد مبلغ / إلغاء طلب مدفوع', en: 'Refund or cancel a paid request', money: true },
+  { key: 'lead_delete', ar: 'حذف عميل', en: 'Delete a lead', money: false },
+  { key: 'lead_reassign', ar: 'نقل عميل لموظف آخر', en: 'Reassign a lead', money: false },
+  { key: 'other', ar: 'طلب آخر', en: 'Other request', money: false },
+];
+
+/** Target periods the targets screen offers. */
+export const TARGET_PERIODS = [
+  { key: 'month', ar: 'شهري', en: 'Monthly' },
+  { key: 'quarter', ar: 'ربع سنوي', en: 'Quarterly' },
 ];

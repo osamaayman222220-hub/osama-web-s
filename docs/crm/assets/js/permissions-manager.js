@@ -5,6 +5,7 @@
 
 import { getSupabaseClient, isSupabaseConfigured } from './supabase.js';
 import { STAFF_ROLES } from './config.js';
+import { isMissingDbFeature, dbUpgradeNoticeHtml } from './feature-gate.js';
 import { labelOf, t } from './i18n.js';
 import { escapeHtml, showToast } from './app.js';
 
@@ -117,4 +118,117 @@ export async function mountPermissionsPage(ctx) {
   } catch (err) {
     grid.innerHTML = `<div class="crm-alert crm-alert-danger">${escapeHtml(err.message)}</div>`;
   }
+}
+
+
+/**
+ * Role-level permission matrix (crm_roles + crm_permissions + crm_role_permissions).
+ * Mounted above the per-staff overrides on permissions.html.
+ */
+export async function mountRolePermissions(ctx) {
+  const { lang } = ctx;
+  const roleSel = document.getElementById('perm-role-select');
+  const grid = document.getElementById('role-perm-grid');
+  if (!roleSel || !grid) return;
+
+  if (!isSupabaseConfigured()) {
+    grid.innerHTML = `<div class="crm-empty">${escapeHtml(t('common.notConnectedTitle', lang))}</div>`;
+    return;
+  }
+
+  const supabase = getSupabaseClient();
+  let roles = [];
+  let catalog = [];
+  let rolePerms = [];
+
+  try {
+    const [rolesRes, permsRes, rpRes] = await Promise.all([
+      supabase.from('crm_roles').select('*').order('level', { ascending: false }),
+      supabase.from('crm_permissions').select('*').order('module'),
+      supabase.from('crm_role_permissions').select('*'),
+    ]);
+    if (rolesRes.error) throw rolesRes.error;
+    if (permsRes.error) throw permsRes.error;
+    if (rpRes.error) throw rpRes.error;
+    roles = rolesRes.data || [];
+    catalog = permsRes.data || [];
+    rolePerms = rpRes.data || [];
+  } catch (err) {
+    if (isMissingDbFeature(err)) {
+      grid.innerHTML = dbUpgradeNoticeHtml(lang);
+      return;
+    }
+    grid.innerHTML = `<div class="crm-alert crm-alert-danger">${escapeHtml(err.message)}</div>`;
+    return;
+  }
+
+  roles.forEach((r) => {
+    roleSel.insertAdjacentHTML(
+      'beforeend',
+      `<option value="${escapeHtml(r.role_key)}">${escapeHtml(lang === 'ar' ? r.name_ar : r.name_en)}</option>`
+    );
+  });
+
+  function render(roleKey) {
+    if (!roleKey) {
+      grid.innerHTML = `<div class="crm-empty">${lang === 'ar' ? 'اختر دورًا لعرض وتعديل صلاحياته' : 'Select a role'}</div>`;
+      return;
+    }
+    const role = roles.find((r) => r.role_key === roleKey);
+    const granted = new Set(rolePerms.filter((rp) => rp.role_key === roleKey).map((rp) => rp.permission_key));
+    const isSuper = roleKey === 'super_admin';
+
+    const byModule = new Map();
+    catalog.forEach((p) => {
+      const mod = p.module || 'other';
+      if (!byModule.has(mod)) byModule.set(mod, []);
+      byModule.get(mod).push(p);
+    });
+
+    grid.innerHTML = `
+      <div class="crm-alert crm-alert-warning" style="margin:0 0 12px">
+        ${lang === 'ar'
+          ? `الدور: <strong>${escapeHtml(role?.name_ar || roleKey)}</strong> — ${escapeHtml(role?.description_ar || '')}`
+          : `Role: <strong>${escapeHtml(role?.name_en || roleKey)}</strong>`}
+        ${isSuper ? (lang === 'ar' ? '<br/>مدير النظام عنده كل الصلاحيات دائمًا.' : '<br/>The system owner always has every permission.') : ''}
+      </div>
+      ${Array.from(byModule.entries()).map(([mod, perms]) => `
+        <h4 style="margin:14px 0 6px;font-size:14px">${escapeHtml(mod)}</h4>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px">
+          ${perms.map((p) => `
+            <label class="crm-pill" style="cursor:${isSuper ? 'not-allowed' : 'pointer'};display:flex;gap:8px;align-items:center;padding:8px 10px">
+              <input type="checkbox" class="role-perm-chk" data-key="${escapeHtml(p.permission_key)}"
+                     ${granted.has(p.permission_key) || isSuper ? 'checked' : ''} ${isSuper ? 'disabled' : ''} />
+              <span>${escapeHtml(lang === 'ar' ? (p.description_ar || p.permission_key) : (p.description_en || p.permission_key))}</span>
+            </label>`).join('')}
+        </div>`).join('')}`;
+
+    grid.querySelectorAll('.role-perm-chk').forEach((chk) => {
+      chk.addEventListener('change', async (e) => {
+        const key = chk.dataset.key;
+        try {
+          if (e.target.checked) {
+            const { error } = await supabase
+              .from('crm_role_permissions')
+              .upsert({ role_key: roleKey, permission_key: key }, { onConflict: 'role_key,permission_key' });
+            if (error) throw error;
+          } else {
+            const { error } = await supabase
+              .from('crm_role_permissions')
+              .delete()
+              .eq('role_key', roleKey)
+              .eq('permission_key', key);
+            if (error) throw error;
+          }
+          showToast(lang === 'ar' ? 'تم تحديث صلاحية الدور' : 'Role permission updated', 'success');
+        } catch (err) {
+          showToast(err.message, 'error');
+          e.target.checked = !e.target.checked;
+        }
+      });
+    });
+  }
+
+  roleSel.addEventListener('change', (e) => render(e.target.value));
+  render('');
 }
