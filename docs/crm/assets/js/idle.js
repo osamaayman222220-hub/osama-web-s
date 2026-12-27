@@ -74,6 +74,8 @@ function fieldKey(el, index) {
 
 function isDraftable(el) {
   if (!el || el.disabled || el.readOnly) return false;
+  // The employee-code gate is not a draft: never stash the code.
+  if (el.closest && el.closest('#code-gate')) return false;
   if (el.tagName === 'TEXTAREA') return true;
   if (el.tagName === 'SELECT') return true;
   if (el.tagName !== 'INPUT') return false;
