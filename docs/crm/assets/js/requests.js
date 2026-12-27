@@ -53,6 +53,8 @@ export async function mountRequestsPage(ctx) {
     });
   } catch { /* ignore */ }
 
+  let loadedLimit = 25;
+
   async function load() {
     listEl.innerHTML = `<div class="crm-loading">${escapeHtml(t('common.loading', lang))}</div>`;
     try {
@@ -60,7 +62,7 @@ export async function mountRequestsPage(ctx) {
         .from('crm_lead_requests')
         .select('*, lead:crm_leads(id, name, phone), assignee:crm_staff!crm_lead_requests_assigned_to_fkey(id, full_name)')
         .order('created_at', { ascending: false })
-        .limit(150);
+        .range(0, loadedLimit - 1);
 
       if (filterType.value) q = q.eq('request_type', filterType.value);
       if (filterStatus.value) q = q.eq('status', filterStatus.value);
@@ -107,7 +109,16 @@ export async function mountRequestsPage(ctx) {
             </tbody>
           </table>
         </div>
+        ${rows.length >= loadedLimit ? `<div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span class="text-muted" style="font-size:12.5px">${lang === 'ar' ? `بيظهر ${rows.length} طلب` : `Showing ${rows.length}`}</span>
+          <button type="button" class="btn btn-sm btn-outline" id="req-more">${lang === 'ar' ? 'عرض المزيد' : 'Show more'}</button>
+        </div>` : ''}
       `;
+      document.getElementById('req-more')?.addEventListener('click', async (e) => {
+        e.target.disabled = true;
+        loadedLimit += 25;
+        await load();
+      });
 
       listEl.querySelectorAll('.req-status-sel').forEach((sel) => {
         sel.addEventListener('change', async (e) => {

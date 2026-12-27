@@ -59,6 +59,8 @@ export async function mountApprovalsPage(ctx) {
     });
   } catch { /* the queue still works without the lead picker */ }
 
+  let loadedLimit = 25;
+
   async function load() {
     listEl.innerHTML = `<div class="crm-loading">${escapeHtml(t('common.loading', lang))}</div>`;
     try {
@@ -66,7 +68,7 @@ export async function mountApprovalsPage(ctx) {
         .from('crm_approval_requests')
         .select('*, lead:crm_leads(id, name, phone)')
         .order('created_at', { ascending: false })
-        .limit(150);
+        .range(0, loadedLimit - 1);
       if (statusFilter.value) q = q.eq('status', statusFilter.value);
 
       const { data, error } = await q;
@@ -129,6 +131,18 @@ export async function mountApprovalsPage(ctx) {
             </div>
           </div>`;
       }).join('');
+
+      if (rows.length >= loadedLimit) {
+        listEl.insertAdjacentHTML('beforeend', `<div style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span class="text-muted" style="font-size:12.5px">${lang === 'ar' ? `بيظهر ${rows.length} طلب` : `Showing ${rows.length}`}</span>
+          <button type="button" class="btn btn-sm btn-outline" id="apv-more">${lang === 'ar' ? 'عرض المزيد' : 'Show more'}</button>
+        </div>`);
+        document.getElementById('apv-more')?.addEventListener('click', async (e) => {
+          e.target.disabled = true;
+          loadedLimit += 25;
+          await load();
+        });
+      }
 
       async function decide(id, decision) {
         let note = null;

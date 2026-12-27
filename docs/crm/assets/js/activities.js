@@ -8,13 +8,13 @@ import { labelOf, t } from './i18n.js';
 import { escapeHtml, formatDateTime, showToast, withSubmitLock } from './app.js';
 
 export const activitiesService = {
-  async list(limit = 100) {
+  async list(limit = 25, from = 0) {
     const supabase = getSupabaseClient();
     const { data, error } = await supabase
       .from('crm_activities')
       .select('*, lead:crm_leads(id, name, phone), staff:crm_staff!crm_activities_staff_id_fkey(id, full_name)')
       .order('activity_date', { ascending: false })
-      .limit(limit);
+      .range(from, from + limit - 1);
     if (error) throw error;
     return data || [];
   },
@@ -52,12 +52,33 @@ export async function mountActivitiesPage(ctx) {
     return;
   }
 
+  // Activities load a page at a time; «عرض المزيد» asks for the next one instead
+  // of the list stopping at a fixed cap.
+  const PAGE_SIZE = 25;
+  let loadedCount = PAGE_SIZE;
+
+  async function loadActivityRows() {
+    const rows = await activitiesService.list(loadedCount, 0);
+    listEl.innerHTML = rows.length
+      ? `<div class="crm-table-wrap"><table class="crm-table"><thead><tr><th>${lang === 'ar' ? 'العميل' : 'Lead'}</th><th>${lang === 'ar' ? 'النوع' : 'Type'}</th><th>${lang === 'ar' ? 'النتيجة' : 'Outcome'}</th><th>${lang === 'ar' ? 'الموظف' : 'Staff'}</th><th>${lang === 'ar' ? 'التاريخ' : 'Date'}</th></tr></thead><tbody>${rows.map((a) => `<tr><td><a href="./customer.html?id=${escapeHtml(a.lead_id)}">${escapeHtml(a.lead?.name || '—')}</a></td><td>${escapeHtml(labelOf(ACTIVITY_TYPES, a.activity_type, lang))}</td><td>${escapeHtml(a.outcome || '—')}</td><td>${escapeHtml(a.staff?.full_name || '—')}</td><td>${escapeHtml(formatDateTime(a.activity_date, lang))}</td></tr>`).join('')}</tbody></table></div>
+         <div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+           <span class="text-muted" style="font-size:12.5px">${lang === 'ar' ? `بيظهر ${rows.length} نشاط` : `Showing ${rows.length}`}</span>
+           ${rows.length >= loadedCount ? `<button type="button" class="btn btn-sm btn-outline" id="act-more">${lang === 'ar' ? 'عرض المزيد' : 'Show more'}</button>` : ''}
+         </div>`
+      : `<div class="crm-empty">${escapeHtml(t('common.noData', lang))}</div>`;
+    document.getElementById('act-more')?.addEventListener('click', async (e) => {
+      e.target.disabled = true;
+      loadedCount += PAGE_SIZE;
+      await loadActivityRows();
+    });
+  }
+
   try {
     const supabase = getSupabaseClient();
-    const [activities, due, leadsRes] = await Promise.all([
-      activitiesService.list(),
+    const [due, leadsRes] = await Promise.all([
       activitiesService.getDueFollowups(),
-      supabase.from('crm_leads').select('id, name, phone').order('created_at', { ascending: false }).limit(100),
+      activitiesService.getDueFollowups(),
+      supabase.from('crm_leads').select('id, name, phone').order('created_at', { ascending: false }).limit(500),
     ]);
 
     (leadsRes.data || []).forEach((l) => leadSel.insertAdjacentHTML('beforeend', `<option value="${escapeHtml(l.id)}">${escapeHtml(l.name)} (${escapeHtml(l.phone)})</option>`));
@@ -66,9 +87,7 @@ export async function mountActivitiesPage(ctx) {
       ? `<div class="crm-table-wrap"><table class="crm-table"><thead><tr><th>${lang === 'ar' ? 'العميل' : 'Lead'}</th><th>${lang === 'ar' ? 'الهاتف' : 'Phone'}</th><th>${lang === 'ar' ? 'الموعد' : 'Due'}</th></tr></thead><tbody>${due.map((f) => `<tr><td><a href="./customer.html?id=${escapeHtml(f.lead_id)}">${escapeHtml(f.name)}</a></td><td>${escapeHtml(f.phone)}</td><td>${escapeHtml(formatDateTime(f.follow_up_date, lang))}</td></tr>`).join('')}</tbody></table></div>`
       : `<div class="crm-empty">${escapeHtml(t('common.noData', lang))}</div>`;
 
-    listEl.innerHTML = activities.length
-      ? `<div class="crm-table-wrap"><table class="crm-table"><thead><tr><th>${lang === 'ar' ? 'العميل' : 'Lead'}</th><th>${lang === 'ar' ? 'النوع' : 'Type'}</th><th>${lang === 'ar' ? 'النتيجة' : 'Outcome'}</th><th>${lang === 'ar' ? 'الموظف' : 'Staff'}</th><th>${lang === 'ar' ? 'التاريخ' : 'Date'}</th></tr></thead><tbody>${activities.map((a) => `<tr><td><a href="./customer.html?id=${escapeHtml(a.lead_id)}">${escapeHtml(a.lead?.name || '—')}</a></td><td>${escapeHtml(labelOf(ACTIVITY_TYPES, a.activity_type, lang))}</td><td>${escapeHtml(a.outcome || '—')}</td><td>${escapeHtml(a.staff?.full_name || '—')}</td><td>${escapeHtml(formatDateTime(a.activity_date, lang))}</td></tr>`).join('')}</tbody></table></div>`
-      : `<div class="crm-empty">${escapeHtml(t('common.noData', lang))}</div>`;
+    await loadActivityRows();
 
     document.getElementById('act-form').addEventListener('submit', async (e) => {
       e.preventDefault();
