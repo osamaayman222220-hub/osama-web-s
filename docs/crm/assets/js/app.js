@@ -8,7 +8,7 @@ import { getLang, setLang, t } from './i18n.js';
 import { renderNavigation } from './navigation.js?v=2';
 import { refreshNotificationBadge } from './notifications.js?v=2';
 import { loadAndApplySavedTheme } from './theme-customizer.js';
-import { restoreDraft, startIdleLogout } from './idle.js';
+import { restoreDraft, startIdleLogout } from './idle.js?v=2';
 
 export function escapeHtml(value) {
   if (value === null || value === undefined) return '';

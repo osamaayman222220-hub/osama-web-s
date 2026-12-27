@@ -57,4 +57,10 @@ export async function signOut() {
   } catch { /* non-fatal */ }
   const { error } = await supabase.auth.signOut();
   if (error) throw error;
+  // A session is over: the employee code unlock must not survive it.
+  try {
+    Object.keys(sessionStorage)
+      .filter((k) => k.startsWith('crm_code_unlock'))
+      .forEach((k) => sessionStorage.removeItem(k));
+  } catch { /* nothing to clear */ }
 }
