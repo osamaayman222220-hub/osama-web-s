@@ -46,7 +46,9 @@
   <script type="module">
     import { initCrmPage } from '../assets/js/app.js?v=4';
     import { mountCustomerPage } from '../assets/js/customer.js?v=6';
+    import { requireCodeUnlock } from '../assets/js/code-gate.js';
     const ctx = await initCrmPage('leads', 'leads');
+    await requireCodeUnlock({ lang: ctx.lang, pageKey: 'customer' });
     if (!ctx.redirected) await mountCustomerPage(ctx);
   </script>
 </body>

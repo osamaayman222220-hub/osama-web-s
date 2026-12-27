@@ -164,6 +164,11 @@ export async function startIdleLogout({ pageKey = 'crm' } = {}) {
     clearInterval(timer);
     events.forEach((name) => window.removeEventListener(name, onActivity, { capture: true }));
     try { captureDraft(pageKey, userId); } catch { /* keep going */ }
+    try {
+      Object.keys(sessionStorage)
+        .filter((k) => k.startsWith('crm_code_unlock'))
+        .forEach((k) => sessionStorage.removeItem(k));
+    } catch { /* nothing to clear */ }
     try { await signOut(); } catch { /* sign out anyway */ }
     window.location.replace('./login.html');
   };

@@ -25,7 +25,9 @@
   <script type="module">
     import { initCrmPage } from '../assets/js/app.js?v=4';
     import { mountPipelinePage } from '../assets/js/pipeline.js?v=2';
+    import { requireCodeUnlock } from '../assets/js/code-gate.js';
     const ctx = await initCrmPage('pipeline', 'pipeline');
+    await requireCodeUnlock({ lang: ctx.lang, pageKey: 'pipeline' });
     await mountPipelinePage(ctx);
   </script>
 </body>

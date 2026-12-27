@@ -48,6 +48,12 @@
           <input type="search" id="staff-search" class="crm-input mb-12" style="max-width:280px" placeholder="بحث بالاسم أو الكود أو البريد..." />
           <div id="staff-list"><div class="crm-loading">جاري التحميل...</div></div>
         </div>
+        <div class="crm-card" id="unlocks-card" hidden>
+          <h3 class="crm-card-title">مين دخل النهاردة</h3>
+          <p class="text-muted" style="margin:-4px 0 10px;font-size:13px">كل موظف فتح شاشة عميل أو قائمة عملاء النهاردة بكوده الوظيفي، والساعة كام.</p>
+          <div id="unlocks-list"><div class="crm-loading">جاري التحميل...</div></div>
+          <button type="button" class="btn btn-sm btn-outline mt-16" id="unlocks-refresh">تحديث</button>
+        </div>
         <div class="crm-card">
           <h3 class="crm-card-title">أداء الموظفين</h3>
           <div id="staff-perf"><div class="crm-loading">جاري التحميل...</div></div>
@@ -100,8 +106,19 @@
   <script type="module">
     import { initCrmPage } from '../assets/js/app.js?v=4';
     import { mountStaffPage } from '../assets/js/staff.js?v=5';
+    import { listTodayUnlocks, renderUnlockList } from '../assets/js/code-gate.js';
     const ctx = await initCrmPage('staff', 'staff');
     await mountStaffPage(ctx);
+    if (['super_admin', 'admin'].includes(ctx.currentStaff?.role)) {
+      const card = document.getElementById('unlocks-card');
+      card.hidden = false;
+      const loadUnlocks = async () => {
+        const rows = await listTodayUnlocks();
+        renderUnlockList(document.getElementById('unlocks-list'), rows, ctx.lang);
+      };
+      document.getElementById('unlocks-refresh')?.addEventListener('click', loadUnlocks);
+      await loadUnlocks();
+    }
   </script>
 </body>
 </html>
