@@ -12,7 +12,7 @@
  */
 
 import { getSupabaseClient } from './supabase.js';
-import { signOut } from './auth.js';
+import { signOut } from './auth.js?v=2';
 
 export const IDLE_SETTING_KEY = 'idle_timeout_seconds';
 export const DEFAULT_IDLE_SECONDS = 60;

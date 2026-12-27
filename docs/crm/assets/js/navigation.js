@@ -4,7 +4,7 @@
 
 import { getLang, setLang, t } from './i18n.js';
 import { openThemeCustomizer } from './theme-customizer.js';
-import { signOut } from './auth.js';
+import { signOut } from './auth.js?v=2';
 import { hasRolePermission } from './permissions.js';
 import { openNotificationsPanel } from './notifications.js?v=2';
 

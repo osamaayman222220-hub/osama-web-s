@@ -10,8 +10,8 @@
  */
 
 import { getSupabaseClient } from './supabase.js';
-import { getCurrentUser } from './auth.js';
-import { signOut } from './auth.js';
+import { getCurrentUser } from './auth.js?v=2';
+import { signOut } from './auth.js?v=2';
 
 const UNLOCK_PREFIX = 'crm_code_unlock';
 
