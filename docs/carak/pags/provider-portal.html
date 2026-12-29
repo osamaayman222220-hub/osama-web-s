@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>بوابة التجار والورش ومزودي الإنقاذ | CARAK – كارك</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main id="provider-portal-page" class="container section">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:24px;">
+      <div>
+        <h1 class="section-title">🏪 بوابة الشركاء (التجار، الورش، الإنقاذ)</h1>
+        <p style="margin:4px 0 0;color:#64748b;font-size:13px;">انضم إلى شبكة CARAK وأدر منتجاتك أو حجوزات ورشتك أو طلبات الإنقاذ.</p>
+      </div>
+      <div id="pp-status-badge"></div>
+    </div>
+
+    <!-- Partner Registration Form (shown when user has no provider profile or wants to add another role) -->
+    <div id="pp-register-box" class="card" style="margin-bottom:24px;display:none;">
+      <h2 style="margin-top:0;font-size:18px;">📝 تسجيل نشاط جديد (تاجر / ورشة / مزود إنقاذ)</h2>
+      <div id="pp-reg-msg" class="alert" style="display:none;"></div>
+      <form id="pp-register-form" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+        <div>
+          <label style="font-size:12px;font-weight:700;">نوع النشاط *</label>
+          <select id="pp-type" required class="form-control">
+            <option value="technician">فني صيانة سيارات</option>
+            <option value="workshop">ورشة / مركز صيانة</option>
+            <option value="merchant">تاجر / محل قطع غيار</option>
+            <option value="car_wash">صاحب مغسلة سيارات (CARAK Wash)</option>
+            <option value="oil_tech">فني تغيير زيت متنقل</option>
+            <option value="mobile_tech">فني خدمات منزلية متنقلة</option>
+            <option value="roadside">شركة / فني ونش وإنقاذ طريق</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:700;">الاسم التجاري *</label>
+          <input id="pp-name" required class="form-control" placeholder="مثال: مركز النيل لقطع الغيار">
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:700;">رقم الهاتف *</label>
+          <input id="pp-phone" required class="form-control" dir="ltr" placeholder="01XXXXXXXXX">
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:700;">المحافظة *</label>
+          <input id="pp-gov" required class="form-control" placeholder="القاهرة">
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:700;">المدينة / المنطقة *</label>
+          <input id="pp-city" required class="form-control" placeholder="مدينة نصر">
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:700;">العنوان التفصيلي *</label>
+          <input id="pp-addr" required class="form-control" placeholder="شارع ...">
+        </div>
+        <div style="grid-column:span 2;">
+          <label style="font-size:12px;font-weight:700;">وصف النشاط والخدمات</label>
+          <input id="pp-desc" class="form-control" placeholder="نبذة عن قطع الغيار أو خدمات الصيانة...">
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:700;">مستند التحقق (سجل تجاري / بطاقة)</label>
+          <input id="pp-doc" type="file" accept="image/*,.pdf" class="form-control">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:fit-content;">إرسال طلب التوثيق</button>
+      </form>
+    </div>
+
+    <!-- Active Partner Dashboard -->
+    <div id="pp-dashboard" style="display:none;flex-direction:column;gap:24px;">
+      <div id="pp-pending-notice" class="alert alert-warn" style="display:none;">
+        حسابك قيد المراجعة والتوثيق من قبل إدارة CARAK. لا يمكنك نشر منتجات أو خدمات قبل الموافقة.
+      </div>
+
+      <!-- Merchant Section -->
+      <section id="pp-merchant-sec" style="display:none;flex-direction:column;gap:20px;">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;">
+          <div class="card"><strong>إجمالي المبيعات</strong><div id="mp-sales" style="font-size:24px;font-weight:900;color:#0b172a;">0 ج.م</div></div>
+          <div class="card"><strong>عمولة المنصة</strong><div id="mp-comm" style="font-size:24px;font-weight:900;color:#dc2626;">0 ج.م</div></div>
+          <div class="card"><strong>صافي أرباحك</strong><div id="mp-net" style="font-size:24px;font-weight:900;color:#059669;">0 ج.م</div></div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">➕ إضافة قطعة غيار (تُنشر بعد مراجعة الإدارة)</h3>
+          <form id="mp-add-product-form" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+            <input id="mp-ar" required class="form-control" placeholder="اسم القطعة (عربي)">
+            <input id="mp-en" required class="form-control" placeholder="Part Name (EN)">
+            <input id="mp-part" required class="form-control" placeholder="رقم القطعة (Part Number)">
+            <input id="mp-price" required type="number" min="1" class="form-control" placeholder="السعر (ج.م)">
+            <input id="mp-stock" required type="number" min="0" class="form-control" placeholder="الكمية المتاحة">
+            <select id="mp-cond" class="form-control"><option value="new">جديد</option><option value="used">مستعمل</option></select>
+            <button type="submit" class="btn btn-navy">إرسال للمراجعة</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">📦 منتجات متجري</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>المنتج</th><th>رقم القطعة</th><th>السعر</th><th>المخزون</th><th>حالة الاعتماد</th></tr></thead>
+              <tbody id="mp-products-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">🛍️ طلبات العملاء لمتجري (قبول / تجهيز / شحن)</h3>
+          <div id="mp-orders-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">📷 طلبات البحث بالصورة (أرسل عرض سعر)</h3>
+          <div id="mp-photo-requests" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">💬 رسائل العملاء</h3>
+          <div id="mp-messages-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h3 style="margin:0;">💎 اشتراكي الحالي</h3>
+            <a href="subscriptions.html" class="btn btn-sm btn-primary">ترقية / تجديد الباقة</a>
+          </div>
+          <div id="mp-sub-status" style="margin-top:10px;font-size:13px;color:#475569;"></div>
+        </div>
+      </section>
+
+      <!-- Workshop Section -->
+      <section id="pp-workshop-sec" style="display:none;flex-direction:column;gap:20px;">
+        <div class="card">
+          <h3 style="margin-top:0;">➕ إضافة خدمة للورشة</h3>
+          <form id="wp-add-service-form" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">
+            <input id="ws-ar" required class="form-control" placeholder="اسم الخدمة (عربي)">
+            <input id="ws-en" required class="form-control" placeholder="Service Name (EN)">
+            <input id="ws-price" required type="number" min="0" class="form-control" placeholder="السعر (ج.م)">
+            <input id="ws-dur" required type="number" min="10" value="60" class="form-control" placeholder="المدة بالدقائق">
+            <button type="submit" class="btn btn-navy">إضافة الخدمة</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">📅 حجوزات الورشة وإصدار الفواتير</h3>
+          <div id="wp-bookings-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+        </div>
+      </section>
+
+      <!-- Roadside Provider Section -->
+      <section id="pp-roadside-sec" style="display:none;flex-direction:column;gap:20px;">
+        <div class="card">
+          <h3 style="margin-top:0;">🚨 طلبات الإنقاذ المتاحة والمقبولة</h3>
+          <div id="rp-requests-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/provider.js"></script>
+</body>
+</html>

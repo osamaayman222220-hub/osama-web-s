@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>متجر التاجر | CARAK – كارك</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <header id="site-header"></header>
+  <main class="container section">
+    <div id="store-header-box" class="card" style="margin-bottom:24px;">جاري تحميل بيانات المتجر...</div>
+    <h2 class="section-title" style="margin-bottom:16px;">منتجات المتجر</h2>
+    <div id="store-products-grid" class="products-grid"></div>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/products.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      const db = window.carakDb;
+      const id = new URLSearchParams(window.location.search).get("id");
+      const hdr = document.getElementById("store-header-box");
+      const grid = document.getElementById("store-products-grid");
+      if (!db || !id) { hdr.textContent = "المتجر غير متاح."; return; }
+      const [{ data: m }, { data: prods }] = await Promise.all([
+        db.from("provider_profiles").select("*").eq("id", id).eq("verification_status", "approved").maybeSingle(),
+        db.from("products").select("*, product_images(*), brands(*), provider_profiles(id, business_name)").eq("merchant_id", id).eq("is_published", true).eq("approval_status", "approved").eq("is_demo", false),
+      ]);
+      if (!m) { hdr.textContent = "هذا المتجر غير موجود أو غير معتمد بعد."; return; }
+      hdr.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <div>
+            <h1 style="margin:0;">🏪 ${window.escHtml(m.business_name)}</h1>
+            <div style="font-size:13px;color:#64748b;margin-top:4px;">📍 ${window.escHtml(m.governorate)} - ${window.escHtml(m.city)} • ${window.escHtml(m.working_hours || "")}</div>
+            ${m.description_ar ? `<p style="margin:8px 0 0;font-size:14px;color:#475569;">${window.escHtml(m.description_ar)}</p>` : ""}
+          </div>
+          <span class="status-pill" style="background:#059669;">✓ تاجر معتمد • ★ ${Number(m.rating_avg || 0).toFixed(1)}</span>
+        </div>`;
+      if (!prods || !prods.length) {
+        grid.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;color:#64748b;">لا توجد منتجات مضافة من هذا التاجر بعد.</div>`;
+      } else if (window.renderCarakProductCard) {
+        grid.innerHTML = prods.map((p) => window.renderCarakProductCard(p, window.carakLayout.getLocale())).join("");
+      }
+    });
+  </script>
+</body>
+</html>

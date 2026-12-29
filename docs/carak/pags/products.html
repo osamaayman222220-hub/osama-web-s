@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>متجر قطع الغيار | CARAK – كارك</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="container two-col-layout">
+    <aside class="card" style="height:fit-content;display:flex;flex-direction:column;gap:12px;">
+      <h2 style="margin:0;font-size:18px;">🔍 تصفية النتائج</h2>
+      <input type="text" id="f-q" class="form-control" placeholder="اسم القطعة...">
+      <input type="text" id="f-part" class="form-control" placeholder="رقم القطعة (Part Number)">
+      <select id="f-category" class="form-control"><option value="">كل الأقسام</option></select>
+      <select id="f-car-brand" class="form-control"><option value="">ماركة السيارة</option></select>
+      <select id="f-car-model" class="form-control"><option value="">موديل السيارة</option></select>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <input type="number" id="f-year" class="form-control" placeholder="سنة الصنع" min="1980" max="2030">
+        <input type="text" id="f-engine" class="form-control" placeholder="المحرك (1600cc)">
+      </div>
+      <select id="f-brand" class="form-control"><option value="">الشركة المصنعة</option></select>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <input type="number" id="f-min-price" class="form-control" placeholder="أقل سعر" min="0">
+        <input type="number" id="f-max-price" class="form-control" placeholder="أعلى سعر" min="0">
+      </div>
+      <select id="f-condition" class="form-control">
+        <option value="">الحالة (الكل)</option>
+        <option value="new">جديد</option>
+        <option value="used">مستعمل</option>
+      </select>
+      <select id="f-sort" class="form-control">
+        <option value="newest">الأحدث</option>
+        <option value="price_asc">السعر: الأقل أولاً</option>
+        <option value="price_desc">السعر: الأعلى أولاً</option>
+        <option value="best">الأكثر مبيعاً</option>
+      </select>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;">
+        <input type="checkbox" id="f-deals"> العروض والخصومات فقط
+      </label>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#dc2626;">
+        <input type="checkbox" id="f-my-car"> متوافق مع سيارتي المحفوظة
+      </label>
+    </aside>
+
+    <section>
+      <div id="ad-slot-shop"></div>
+      <div class="section-head">
+        <h1 class="section-title">متجر قطع الغيار</h1>
+        <span id="shop-count" style="font-size:13px;color:#64748b;font-weight:700;"></span>
+      </div>
+      <div id="shop-products-grid" class="products-grid" style="grid-template-columns:repeat(3,1fr);"></div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/products.js"></script>
+</body>
+</html>

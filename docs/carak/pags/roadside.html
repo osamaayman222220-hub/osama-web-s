@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الإنقاذ والمساعدة على الطريق | CARAK – كارك</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main id="roadside-page" class="container section">
+    <div style="margin-bottom:24px;">
+      <h1 class="section-title">🚨 الإنقاذ والمساعدة على الطريق</h1>
+      <p style="color:#64748b;font-size:14px;margin:6px 0 0;">اطلب ونش أو مساعدة طارئة ليصل طلبك فوراً لمزودي الخدمة المعتمدين في منطقتك.</p>
+    </div>
+
+    <div class="two-col-layout" style="grid-template-columns:1fr 1fr;padding:0;">
+      <div class="card">
+        <h2 style="margin-top:0;font-size:18px;">إرسال طلب إنقاذ جديد</h2>
+        <div id="rs-msg" class="alert" style="display:none;"></div>
+        <form id="roadside-form" style="display:flex;flex-direction:column;gap:12px;">
+          <div>
+            <label style="font-size:12px;font-weight:700;color:#475569;">نوع الخدمة المطلوبة *</label>
+            <select id="rs-type" required class="form-control">
+              <option value="tow_truck">طلب ونش إنقاذ</option>
+              <option value="car_transport">نقل سيارة</option>
+              <option value="tire_change">تغيير / إصلاح إطار</option>
+              <option value="battery_jump">شحن / توصيل بطارية</option>
+              <option value="fuel_delivery">توصيل وقود</option>
+              <option value="emergency">مساعدة في عطل طارئ</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:700;color:#475569;">المحافظة *</label>
+            <select id="rs-gov" required class="form-control">
+              <option value="القاهرة">القاهرة</option>
+              <option value="الجيزة">الجيزة</option>
+              <option value="الإسكندرية">الإسكندرية</option>
+              <option value="القليوبية">القليوبية</option>
+              <option value="الدقهلية">الدقهلية</option>
+              <option value="الشرقية">الشرقية</option>
+              <option value="السويس">السويس</option>
+              <option value="الإسماعيلية">الإسماعيلية</option>
+              <option value="مطروح">مطروح</option>
+              <option value="أخرى">محافظة أخرى</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:700;color:#475569;">الموقع بالتفصيل *</label>
+            <div style="display:flex;gap:8px;">
+              <input type="text" id="rs-location" required class="form-control" placeholder="مثال: طريق السويس قبل مدينتي بـ 2 كم">
+              <button type="button" id="rs-gps-btn" class="btn btn-outline btn-sm" style="white-space:nowrap;">📍 تحديد GPS</button>
+            </div>
+            <input type="hidden" id="rs-lat">
+            <input type="hidden" id="rs-lng">
+            <small id="rs-gps-status" style="color:#64748b;font-size:11px;"></small>
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:700;color:#475569;">السيارة (الماركة والموديل والسنة) *</label>
+            <input type="text" id="rs-car" required class="form-control" placeholder="مثال: هيونداي إلنترا 2020">
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:700;color:#475569;">رقم الموبايل للتواصل *</label>
+            <input type="tel" id="rs-phone" required class="form-control" placeholder="01XXXXXXXXX" dir="ltr">
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:700;color:#475569;">وصف المشكلة *</label>
+            <textarea id="rs-desc" required rows="3" class="form-control" placeholder="طبيعة العطل..."></textarea>
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:700;color:#475569;">صور المشكلة (اختياري)</label>
+            <input type="file" id="rs-photos" multiple accept="image/png,image/jpeg,image/webp" class="form-control">
+          </div>
+          <button type="submit" class="btn btn-primary">🚨 إرسال طلب الإنقاذ</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-top:0;font-size:18px;">طلباتي السابقة والحالية</h2>
+        <div id="rs-requests-list" style="display:flex;flex-direction:column;gap:12px;">
+          <p style="font-size:13px;color:#64748b;">سجل الدخول لعرض ومتابعة طلباتك.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/roadside.js"></script>
+</body>
+</html>

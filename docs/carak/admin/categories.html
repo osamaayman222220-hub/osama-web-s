@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إدارة الأقسام | CARAK Admin</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+  <div id="admin-categories-page" class="admin-shell">
+    <aside id="admin-sidebar" class="admin-sidebar"></aside>
+    <main class="admin-main">
+      <div class="admin-topbar"><h1>إدارة الأقسام</h1></div>
+      <form id="add-cat-form" class="card form-grid">
+        <input id="ac-ar" required class="form-control" placeholder="اسم القسم بالعربية">
+        <input id="ac-en" required class="form-control" placeholder="Category Name (EN)">
+        <input id="ac-order" type="number" class="form-control" value="1" placeholder="الترتيب">
+        <button type="submit" class="btn btn-primary" style="width:fit-content;">+ إضافة قسم</button>
+      </form>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>الترتيب</th><th>الاسم بالعربية</th><th>الاسم بالإنجليزية</th><th>حذف</th></tr></thead>
+          <tbody id="admin-cats-body"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إنشاء حساب | CARAK – كارك</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="container" style="max-width:680px;margin:48px auto;">
+    <div class="card" style="padding:36px;">
+      <div style="text-align:center;margin-bottom:24px;">
+        <div style="font-size:38px;font-weight:900;color:#0b172a;">CARAK <span style="color:#dc2626;">– كارك</span></div>
+        <h1 style="margin:8px 0 4px;font-size:22px;">إنشاء حساب جديد</h1>
+        <p style="color:#64748b;font-size:13px;margin:0;">اختر نوع الحساب المناسب وسجّل مباشرة</p>
+      </div>
+
+      <!-- Account Type Tabs -->
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px;">
+        <button type="button" class="btn btn-primary reg-type-btn" data-type="customer">🛒 عميل</button>
+        <button type="button" class="btn btn-outline reg-type-btn" data-type="technician">🔧 فني صيانة</button>
+        <button type="button" class="btn btn-outline reg-type-btn" data-type="workshop">🏭 مركز / ورشة</button>
+      </div>
+
+      <div id="auth-error" class="alert alert-error" style="display:none;"></div>
+      <div id="auth-success" class="alert alert-success" style="display:none;"></div>
+
+      <form id="register-form" style="display:flex;flex-direction:column;gap:14px;">
+        <input type="hidden" id="reg-account-type" value="customer">
+
+        <!-- Common Account Credentials -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div>
+            <label id="lbl-reg-name" style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">الاسم بالكامل *</label>
+            <input type="text" id="reg-name" required class="form-control" placeholder="الاسم">
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">رقم الموبايل *</label>
+            <input type="tel" id="reg-phone" required class="form-control" placeholder="01XXXXXXXXX" dir="ltr">
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">البريد الإلكتروني *</label>
+            <input type="email" id="reg-email" required class="form-control" placeholder="example@email.com" dir="ltr">
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">كلمة المرور * (6 أحرف+)</label>
+            <input type="password" id="reg-password" required minlength="6" class="form-control" placeholder="••••••••">
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">المحافظة *</label>
+            <input type="text" id="reg-gov" required class="form-control" value="القاهرة" placeholder="القاهرة">
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">المدينة / المنطقة *</label>
+            <input type="text" id="reg-city" required class="form-control" placeholder="مدينة نصر">
+          </div>
+        </div>
+
+        <div>
+          <label id="lbl-reg-avatar" style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">الصورة الشخصية / الشعار (اختياري)</label>
+          <input type="file" id="reg-avatar" accept="image/png,image/jpeg,image/webp" class="form-control">
+        </div>
+
+        <!-- Customer Specific -->
+        <div id="reg-customer-fields">
+          <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">العنوان التفصيلي</label>
+          <input type="text" id="reg-address" class="form-control" placeholder="الشارع، رقم العقار">
+        </div>
+
+        <!-- Technician Specific -->
+        <div id="reg-tech-fields" style="display:none;flex-direction:column;gap:12px;padding:14px;background:#f8fafc;border-radius:12px;border:1px solid #e2e8f0;">
+          <strong style="font-size:14px;color:#0b172a;">بيانات فني الصيانة (تُراجع من الإدارة قبل الاعتماد)</strong>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <input type="text" id="tech-specialties" class="form-control" placeholder="التخصصات (ميكانيكا، كهرباء، تكييف...)">
+            <input type="number" id="tech-exp" min="0" max="60" class="form-control" placeholder="سنوات الخبرة">
+            <input type="text" id="tech-areas" class="form-control" placeholder="نطاق العمل (مثال: القاهرة والجيزة)">
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;">
+              <input type="checkbox" id="tech-home-srv"> يقدم خدمة منزلية / متنقلة
+            </label>
+          </div>
+          <textarea id="tech-bio" rows="2" class="form-control" placeholder="وصف مختصر عن خبراتك..."></textarea>
+          <div>
+            <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">صور الشهادات أو إثبات الخبرة (اختياري)</label>
+            <input type="file" id="tech-certs" accept="image/*,.pdf" class="form-control">
+          </div>
+        </div>
+
+        <!-- Workshop Specific -->
+        <div id="reg-workshop-fields" style="display:none;flex-direction:column;gap:12px;padding:14px;background:#f8fafc;border-radius:12px;border:1px solid #e2e8f0;">
+          <strong style="font-size:14px;color:#0b172a;">بيانات مركز الصيانة / الورشة (تُراجع من الإدارة قبل الاعتماد)</strong>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <input type="text" id="ws-name" class="form-control" placeholder="اسم الورشة / المركز">
+            <input type="text" id="ws-manager" class="form-control" placeholder="اسم المسؤول">
+            <input type="text" id="ws-hours" class="form-control" placeholder="مواعيد العمل (مثال: 9 ص - 9 م)">
+            <input type="text" id="ws-services" class="form-control" placeholder="الخدمات المتاحة (سمكرة، ميكانيكا، عفشة...)">
+          </div>
+          <input type="text" id="ws-address" class="form-control" placeholder="العنوان التفصيلي للورشة">
+          <textarea id="ws-desc" rows="2" class="form-control" placeholder="وصف المركز وإمكانياته..."></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;font-size:16px;padding:14px;">إنشاء الحساب الآن ✓</button>
+      </form>
+
+      <p style="text-align:center;font-size:13px;margin-top:16px;color:#64748b;">
+        لديك حساب بالفعل؟ <a href="login.html" style="color:#dc2626;font-weight:700;">تسجيل الدخول</a>
+      </p>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

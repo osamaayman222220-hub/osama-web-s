@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>باقات الاشتراك للشركاء | CARAK – كارك</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main id="subscriptions-page" class="container section">
+    <div class="card" style="background:linear-gradient(135deg,#0b172a,#1b3158);color:#fff;margin-bottom:24px;">
+      <h1 style="margin:0;">💎 باقات الاشتراك للتجار والورش ومقدمي الخدمات</h1>
+      <p style="color:#cbd5e1;margin:6px 0 0;">قارن الباقات واختر الأنسب لنشاطك. يتم تفعيل الباقات المدفوعة بعد مراجعة إيصال التحويل من الإدارة.</p>
+    </div>
+
+    <div id="plans-grid" class="services-grid" style="margin-bottom:28px;"></div>
+
+    <div id="sub-checkout-box" class="card" style="display:none;max-width:600px;margin:0 auto;">
+      <h2 id="sub-plan-title" style="margin-top:0;">طلب اشتراك</h2>
+      <div id="sub-msg" class="alert" style="display:none;"></div>
+      <div id="sub-transfer-info" class="alert alert-warn" style="font-size:13px;"></div>
+      <form id="sub-form" style="display:flex;flex-direction:column;gap:12px;">
+        <select id="sub-method" class="form-control">
+          <option value="vodafone_cash">Vodafone Cash</option>
+          <option value="instapay">InstaPay</option>
+        </select>
+        <input type="text" id="sub-ref" class="form-control" placeholder="رقم العملية المرجعي">
+        <label style="font-size:12px;font-weight:700;">صورة إيصال التحويل *</label>
+        <input type="file" id="sub-proof" required accept="image/png,image/jpeg,image/webp" class="form-control">
+        <button type="submit" class="btn btn-primary">إرسال طلب الاشتراك للمراجعة</button>
+      </form>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/subscriptions.js"></script>
+</body>
+</html>

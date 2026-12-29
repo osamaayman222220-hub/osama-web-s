@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تفاصيل القطعة | CARAK – كارك</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="container section" style="display:flex;flex-direction:column;gap:28px;">
+    <div id="product-detail-container"></div>
+    <section id="product-reviews-section" class="card">
+      <h2 style="margin-top:0;">التقييمات والمراجعات</h2>
+      <div id="verified-review-form-wrap"></div>
+      <div id="product-reviews-list"></div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/reviews.js"></script>
+  <script src="js/products.js"></script>
+</body>
+</html>

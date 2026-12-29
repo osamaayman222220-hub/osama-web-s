@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>البحث عن قطعة غيار بالصورة | CARAK – كارك</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main id="part-search-page" class="container section">
+    <div class="card" style="background:linear-gradient(135deg,#0b172a,#1b3158);color:#fff;margin-bottom:24px;">
+      <h1 style="margin:0;">📷 البحث عن قطعة الغيار بالصورة وعروض التجار</h1>
+      <p style="color:#cbd5e1;margin:6px 0 0;">صوّر القطعة أو ارفع صورتها واختر سيارتك، وسيقوم التجار المعتمدون بإرسال عروض الأسعار والضمان والتوصيل للمقارنة.</p>
+    </div>
+
+    <div class="two-col-layout" style="grid-template-columns:1fr 1fr;padding:0;">
+      <div class="card">
+        <h2 style="margin-top:0;font-size:18px;">إرسال طلب قطعة بالصورة</h2>
+        <div id="ps-msg" class="alert" style="display:none;"></div>
+        <form id="part-photo-form" style="display:flex;flex-direction:column;gap:12px;">
+          <div>
+            <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">صورة القطعة (كاميرا أو ملف) *</label>
+            <input type="file" id="ps-photo" required accept="image/png,image/jpeg,image/webp" capture="environment" class="form-control">
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">تسجيل صوتي اختياري (MP3 / M4A / WAV / OGG)</label>
+            <input type="file" id="ps-audio" accept="audio/*" class="form-control">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <input type="text" id="ps-gov" class="form-control" placeholder="المحافظة (مثال: القاهرة)">
+            <input type="text" id="ps-city" class="form-control" placeholder="المدينة / المنطقة">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <select id="ps-brand" class="form-control"><option value="">ماركة السيارة</option></select>
+            <select id="ps-model" class="form-control"><option value="">موديل السيارة</option></select>
+          </div>
+          <input type="number" id="ps-year" class="form-control" placeholder="سنة الصنع (مثال: 2020)" min="1975" max="2030">
+          <textarea id="ps-desc" rows="3" class="form-control" placeholder="وصف اختياري للقطعة أو رقم القطعة إن وجد..."></textarea>
+          <button type="submit" class="btn btn-primary">📤 إرسال للتجار المعتمدين</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-top:0;font-size:18px;">طلباتي وعروض الأسعار المستلمة</h2>
+        <div id="ps-requests-list" style="display:flex;flex-direction:column;gap:12px;">
+          <p style="font-size:13px;color:#64748b;">سجل الدخول لعرض طلباتك وعروض التجار.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/part-search.js"></script>
+</body>
+</html>

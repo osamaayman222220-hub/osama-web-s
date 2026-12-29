@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>سلة المشتريات | CARAK – كارك</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="container section">
+    <h1 class="section-title" style="margin-bottom:20px;">🛒 سلة المشتريات</h1>
+    <div id="cart-items-list"></div>
+    <div id="cart-summary" class="card" style="max-width:420px;margin-top:20px;display:none;">
+      <div style="display:flex;justify-content:space-between;font-size:18px;font-weight:900;margin-bottom:16px;">
+        <span>المجموع الفرعي:</span>
+        <span id="cart-subtotal" style="color:#dc2626;">0 ج.م</span>
+      </div>
+      <a href="checkout.html" class="btn btn-primary" style="width:100%;">إتمام الطلب والدفع ←</a>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/cart.js"></script>
+</body>
+</html>

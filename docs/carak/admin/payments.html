@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إدارة المدفوعات والمرتجعات | CARAK Admin</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+  <div id="admin-payments-page" class="admin-shell">
+    <aside id="admin-sidebar" class="admin-sidebar"></aside>
+    <main class="admin-main">
+      <div class="admin-topbar"><h1>💳 مراجعة المدفوعات وإثباتات التحويل</h1></div>
+      <div class="card" style="margin-bottom:24px;">
+        <h2 style="margin-top:0;font-size:16px;">المدفوعات والتحويلات (InstaPay / Vodafone Cash / COD)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>رقم الطلب</th><th>الوسيلة</th><th>المبلغ</th><th>المرجع / الإثبات</th><th>الحالة</th><th>المراجعة والاعتماد</th></tr></thead>
+            <tbody id="admin-payments-body"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0;font-size:16px;">↩️ طلبات المرتجع والاسترداد</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>رقم الطلب</th><th>السبب</th><th>المبلغ</th><th>الحالة</th><th>إجراء</th></tr></thead>
+            <tbody id="admin-returns-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/admin.js"></script>
+</body>
+</html>

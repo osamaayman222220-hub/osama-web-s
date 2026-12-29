@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إدارة البانرات والفيديو الرئيسي | CARAK Admin</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+  <div id="admin-banners-page" class="admin-shell">
+    <aside id="admin-sidebar" class="admin-sidebar"></aside>
+    <main class="admin-main">
+      <div class="admin-topbar"><h1>🖼️ إدارة البانرات والفيديو الرئيسي</h1></div>
+
+      <!-- Hero Video / 3D Control -->
+      <div class="card" style="margin-bottom:24px;">
+        <h2 style="margin-top:0;font-size:16px;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:16px;">🎬 إعدادات الواجهة الرئيسية (Hero 3D / Video)</h2>
+        <p style="font-size:13px;color:#64748b;margin:0 0 14px;">
+          الوضع الافتراضي يعرض المشهد ثلاثي الأبعاد التفاعلي (Three.js). يمكنك رفع فيديو MP4/WebM مخصص أو إدخال رابط فيديو ليحل محل المشهد الرئيسي، أو مسحه للعودة للمشهد 3D.
+        </p>
+        <form id="hero-video-form" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div style="grid-column:1/-1;">
+            <label style="font-size:12px;font-weight:700;color:#475569;">رابط فيديو MP4 / WebM (اختياري)</label>
+            <input type="url" id="hv-url" class="form-control" dir="ltr" placeholder="https://.../carak-hero.mp4">
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:700;color:#475569;">أو رفع ملف فيديو مباشر (MP4 / WebM)</label>
+            <input type="file" id="hv-file" accept="video/mp4,video/webm" class="form-control">
+          </div>
+          <div style="display:flex;align-items:flex-end;">
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;cursor:pointer;">
+              <input type="checkbox" id="hv-use-banner"> استخدام أول بانر كخلفية إضافية
+            </label>
+          </div>
+          <div style="grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary">💾 حفظ إعدادات الواجهة</button>
+            <button type="button" id="hv-reset-3d" class="btn btn-outline">🔄 استعادة المشهد ثلاثي الأبعاد (3D)</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Banners Management -->
+      <div class="card" style="margin-bottom:24px;">
+        <h2 style="margin-top:0;font-size:16px;margin-bottom:14px;">➕ إضافة بانر إعلاني</h2>
+        <form id="add-banner-form" class="form-grid">
+          <input id="bn-ar" required class="form-control" placeholder="العنوان بالعربية">
+          <input id="bn-en" required class="form-control" placeholder="Title (EN)">
+          <input id="bn-link" class="form-control" value="products.html" placeholder="الرابط">
+          <input id="bn-file" type="file" accept="image/*" class="form-control" style="grid-column:span 2;">
+          <button type="submit" class="btn btn-primary" style="width:fit-content;">+ إضافة بانر</button>
+        </form>
+      </div>
+
+      <div id="admin-banners-list" style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px;"></div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة التحكم | CARAK – كارك</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+  <div id="admin-dashboard-page" class="admin-shell">
+    <aside id="admin-sidebar" class="admin-sidebar"></aside>
+    <main class="admin-main">
+      <div class="admin-topbar">
+        <h1>لوحة تحكم الإدارة – CARAK</h1>
+        <select id="period-filter" class="form-control" style="width:auto;">
+          <option value="today">اليوم</option>
+          <option value="week">الأسبوع</option>
+          <option value="month" selected>الشهر</option>
+          <option value="year">السنة</option>
+        </select>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card"><div><div class="kpi-label">إجمالي المبيعات</div><div id="kpi-sales" class="kpi-value">0 ج.م</div></div><span>📈</span></div>
+        <div class="kpi-card"><div><div class="kpi-label">الأرباح التقديرية</div><div id="kpi-profit" class="kpi-value">0 ج.م</div></div><span>💰</span></div>
+        <div class="kpi-card"><div><div class="kpi-label">عدد الطلبات</div><div id="kpi-orders" class="kpi-value">0</div></div><span>🛍️</span></div>
+        <div class="kpi-card"><div><div class="kpi-label">الطلبات الجديدة</div><div id="kpi-new-orders" class="kpi-value">0</div></div><span>🕒</span></div>
+        <div class="kpi-card"><div><div class="kpi-label">عدد المنتجات</div><div id="kpi-products" class="kpi-value">0</div></div><span>📦</span></div>
+        <div class="kpi-card"><div><div class="kpi-label">المنتجات النافدة</div><div id="kpi-out" class="kpi-value">0</div></div><span>⚠️</span></div>
+        <div class="kpi-card"><div><div class="kpi-label">عدد العملاء</div><div id="kpi-customers" class="kpi-value">0</div></div><span>👥</span></div>
+        <div class="kpi-card"><div><div class="kpi-label">متوسط قيمة الطلب</div><div id="kpi-avg" class="kpi-value">0 ج.م</div></div><span>📊</span></div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-top:0;">أحدث الطلبات</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>رقم الطلب</th><th>العميل</th><th>الإجمالي</th><th>الحالة</th></tr></thead>
+            <tbody id="latest-orders-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/admin.js"></script>
+</body>
+</html>

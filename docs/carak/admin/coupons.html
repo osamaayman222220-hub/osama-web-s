@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الكوبونات والعروض | CARAK Admin</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+  <div id="admin-coupons-page" class="admin-shell">
+    <aside id="admin-sidebar" class="admin-sidebar"></aside>
+    <main class="admin-main">
+      <div class="admin-topbar"><h1>إدارة الكوبونات والعروض</h1></div>
+      <form id="add-coupon-form" class="card form-grid">
+        <input id="cp-code" required class="form-control" placeholder="كود الكوبون (CARAK10)">
+        <input id="cp-disc" required type="number" class="form-control" placeholder="نسبة الخصم %">
+        <input id="cp-min" type="number" class="form-control" value="500" placeholder="الحد الأدنى للشراء">
+        <button type="submit" class="btn btn-primary" style="width:fit-content;">+ إنشاء كوبون</button>
+      </form>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>الكود</th><th>الخصم</th><th>الحد الأدنى</th><th>حذف</th></tr></thead>
+          <tbody id="admin-coupons-body"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/admin.js"></script>
+</body>
+</html>

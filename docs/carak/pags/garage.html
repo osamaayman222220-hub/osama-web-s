@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CARAK SMART GARAGE – الجراج الذكي | CARAK – كارك</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main id="smart-garage-page" class="container section">
+    <div class="card" style="background:linear-gradient(135deg,#0b172a,#1b3158);color:#fff;margin-bottom:24px;">
+      <h1 style="margin:0;">🚘 CARAK SMART GARAGE – الملف الذكي لسيارتك</h1>
+      <p style="color:#cbd5e1;margin:8px 0 0;">أضف سياراتك، تابع مواعيد تغيير الزيت والفرامل والفلاتر، واحصل على قطع الغيار المتوافقة فوراً.</p>
+    </div>
+
+    <div class="card" style="margin-bottom:24px;">
+      <h2 style="margin-top:0;font-size:18px;">➕ إضافة سيارة إلى الجراج الذكي</h2>
+      <form id="sg-add-car-form" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">
+        <select id="sg-brand" required class="form-control"><option value="">ماركة السيارة</option></select>
+        <select id="sg-model" required class="form-control"><option value="">الموديل</option></select>
+        <input type="number" id="sg-year" required class="form-control" value="2022" min="1975" max="2030" placeholder="سنة الصنع">
+        <input type="text" id="sg-engine" required class="form-control" value="1600cc" placeholder="المحرك">
+        <input type="number" id="sg-mileage" class="form-control" value="0" min="0" placeholder="قراءة العداد (كم)">
+        <input type="text" id="sg-vin" class="form-control" placeholder="رقم الشاسيه (اختياري)" dir="ltr">
+        <input type="date" id="sg-next-date" class="form-control" title="موعد الصيانة القادم">
+        <button type="submit" class="btn btn-primary">حفظ السيارة</button>
+      </form>
+    </div>
+
+    <div id="sg-vehicles-list" style="display:flex;flex-direction:column;gap:20px;"></div>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/garage.js"></script>
+</body>
+</html>

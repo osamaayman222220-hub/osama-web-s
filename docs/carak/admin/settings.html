@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إعدادات الموقع | CARAK Admin</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+  <div id="admin-settings-page" class="admin-shell">
+    <aside id="admin-sidebar" class="admin-sidebar"></aside>
+    <main class="admin-main">
+      <div class="admin-topbar"><h1>إعدادات الموقع</h1></div>
+      <form id="settings-form" class="card" style="max-width:640px;display:flex;flex-direction:column;gap:12px;">
+        <input id="st-name" class="form-control" placeholder="اسم الموقع">
+        <input id="st-phone" class="form-control" placeholder="رقم الهاتف">
+        <input id="st-whatsapp" class="form-control" placeholder="واتساب">
+        <input id="st-email" class="form-control" placeholder="البريد الإلكتروني">
+        <input id="st-addr" class="form-control" placeholder="العنوان">
+        <input id="st-vc" class="form-control" dir="ltr" placeholder="رقم تحويل فودافون كاش (Vodafone Cash)">
+        <input id="st-ip" class="form-control" dir="ltr" placeholder="عنوان InstaPay (مثال: carak@instapay)">
+        <input id="st-benef" class="form-control" placeholder="اسم المستفيد للتحويلات">
+        <textarea id="st-pay-inst" class="form-control" rows="2" placeholder="تعليمات الدفع للعميل"></textarea>
+        <input id="st-comm" type="number" min="0" max="50" step="0.5" class="form-control" placeholder="عمولة قطع الغيار %">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <input id="st-comm-ws" type="number" min="0" max="50" step="0.5" class="form-control" placeholder="عمولة الورش %">
+          <input id="st-comm-srv" type="number" min="0" max="50" step="0.5" class="form-control" placeholder="عمولة الخدمات %">
+          <input id="st-comm-rs" type="number" min="0" max="50" step="0.5" class="form-control" placeholder="عمولة الإنقاذ %">
+          <input id="st-add-fee" type="number" min="0" step="1" class="form-control" placeholder="رسوم إضافية (ج.م)">
+        </div>
+        <textarea id="st-policy" class="form-control" rows="3" placeholder="سياسة الاستبدال والاسترجاع"></textarea>
+        <button type="submit" class="btn btn-primary" style="width:fit-content;">حفظ الإعدادات</button>
+      </form>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/admin.js"></script>
+</body>
+</html>

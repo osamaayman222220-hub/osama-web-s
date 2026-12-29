@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>حسابي | CARAK – كارك</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main id="account-page" class="container section" style="display:flex;flex-direction:column;gap:24px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <h1 class="section-title">حسابي</h1>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a href="favorites.html" class="btn btn-outline btn-sm">❤️ المفضلة</a>
+        <a href="orders.html" class="btn btn-navy btn-sm">📦 سجل الطلبات</a>
+        <button type="button" id="logout-btn" class="btn btn-outline btn-sm" style="color:#dc2626;">تسجيل الخروج</button>
+      </div>
+    </div>
+
+    <!-- Notifications -->
+    <div id="notifications-section" class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2 style="margin-top:0;">🔔 الإشعارات</h2>
+        <button type="button" id="mark-all-read-btn" class="btn btn-outline btn-sm" style="font-size:11px;">تعيين الكل كمقروء</button>
+      </div>
+      <div id="notifications-list"></div>
+    </div>
+
+    <!-- Personal Info -->
+    <div class="card">
+      <h2 style="margin-top:0;">👤 البيانات الشخصية والصورة</h2>
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px;flex-wrap:wrap;">
+        <img id="prof-avatar-img" src="https://ui-avatars.com/api/?name=CARAK&background=0b172a&color=fff" alt="Avatar" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid #e2e8f0;">
+        <div>
+          <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">تغيير الصورة الشخصية</label>
+          <input type="file" id="prof-avatar-input" accept="image/png,image/jpeg,image/webp" class="form-control" style="max-width:280px;">
+        </div>
+      </div>
+      <form id="profile-form" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+        <div>
+          <label style="font-size:12px;font-weight:600;color:#64748b;">البريد الإلكتروني</label>
+          <input type="email" id="prof-email" disabled class="form-control">
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:600;color:#64748b;">الاسم بالكامل</label>
+          <input type="text" id="prof-name" required class="form-control" placeholder="الاسم بالكامل">
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:600;color:#64748b;">رقم الموبايل</label>
+          <input type="tel" id="prof-phone" class="form-control" placeholder="رقم الموبايل" dir="ltr">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:fit-content;">حفظ التعديلات</button>
+      </form>
+    </div>
+
+    <!-- Addresses -->
+    <div class="card">
+      <h2 style="margin-top:0;">📍 عناوين التوصيل</h2>
+      <form id="add-address-form" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;">
+        <div>
+          <label style="font-size:12px;font-weight:600;color:#64748b;">اسم العنوان (مثال: المنزل)</label>
+          <input type="text" id="addr-label" required class="form-control" placeholder="المنزل / العمل">
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:600;color:#64748b;">المحافظة</label>
+          <select id="addr-gov" required class="form-control">
+            <option value="">اختر المحافظة</option>
+            <option value="القاهرة">القاهرة</option>
+            <option value="الجيزة">الجيزة</option>
+            <option value="الإسكندرية">الإسكندرية</option>
+            <option value="الشرقية">الشرقية</option>
+            <option value="الدقهلية">الدقهلية</option>
+            <option value="القليوبية">القليوبية</option>
+            <option value="المنوفية">المنوفية</option>
+            <option value="الغربية">الغربية</option>
+            <option value="كفر الشيخ">كفر الشيخ</option>
+            <option value="البحيرة">البحيرة</option>
+            <option value="المنيا">المنيا</option>
+            <option value="بني سويف">بني سويف</option>
+            <option value="الفيوم">الفيوم</option>
+            <option value="أسيوط">أسيوط</option>
+            <option value="سوهاج">سوهاج</option>
+            <option value="قنا">قنا</option>
+            <option value="الأقصر">الأقصر</option>
+            <option value="أسوان">أسوان</option>
+            <option value="البحر الأحمر">البحر الأحمر</option>
+            <option value="دمياط">دمياط</option>
+            <option value="بورسعيد">بورسعيد</option>
+            <option value="الإسماعيلية">الإسماعيلية</option>
+            <option value="السويس">السويس</option>
+            <option value="شمال سيناء">شمال سيناء</option>
+            <option value="جنوب سيناء">جنوب سيناء</option>
+            <option value="مطروح">مطروح</option>
+            <option value="الوادي الجديد">الوادي الجديد</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:600;color:#64748b;">المدينة / المنطقة</label>
+          <input type="text" id="addr-city" required class="form-control" placeholder="مدينة نصر">
+        </div>
+        <div style="grid-column:1/3;">
+          <label style="font-size:12px;font-weight:600;color:#64748b;">العنوان التفصيلي</label>
+          <input type="text" id="addr-street" required class="form-control" placeholder="رقم المبنى، الشارع، الحي">
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:600;color:#64748b;">الرمز البريدي (اختياري)</label>
+          <input type="text" id="addr-zip" class="form-control" placeholder="11511" dir="ltr">
+        </div>
+        <button type="submit" class="btn btn-navy btn-sm" style="width:fit-content;align-self:end;">+ إضافة عنوان</button>
+      </form>
+      <div id="saved-addresses-list" style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;"></div>
+    </div>
+
+    <!-- My Cars -->
+    <div id="cars" class="card">
+      <h2 style="margin-top:0;">🚗 سياراتي المحفوظة</h2>
+      <form id="add-car-form" style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px;">
+        <select id="car-brand-select" required class="form-control"><option value="">ماركة السيارة</option></select>
+        <select id="car-model-select" required class="form-control"><option value="">الموديل</option></select>
+        <input type="number" id="car-year-input" class="form-control" value="2022" min="1980" max="2027">
+        <input type="text" id="car-engine-input" class="form-control" value="1600cc" placeholder="المحرك">
+        <button type="submit" class="btn btn-navy btn-sm">+ إضافة سيارة</button>
+      </form>
+      <div id="saved-cars-list" style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;"></div>
+    </div>
+
+    <!-- Service Bookings -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2 style="margin:0;">🔧 طلبات الصيانة والخدمات</h2>
+        <a href="services.html" class="btn btn-outline btn-sm">+ حجز خدمة جديدة</a>
+      </div>
+      <div id="account-bookings-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </div>
+
+    <!-- Change Password -->
+    <div class="card">
+      <h2 style="margin-top:0;">🔒 تغيير كلمة المرور</h2>
+      <form id="change-password-form" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+        <div>
+          <label style="font-size:12px;font-weight:600;color:#64748b;">كلمة المرور الجديدة</label>
+          <input type="password" id="new-password" required class="form-control" minlength="6" placeholder="6 أحرف على الأقل">
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:600;color:#64748b;">تأكيد كلمة المرور</label>
+          <input type="password" id="confirm-password" required class="form-control" placeholder="أعد إدخال كلمة المرور">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:fit-content;align-self:end;">تغيير كلمة المرور</button>
+      </form>
+      <div id="pw-msg" class="alert" style="display:none;margin-top:10px;"></div>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

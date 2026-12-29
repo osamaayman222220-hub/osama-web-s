@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إدارة الاشتراكات والباقات | CARAK Admin</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+  <div id="admin-subscriptions-page" class="admin-shell">
+    <aside id="admin-sidebar" class="admin-sidebar"></aside>
+    <main class="admin-main">
+      <div class="admin-topbar"><h1>💎 إدارة الباقات واشتراكات الشركاء</h1></div>
+      <div class="card" style="margin-bottom:20px;">
+        <h2 style="margin-top:0;font-size:16px;">الباقات الحالية (تعديل الأسعار والحدود)</h2>
+        <div id="admin-plans-list" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;"></div>
+      </div>
+      <div class="card" style="margin-bottom:20px;">
+        <h2 style="margin-top:0;font-size:16px;">طلبات اشتراك الشركاء ومراجعة التحويلات</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>الشريك</th><th>الباقة</th><th>المبلغ</th><th>المرجع / الإثبات</th><th>الحالة</th><th>إجراء</th></tr></thead>
+            <tbody id="admin-subs-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-top:0;font-size:16px;">💎 عضويات العملاء (CARAK Membership)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>العميل</th><th>الباقة</th><th>الدورة</th><th>المبلغ</th><th>الحالة</th><th>إجراء</th></tr></thead>
+            <tbody id="admin-mems-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/admin.js"></script>
+</body>
+</html>

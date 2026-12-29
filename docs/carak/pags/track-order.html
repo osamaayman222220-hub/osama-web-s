@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تتبع الطلب | CARAK – كارك</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="container section" style="max-width:720px;">
+    <h1 class="section-title" style="margin-bottom:18px;">🚚 تتبع حالة الطلب</h1>
+    <div class="card" style="margin-bottom:20px;">
+      <form id="track-form" style="display:flex;gap:10px;flex-wrap:wrap;">
+        <input type="text" id="track-order-num" required class="form-control" style="flex:1;" placeholder="أدخل رقم الطلب (مثال: CRK-20261204-...)" dir="ltr">
+        <button type="submit" class="btn btn-primary">تتبع الآن</button>
+      </form>
+    </div>
+    <div id="track-result"></div>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      const db = window.carakDb;
+      const tr = window.CARAK_I18N[window.carakLayout.getLocale()];
+      const resBox = document.getElementById("track-result");
+
+      document.getElementById("track-form")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!db) { resBox.innerHTML = `<div class="alert alert-warn">قاعدة البيانات غير مربوطة بعد.</div>`; return; }
+        const user = await window.getCurrentUser();
+        if (!user) { window.location.href = "login.html?redirect=track-order.html"; return; }
+
+        const num = document.getElementById("track-order-num").value.trim();
+        resBox.innerHTML = `<div class="card">جاري البحث...</div>`;
+        const { data: o } = await db
+          .from("orders")
+          .select("*, order_status_history(*)")
+          .eq("order_number", num)
+          .eq("user_id", user.id)
+          .maybeSingle();
+
+        if (!o) {
+          resBox.innerHTML = `<div class="alert alert-error">لم يتم العثور على طلب بهذا الرقم في حسابك.</div>`;
+          return;
+        }
+        const history = (o.order_status_history || []).sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+        resBox.innerHTML = `
+          <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <strong style="font-size:18px;">${window.escHtml(o.order_number)}</strong>
+              <div style="display:flex;gap:8px;">
+                <span class="status-pill">${tr.orderStatuses[o.status] || o.status}</span>
+                <span class="status-pill" style="background:#0284c7;">${tr.paymentStatuses[o.payment_status] || o.payment_status}</span>
+              </div>
+            </div>
+            ${o.tracking_number ? `<div>رقم تتبع الشحنة: <strong>${window.escHtml(o.tracking_number)}</strong></div>` : ""}
+            <div>الإجمالي: <strong style="color:#dc2626;">${Number(o.total_egp).toLocaleString()} ${tr.currency}</strong></div>
+            <div>
+              <strong>سجل التحديثات:</strong>
+              <ul style="margin:8px 0 0;padding-inline-start:20px;font-size:13px;color:#475569;">
+                ${history.map((h) => `<li>${tr.orderStatuses[h.new_status] || h.new_status} — ${new Date(h.created_at).toLocaleString("ar-EG")}</li>`).join("") || "<li>تم تسجيل الطلب</li>"}
+              </ul>
+            </div>
+          </div>`;
+      });
+    });
+  </script>
+</body>
+</html>

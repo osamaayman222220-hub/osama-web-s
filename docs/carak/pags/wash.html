@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CARAK Wash – غسيل والعناية بالسيارات | CARAK – كارك</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main id="wash-page" class="container section">
+    <div class="card" style="background:linear-gradient(135deg,#0b172a,#0284c7);color:#fff;margin-bottom:24px;">
+      <h1 style="margin:0;">🚿 CARAK Wash – خدمات غسيل والعناية بالسيارات</h1>
+      <p style="color:#e0f2fe;margin:6px 0 0;">احجز غسيل سيارتك في المغسلة أو اطلب فريق الغسيل المتنقل حتى منزلك.</p>
+    </div>
+
+    <div class="two-col-layout" style="grid-template-columns:1fr 1fr;padding:0;">
+      <div class="card">
+        <h2 style="margin-top:0;font-size:18px;">حجز خدمة غسيل</h2>
+        <div id="wash-msg" class="alert" style="display:none;"></div>
+        <form id="wash-form" style="display:flex;flex-direction:column;gap:12px;">
+          <select id="ws-type" required class="form-control">
+            <option value="غسيل خارجي">غسيل خارجي</option>
+            <option value="غسيل داخلي">غسيل داخلي</option>
+            <option value="غسيل شامل">غسيل شامل (داخلي + خارجي)</option>
+            <option value="تنظيف المقاعد">تنظيف المقاعد والفرش</option>
+            <option value="تنظيف وتلميع">تنظيف وتلميع السيارة</option>
+            <option value="تنظيف المحرك">تنظيف المحرك</option>
+            <option value="تنظيف بالبخار">تنظيف وتعقيم بالبخار</option>
+            <option value="العناية بالسيارة">خدمات العناية بالسيارة</option>
+          </select>
+          <select id="ws-mode" required class="form-control">
+            <option value="workshop">الذهاب إلى المغسلة</option>
+            <option value="home">المغسلة تأتي إلى منزل العميل</option>
+          </select>
+          <select id="ws-provider" class="form-control"><option value="">اختيار المغسلة المعتمدة (اختياري)</option></select>
+          <input id="ws-car" required class="form-control" placeholder="نوع السيارة (مثال: سيدان - تويوتا كورولا)">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <input id="ws-date" type="date" required class="form-control">
+            <input id="ws-time" type="time" required class="form-control" value="11:00">
+          </div>
+          <input id="ws-gov" required class="form-control" value="القاهرة" placeholder="المحافظة">
+          <input id="ws-addr" required class="form-control" placeholder="العنوان بالتفصيل">
+          <input id="ws-phone" type="tel" required class="form-control" placeholder="رقم الموبايل" dir="ltr">
+          <button type="submit" class="btn btn-primary">🚿 تأكيد حجز الغسيل</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-top:0;font-size:18px;">المغاسل المعتمدة المتاحة</h2>
+        <div id="wash-providers-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/wash.js"></script>
+</body>
+</html>

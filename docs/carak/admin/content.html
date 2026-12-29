@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إدارة المحتوى والأسئلة الشائعة | CARAK Admin</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+  <div id="admin-content-page" class="admin-shell">
+    <aside id="admin-sidebar" class="admin-sidebar"></aside>
+    <main class="admin-main">
+      <div class="admin-topbar"><h1>📝 إدارة المحتوى والأسئلة الشائعة</h1></div>
+      <div class="card" style="margin-bottom:24px;">
+        <h2 style="margin-top:0;font-size:16px;">إضافة سؤال شائع (FAQ)</h2>
+        <form id="add-faq-form" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <input id="fq-qar" required class="form-control" placeholder="السؤال (عربي)">
+          <input id="fq-qen" required class="form-control" placeholder="Question (EN)">
+          <textarea id="fq-aar" required class="form-control" placeholder="الإجابة (عربي)"></textarea>
+          <textarea id="fq-aen" required class="form-control" placeholder="Answer (EN)"></textarea>
+          <button type="submit" class="btn btn-primary" style="width:fit-content;">+ إضافة سؤال</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0;font-size:16px;">الأسئلة الشائعة الحالية</h2>
+        <div id="admin-faqs-list"></div>
+      </div>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/admin.js"></script>
+</body>
+</html>

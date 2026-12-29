@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الأسئلة الشائعة والشروط | CARAK – كارك</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <header id="site-header"></header>
+  <main class="container section" style="display:flex;flex-direction:column;gap:24px;">
+    <h1 class="section-title">❓ الأسئلة الشائعة والشروط والأحكام</h1>
+    <div id="faq-list" class="card" style="display:flex;flex-direction:column;gap:12px;"></div>
+    <div id="cms-pages-list" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;"></div>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      const db = window.carakDb;
+      const locale = window.carakLayout.getLocale();
+      if (!db) return;
+      const [{ data: faqs }, { data: pages }] = await Promise.all([
+        db.from("faqs").select("*").eq("is_active", true).order("sort_order"),
+        db.from("cms_pages").select("*").eq("is_published", true),
+      ]);
+      document.getElementById("faq-list").innerHTML = (faqs || []).map((f) => `
+        <div style="border-bottom:1px solid #e2e8f0;padding-bottom:10px;">
+          <strong>${window.escHtml(locale === "ar" ? f.question_ar : f.question_en)}</strong>
+          <p style="margin:6px 0 0;font-size:13px;color:#475569;">${window.escHtml(locale === "ar" ? f.answer_ar : f.answer_en)}</p>
+        </div>`).join("") || "<p>لا توجد أسئلة مضافة بعد.</p>";
+      document.getElementById("cms-pages-list").innerHTML = (pages || []).map((p) => `
+        <div class="card">
+          <h2 style="margin-top:0;font-size:18px;">${window.escHtml(locale === "ar" ? p.title_ar : p.title_en)}</h2>
+          <p style="font-size:13px;color:#475569;line-height:1.8;">${window.escHtml(locale === "ar" ? p.body_ar : p.body_en)}</p>
+        </div>`).join("");
+    });
+  </script>
+</body>
+</html>

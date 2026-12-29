@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CARAK Mobile Services – الخدمات المتنقلة عند المنزل | CARAK – كارك</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main id="mobile-services-page" class="container section">
+    <div class="card" style="background:linear-gradient(135deg,#0b172a,#dc2626);color:#fff;margin-bottom:24px;">
+      <h1 style="margin:0;">🚐 CARAK Mobile Services – خدمات السيارات عند المنزل</h1>
+      <p style="color:#fee2e2;margin:6px 0 0;">بطارية، إطارات، تغيير زيت، فحص مبدئي، كهرباء، وطلب ونش في موقعك.</p>
+    </div>
+
+    <div class="two-col-layout" style="grid-template-columns:1fr 1fr;padding:0;">
+      <form id="mob-form" class="card" style="display:flex;flex-direction:column;gap:12px;">
+        <h2 style="margin:0;font-size:18px;">طلب خدمة متنقلة</h2>
+        <div id="mob-msg" class="alert" style="display:none;"></div>
+        <select id="mob-type" required class="form-control">
+          <option value="تغيير البطارية">تغيير البطارية</option>
+          <option value="شحن البطارية">شحن البطارية</option>
+          <option value="تغيير الإطارات">تغيير الإطارات</option>
+          <option value="إصلاح الإطارات">إصلاح الإطارات</option>
+          <option value="تغيير الزيت">تغيير الزيت عند المنزل</option>
+          <option value="الفحص المبدئي للسيارة">الفحص المبدئي للسيارة</option>
+          <option value="خدمات الكهرباء">خدمات الكهرباء المتنقلة</option>
+          <option value="خدمات الطوارئ / ونش">خدمات الطوارئ وطلب ونش</option>
+        </select>
+        <input id="mob-car" required class="form-control" placeholder="بيانات السيارة (الماركة / الموديل / السنة)">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <input id="mob-date" type="date" required class="form-control">
+          <input id="mob-time" type="time" required class="form-control" value="13:00">
+        </div>
+        <input id="mob-gov" required class="form-control" value="القاهرة" placeholder="المحافظة">
+        <div style="display:flex;gap:8px;">
+          <input id="mob-addr" required class="form-control" placeholder="العنوان أو الموقع بالتفصيل">
+          <button type="button" id="mob-gps-btn" class="btn btn-outline btn-sm" style="white-space:nowrap;">📍 GPS</button>
+        </div>
+        <input id="mob-phone" type="tel" required class="form-control" placeholder="رقم الموبايل" dir="ltr">
+        <textarea id="mob-notes" rows="2" class="form-control" placeholder="تفاصيل إضافية..."></textarea>
+        <button type="submit" class="btn btn-primary">🚐 إرسال طلب الخدمة المتنقلة</button>
+      </form>
+
+      <div class="card">
+        <h2 style="margin-top:0;font-size:18px;">متابعة طلبات الخدمات المتنقلة</h2>
+        <div id="mob-list" style="display:flex;flex-direction:column;gap:10px;">
+          <p style="font-size:13px;color:#64748b;">سجل الدخول لعرض ومتابعة طلباتك.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/mobile-services.js"></script>
+</body>
+</html>

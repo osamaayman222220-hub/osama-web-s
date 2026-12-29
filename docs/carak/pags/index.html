@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CARAK – كارك | منصة خدمات وقطع غيار السيارات في مصر</title>
+  <meta name="description" content="CARAK – كارك: منصة مصرية متكاملة لخدمات السيارات، الصيانة، تغيير الزيت، المغسلة، قطع الغيار، والطوارئ.">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main id="home-page">
+    <!-- Clean, Focused Mobile-First Hero Section -->
+    <section class="hero3d-section" id="hero3d">
+      <canvas id="hero-canvas" class="hero3d-canvas" aria-hidden="true"></canvas>
+      <div id="hero-fallback" class="hero3d-fallback" style="display:none;"></div>
+      <div class="hero3d-overlay"></div>
+
+      <div class="container hero3d-content">
+        <div class="hero3d-text">
+          <span class="hero3d-tag hero3d-animate">CARAK – كارك</span>
+          <h1 class="hero3d-title hero3d-animate">
+            أهلاً بك في <span class="hero3d-title-accent">كارك</span>
+          </h1>
+          <p class="hero3d-subtitle hero3d-animate">
+            منصتك المتكاملة لخدمات السيارات في مصر: صيانة وورش معتمدة، تغيير الزيت، غسيل السيارات في المغسلة أو المنزل، قطع الغيار، وخدمات الطوارئ.
+          </p>
+          <div class="hero3d-btns hero3d-animate">
+            <a href="services.html" class="btn btn-primary btn-hero">
+              <span>🔧</span> اطلب خدمة الآن
+            </a>
+            <a href="products.html" class="btn btn-hero-outline">
+              <span>🛒</span> تصفح قطع الغيار
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dynamic Announcement Ticker -->
+    <div id="announcement-ticker" style="display:none;background:#0b172a;color:#fff;padding:10px 0;border-bottom:2px solid #dc2626;overflow:hidden;"></div>
+
+    <!-- Compact Smart Search -->
+    <section class="container" style="margin-top:20px;">
+      <form id="home-quick-search" style="display:flex;gap:8px;max-width:720px;margin:0 auto;">
+        <input id="hqs-input" type="text" class="form-control" placeholder="ابحث عن خدمة، قطعة غيار، أو رقم القطعة...">
+        <button type="submit" class="btn btn-primary">🔍 بحث</button>
+      </form>
+    </section>
+
+    <!-- Dynamic Ad Slot (only displays if Admin published an active home ad) -->
+    <div id="ad-slot-home" class="container" style="margin-top:16px;"></div>
+
+    <!-- Brief Summary of Core Services -->
+    <section class="container section">
+      <div class="section-head">
+        <h2 class="section-title">أبرز خدمات CARAK</h2>
+        <a href="services.html" class="section-link">عرض جميع الخدمات ←</a>
+      </div>
+      <div class="why-grid" style="grid-template-columns:repeat(4,1fr);">
+        <a href="services.html" class="why-card" style="display:block;"><div class="why-icon">🔧</div><h3>صيانة وورش</h3><p>حجز صيانة وفحص</p></a>
+        <a href="oil-service.html" class="why-card" style="display:block;"><div class="why-icon">🛢️</div><h3>تغيير الزيت</h3><p>في المنزل أو المركز</p></a>
+        <a href="wash.html" class="why-card" style="display:block;"><div class="why-icon">🚿</div><h3>غسيل السيارات</h3><p>في المغسلة أو المنزل</p></a>
+        <a href="roadside.html" class="why-card" style="display:block;"><div class="why-icon">🚨</div><h3>طوارئ الطريق</h3><p>ونش وبطارية وإطارات</p></a>
+      </div>
+    </section>
+
+    <!-- DB Notice (only shown when SUPABASE_ANON_KEY is not configured yet) -->
+    <div id="db-setup-notice" class="container" style="display:none;margin-top:20px;">
+      <div class="alert alert-warn">
+        <strong>تنبيه الإعداد:</strong> قاعدة البيانات Supabase غير مربوطة بعد. أضف <code>SUPABASE_ANON_KEY</code> في <code>js/config.js</code> لتفعيل البيانات الحية.
+      </div>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/hero.js"></script>
+  <script>
+    document.getElementById("home-quick-search")?.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var q = document.getElementById("hqs-input").value.trim();
+      window.location.href = "products.html" + (q ? "?q=" + encodeURIComponent(q) : "");
+    });
+  </script>
+</body>
+</html>

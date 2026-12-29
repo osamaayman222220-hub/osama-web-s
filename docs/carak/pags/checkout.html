@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إتمام الطلب والدفع | CARAK – كارك</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="container section">
+    <h1 class="section-title" style="margin-bottom:20px;">💳 إتمام الطلب والدفع</h1>
+    <div id="co-error" class="alert alert-error" style="display:none;"></div>
+
+    <form id="checkout-form" class="two-col-layout" style="grid-template-columns:1fr 400px;padding:0;">
+      <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+        <h2 style="margin:0 0 8px;">بيانات الشحن</h2>
+        <input type="text" id="co-name" required class="form-control" placeholder="الاسم بالكامل">
+        <input type="tel" id="co-phone" required class="form-control" placeholder="رقم الموبايل">
+        <select id="co-gov" class="form-control"></select>
+        <input type="text" id="co-city" required class="form-control" placeholder="المدينة / المنطقة">
+        <textarea id="co-street" required class="form-control" rows="2" placeholder="العنوان بالتفصيل"></textarea>
+
+        <h3 style="margin:12px 0 4px;">طريقة الدفع</h3>
+        <label><input type="radio" name="payment_method" value="cod" checked> الدفع عند الاستلام (COD)</label>
+        <label><input type="radio" name="payment_method" value="vodafone_cash"> فودافون كاش (Vodafone Cash)</label>
+        <label><input type="radio" name="payment_method" value="instapay"> إنستا باي (InstaPay)</label>
+
+        <div id="co-ref-box" class="alert alert-warn" style="display:none;margin-top:8px;">
+          <p id="co-transfer-target" style="margin:0 0 8px;font-weight:800;"></p>
+          <p style="margin:0 0 8px;font-size:12px;">يرجى التحويل وإدخال رقم العملية المرجعي أو رفع صورة إيصال التحويل. <strong>لن يُعتبر الدفع مكتملاً إلا بعد مراجعة وتأكيد الإدارة.</strong></p>
+          <input type="text" id="co-payment-ref" class="form-control" placeholder="رقم العملية المرجعي" style="margin-bottom:8px;">
+          <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">صورة إثبات التحويل (اختياري/مستحسن - حد أقصى 5MB):</label>
+          <input type="file" id="co-proof-file" accept="image/png,image/jpeg,image/webp" class="form-control">
+        </div>
+      </div>
+
+      <div class="card" style="height:fit-content;display:flex;flex-direction:column;gap:12px;">
+        <h2 style="margin:0;">ملخص الطلب</h2>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="co-coupon" class="form-control" placeholder="كود الخصم">
+          <button type="button" id="apply-coupon-btn" class="btn btn-navy btn-sm">تطبيق</button>
+        </div>
+        <small id="coupon-msg" style="color:#dc2626;font-weight:700;"></small>
+
+        <div style="display:flex;justify-content:space-between;"><span>المجموع الفرعي</span><strong id="co-subtotal">0 ج.م</strong></div>
+        <div style="display:flex;justify-content:space-between;color:#059669;"><span>الخصم</span><strong id="co-discount">0 ج.م</strong></div>
+        <div style="display:flex;justify-content:space-between;"><span>الشحن</span><strong id="co-shipping">0 ج.م</strong></div>
+        <hr style="border:none;border-top:1px solid #e2e8f0;width:100%;">
+        <div style="display:flex;justify-content:space-between;font-size:20px;font-weight:900;">
+          <span>الإجمالي</span>
+          <span id="co-total" style="color:#dc2626;">0 ج.م</span>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;">تأكيد الطلب الآن</button>
+      </div>
+    </form>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/checkout.js"></script>
+</body>
+</html>

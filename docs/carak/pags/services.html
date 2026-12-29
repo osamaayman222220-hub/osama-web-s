@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>خدمات السيارات | CARAK – كارك</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="container section">
+    <div id="ad-slot-services"></div>
+    <div class="card" style="background:#0b172a;color:#fff;margin-bottom:28px;">
+      <h1 style="margin:0;">🔧 جميع خدمات CARAK للسيارات</h1>
+      <p style="color:#cbd5e1;margin:8px 0 0;">اختر الخدمة المناسبة لسيارتك أو احجز موعدك في المركز أو في المنزل.</p>
+    </div>
+
+    <!-- Quick Hub for All 9 Core CARAK Services -->
+    <div class="why-grid" style="margin-bottom:36px;">
+      <a href="#services-page-grid" class="why-card" style="display:block;">
+        <div class="why-icon">🔧</div>
+        <h3>صيانة السيارات والورش</h3>
+        <p>فحص شامل، ميكانيكا، كهرباء، تكييف، وعفشة لدى ورش وفنيين معتمدين.</p>
+      </a>
+      <a href="oil-service.html" class="why-card" style="display:block;">
+        <div class="why-icon">🛢️</div>
+        <h3>تغيير الزيت والفلاتر</h3>
+        <p>في منزلك أو مركز الخدمة مع توضيح تكلفة الزيت والفلتر والمصنعية.</p>
+      </a>
+      <a href="wash.html" class="why-card" style="display:block;">
+        <div class="why-icon">🚿</div>
+        <h3>غسيل السيارات (في المغسلة أو المنزل)</h3>
+        <p>غسيل خارجي، داخلي، شامل، بخار، وتلميع والعناية بالسيارة.</p>
+      </a>
+      <a href="products.html" class="why-card" style="display:block;">
+        <div class="why-icon">🛒</div>
+        <h3>شراء قطع غيار السيارات</h3>
+        <p>تصفح عروض التجار المعتمدين وقارن الأسعار والتوافق مع سيارتك.</p>
+      </a>
+      <a href="part-search.html" class="why-card" style="display:block;">
+        <div class="why-icon">📷</div>
+        <h3>طلب قطع غيار غير متوفرة</h3>
+        <p>ارفع صورة القطعة أو تسجيلاً صوتياً واستقبل عروض أسعار التجار.</p>
+      </a>
+      <a href="roadside.html" class="why-card" style="display:block;border-color:#fecaca;">
+        <div class="why-icon">🚨</div>
+        <h3>خدمات الطوارئ والونش</h3>
+        <p>طلب ونش، شحن بطارية، تغيير إطار، أو توصيل وقود على الطريق.</p>
+      </a>
+      <a href="membership.html" class="why-card" style="display:block;">
+        <div class="why-icon">💎</div>
+        <h3>الاشتراكات الدورية للعملاء</h3>
+        <p>باقات شهرية وسنوية بخصومات على الغسيل والصيانة وأولوية الحجز.</p>
+      </a>
+      <a href="mobile-services.html" class="why-card" style="display:block;">
+        <div class="why-icon">🚐</div>
+        <h3>حجز فني للصيانة المنزلية</h3>
+        <p>خدمات بطارية وإطارات وفحص مبدئي وكهرباء تصلك حتى منزلك.</p>
+      </a>
+      <a href="garage.html" class="why-card" style="display:block;">
+        <div class="why-icon">🚘</div>
+        <h3>الجراج الذكي لسيارتك</h3>
+        <p>احفظ سياراتك وتابع سجل الصيانة وتذكيرات تغيير الزيت والفلاتر.</p>
+      </a>
+    </div>
+
+    <h2 class="section-title" style="margin-bottom:16px;">خدمات الصيانة المتاحة للحجز</h2>
+    <div id="services-page-grid" class="services-grid"></div>
+
+    <div style="margin-top:42px;">
+      <div class="section-head">
+        <h2 class="section-title">🏭 الورش ومراكز الصيانة الموثقة</h2>
+        <input type="text" id="ws-filter-gov" class="form-control" style="max-width:220px;" placeholder="تصفية بالمحافظة (مثال: القاهرة)">
+      </div>
+      <div id="workshops-grid" class="services-grid"></div>
+    </div>
+  </main>
+
+  <!-- Booking Modal -->
+  <div id="booking-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3 id="booking-modal-title" style="margin:0;">حجز خدمة</h3>
+        <button type="button" id="close-booking-modal" class="btn btn-outline btn-sm">✕</button>
+      </div>
+      <form id="booking-form" style="display:flex;flex-direction:column;gap:10px;">
+        <select id="bk-location-type" class="form-control">
+          <option value="workshop">مكان الخدمة: مركز الصيانة / الورشة</option>
+          <option value="home">مكان الخدمة: منزل العميل</option>
+          <option value="roadside_location">مكان الخدمة: موقع السيارة الحالي</option>
+        </select>
+        <input type="text" id="bk-car" required class="form-control" placeholder="بيانات السيارة (الماركة / الموديل / السنة)">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <input type="date" id="bk-date" required class="form-control">
+          <input type="time" id="bk-time" required class="form-control" value="10:00">
+        </div>
+        <input type="text" id="bk-gov" required class="form-control" value="القاهرة" placeholder="المحافظة">
+        <input type="text" id="bk-address" required class="form-control" placeholder="العنوان أو الفرع المفضل">
+        <input type="tel" id="bk-phone" required class="form-control" placeholder="رقم الموبايل">
+        <textarea id="bk-notes" class="form-control" rows="2" placeholder="وصف المشكلة / ملاحظات إضافية"></textarea>
+        <div>
+          <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">صور المشكلة (اختياري):</label>
+          <input type="file" id="bk-images" multiple accept="image/*" class="form-control">
+        </div>
+        <button type="submit" class="btn btn-primary">تأكيد الحجز</button>
+      </form>
+    </div>
+  </div>
+
+  <footer id="site-footer"></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/services.js"></script>
+</body>
+</html>

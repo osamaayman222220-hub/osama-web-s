@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CARAK Oil Service – تغيير الزيت في المنزل | CARAK – كارك</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main id="oil-page" class="container section">
+    <div class="card" style="background:linear-gradient(135deg,#0b172a,#1b3158);color:#fff;margin-bottom:24px;">
+      <h1 style="margin:0;">🛢️ CARAK Oil Service – تغيير الزيت في المنزل أو المركز</h1>
+      <p style="color:#cbd5e1;margin:6px 0 0;">اختر نوع الزيت والفلتر وموعدك، وشاهد تفاصيل التكلفة كاملة قبل التأكيد.</p>
+    </div>
+
+    <div class="two-col-layout" style="grid-template-columns:1fr 380px;padding:0;">
+      <form id="oil-form" class="card" style="display:flex;flex-direction:column;gap:12px;">
+        <div id="oil-msg" class="alert" style="display:none;"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+          <input id="oil-brand" required class="form-control" placeholder="ماركة السيارة (تويوتا)">
+          <input id="oil-model" required class="form-control" placeholder="الموديل (كورولا)">
+          <input id="oil-year" type="number" required class="form-control" value="2020" min="1975" max="2030">
+        </div>
+        <select id="oil-select" required class="form-control"><option value="">اختر نوع الزيت ودرجة اللزوجة</option></select>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <select id="oil-filter" class="form-control">
+            <option value="أصلي">فلتر زيت أصلي</option>
+            <option value="بديل معتمد">فلتر زيت بديل معتمد</option>
+          </select>
+          <select id="oil-mode" class="form-control">
+            <option value="home">الفني يأتي إلى منزل العميل</option>
+            <option value="workshop">العميل يذهب إلى مركز الخدمة</option>
+          </select>
+        </div>
+        <select id="oil-tech" class="form-control"><option value="">اختيار فني متخصص (اختياري)</option></select>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <input id="oil-date" type="date" required class="form-control">
+          <input id="oil-time" type="time" required class="form-control" value="12:00">
+        </div>
+        <input id="oil-gov" required class="form-control" value="القاهرة" placeholder="المحافظة">
+        <input id="oil-addr" required class="form-control" placeholder="العنوان التفصيلي">
+        <input id="oil-phone" type="tel" required class="form-control" placeholder="رقم الموبايل" dir="ltr">
+        <button type="submit" class="btn btn-primary">🛢️ تأكيد طلب تغيير الزيت</button>
+      </form>
+
+      <div class="card" style="height:fit-content;display:flex;flex-direction:column;gap:10px;">
+        <h2 style="margin:0 0 8px;font-size:18px;">تفاصيل السعر قبل التأكيد</h2>
+        <div style="display:flex;justify-content:space-between;"><span>تكلفة الزيت:</span><strong id="ob-oil">0 ج.م</strong></div>
+        <div style="display:flex;justify-content:space-between;"><span>تكلفة الفلتر:</span><strong id="ob-filter">0 ج.م</strong></div>
+        <div style="display:flex;justify-content:space-between;"><span>المصنعية:</span><strong id="ob-labor">0 ج.م</strong></div>
+        <div style="display:flex;justify-content:space-between;"><span>رسوم الانتقال:</span><strong id="ob-travel">0 ج.م</strong></div>
+        <hr style="border:none;border-top:1px solid #e2e8f0;width:100%;">
+        <div style="display:flex;justify-content:space-between;font-size:20px;font-weight:900;">
+          <span>الإجمالي النهائي:</span><span id="ob-total" style="color:#dc2626;">0 ج.م</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/oil-service.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تفاصيل الخدمة | CARAK – كارك</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <header id="site-header"></header>
+  <main class="container section">
+    <div id="service-detail-box" class="card">جاري التحميل...</div>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      const box = document.getElementById("service-detail-box");
+      const db = window.carakDb;
+      const locale = window.carakLayout.getLocale();
+      const tr = window.CARAK_I18N[locale];
+      const slug = new URLSearchParams(window.location.search).get("slug");
+      if (!db || !slug) { box.textContent = "يرجى اختيار خدمة صالحة."; return; }
+      const { data: s } = await db.from("services").select("*").eq("slug", slug).maybeSingle();
+      if (!s) { box.textContent = "الخدمة غير موجودة."; return; }
+      box.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            ${s.is_demo ? `<span class="status-pill" style="background:#f59e0b;color:#0b172a;">DEMO • خدمة تجريبية</span>` : ""}
+            <span class="status-pill">⏱️ ${s.duration_minutes} ${locale === "ar" ? "دقيقة" : "mins"}</span>
+          </div>
+          <h1 style="margin:0;">${window.escHtml(locale === "ar" ? s.name_ar : s.name_en)}</h1>
+          <div style="font-size:24px;font-weight:900;color:#dc2626;">${s.price_egp > 0 ? `${locale === "ar" ? "يبدأ من" : "Starts from"} ${Number(s.price_egp).toLocaleString()} ${tr.currency}` : (locale === "ar" ? "السعر حسب الفحص" : "Quote on inspection")}</div>
+          <p style="font-size:15px;color:#475569;margin:0;">${window.escHtml(locale === "ar" ? s.description_ar : s.description_en)}</p>
+          <div><a href="services.html?book=${encodeURIComponent(s.slug)}" class="btn btn-primary">${tr.bookService}</a></div>
+        </div>`;
+    });
+  </script>
+</body>
+</html>
