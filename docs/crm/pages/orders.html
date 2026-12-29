@@ -53,6 +53,10 @@
             <div class="crm-field"><label>اتبعت إزاي</label><select class="crm-select" name="sent_via" id="quote-via"></select></div>
             <div class="crm-field"><button type="submit" class="btn btn-primary">حفظ العرض</button></div>
           </form>
+          <div class="crm-form-grid mt-16">
+            <div class="crm-field"><label>عروض من تاريخ</label><input type="date" class="crm-input" id="q-from" /></div>
+            <div class="crm-field"><label>لحد تاريخ</label><input type="date" class="crm-input" id="q-to" /></div>
+          </div>
           <div id="quotes-list" class="mt-16"><div class="crm-loading">جاري التحميل...</div></div>
         </div>
 
@@ -62,6 +66,8 @@
             <div class="crm-field"><label>بحث</label><input type="search" class="crm-input" id="o-search" placeholder="رقم الطلب، الشغلانة، ملاحظات..." /></div>
             <div class="crm-field"><label>حالة الدفع</label><select class="crm-select" id="o-pay"><option value="">الكل</option></select></div>
             <div class="crm-field"><label>الشريك</label><select class="crm-select" id="o-partner"><option value="">كل الشركاء</option></select></div>
+            <div class="crm-field"><label>من تاريخ</label><input type="date" class="crm-input" id="o-from" /></div>
+            <div class="crm-field"><label>لحد تاريخ</label><input type="date" class="crm-input" id="o-to" /></div>
           </div>
         </div>
 
@@ -74,8 +80,8 @@
   </div>
 
   <script type="module">
-    import { initCrmPage } from '../assets/js/app.js?v=8';
-    import { mountOrdersPage } from '../assets/js/orders.js?v=3';
+    import { initCrmPage } from '../assets/js/app.js?v=9';
+    import { mountOrdersPage } from '../assets/js/orders.js?v=4';
     const ctx = await initCrmPage('orders', 'orders');
     if (!ctx.redirected) await mountOrdersPage(ctx);
   </script>

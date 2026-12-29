@@ -96,7 +96,7 @@ export async function openNotificationsPanel(lang = 'ar') {
        </button>`).join('')
     : `<p class="text-muted" style="font-size:13px;margin:0 0 8px">${ar ? 'مفيش طلبات مستنية قرارك.' : 'No approvals waiting.'}</p>`;
   const unreadHtml = unread.length
-    ? unread.map((n) => `<button type="button" class="notif-row" data-read="${escapeHtml(n.id)}" data-href="${n.related_lead_id ? `./customer.html?id=${escapeHtml(n.related_lead_id)}` : './activities.html'}" style="${rowStyle}">
+    ? unread.map((n) => `<button type="button" class="notif-row" data-read="${escapeHtml(n.id)}" data-href="${n.link_url ? escapeHtml(n.link_url) : (n.related_lead_id ? `./customer.html?id=${escapeHtml(n.related_lead_id)}` : './activities.html')}" style="${rowStyle}">
          <strong>${escapeHtml(n.title || '')}</strong><br/>
          <small class="text-muted">${escapeHtml(n.message || '')}</small>
        </button>`).join('')
