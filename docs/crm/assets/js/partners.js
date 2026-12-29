@@ -233,7 +233,7 @@ export async function mountPartnersPage(ctx) {
   async function openPartnerMessage(id) {
     const p = byId.get(id);
     if (!p) return;
-    const { openCommModal } = await import('./comm.js');
+    const { openCommModal } = await import('./comm.js?v=2');
     openCommModal({
       lead: { id: p.id, name: p.name, phone: p.phone, email: p.email, type: 'partner_onboarding' },
       lang,

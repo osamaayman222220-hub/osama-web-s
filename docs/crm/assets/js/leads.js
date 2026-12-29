@@ -9,7 +9,7 @@ import { labelOf, t } from './i18n.js?v=2';
 import { escapeHtml, formatCurrencyEGP, formatDateTime, showToast, withSubmitLock } from './app.js';
 import { openExcelImporterModal } from './excel-importer.js';
 import { hasRolePermission } from './permissions.js';
-import { openCommModal, commButtonsHtml } from './comm.js';
+import { openCommModal, commButtonsHtml } from './comm.js?v=2';
 import { exportToExcel } from './exporter.js';
 
 export const leadsService = {

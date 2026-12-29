@@ -10,7 +10,7 @@ import { labelOf, t } from './i18n.js?v=2';
 import { escapeHtml, formatCurrencyEGP, formatDateTime, showToast, withSubmitLock } from './app.js';
 import { isMissingDbFeature } from './feature-gate.js';
 import { hasRolePermission } from './permissions.js';
-import { openCommModal } from './comm.js';
+import { openCommModal } from './comm.js?v=2';
 
 const KIND_META = {
   created: { icon: '🌱', ar: 'بداية', en: 'Start', color: 'var(--info)' },
