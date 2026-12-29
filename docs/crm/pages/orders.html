@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CARAK CRM — الطلبات والفلوس</title>
+  <link rel="stylesheet" href="../assets/css/main.css" />
+  <link rel="stylesheet" href="../assets/css/layout.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/dashboard.css" />
+  <link rel="stylesheet" href="../assets/css/responsive.css" />
+  <link rel="stylesheet" href="../assets/css/theme-customizer.css" />
+  <script src="../assets/vendor/supabase.min.js"></script>
+</head>
+<body>
+  <div class="crm-layout">
+    <aside class="crm-sidebar" id="crm-sidebar"></aside>
+    <div class="crm-main">
+      <header class="crm-topbar" id="crm-topbar"></header>
+      <div id="connection-banner" class="crm-alert crm-alert-warning" hidden></div>
+      <main class="crm-content">
+        <div class="crm-grid crm-grid-4 mb-16">
+          <div class="crm-card crm-kpi-card"><div class="crm-kpi-label">إجمالي الطلبات</div><div class="crm-kpi-value" id="kpi-orders">0</div></div>
+          <div class="crm-card crm-kpi-card"><div class="crm-kpi-label">قيمة الطلبات</div><div class="crm-kpi-value" id="kpi-revenue">0</div></div>
+          <div class="crm-card crm-kpi-card"><div class="crm-kpi-label">عمولات مستحقة لك</div><div class="crm-kpi-value text-success" id="kpi-commission">0</div></div>
+          <div class="crm-card crm-kpi-card"><div class="crm-kpi-label">مبالغ لسه متحصلة</div><div class="crm-kpi-value text-danger" id="kpi-outstanding">0</div></div>
+        </div>
+
+        <div class="crm-card mb-16">
+          <h3 class="crm-card-title">تسجيل طلب / شغلانة</h3>
+          <form id="order-form" class="crm-form-grid">
+            <div class="crm-field"><label>العميل *</label><select class="crm-select" name="lead_id" id="order-lead" required><option value="">— اختر العميل —</option></select></div>
+            <div class="crm-field"><label>الشريك / المورد</label><select class="crm-select" name="partner_id" id="order-partner"><option value="">— بدون شريك —</option></select></div>
+            <div class="crm-field"><label>الشغلانة *</label><input type="text" class="crm-input" name="title" required minlength="2" placeholder="مثال: تغيير طقم فرامل" /></div>
+            <div class="crm-field"><label>المبلغ المحصل من العميل (EGP) *</label><input type="number" class="crm-input" name="amount_charged" min="0" step="0.01" required value="0" /></div>
+            <div class="crm-field"><label>نسبة العمولة %</label><input type="number" class="crm-input" name="commission_pct" id="order-commission" min="0" max="100" step="0.5" value="10" /></div>
+            <div class="crm-field"><label>حالة الدفع</label><select class="crm-select" name="payment_status" id="order-pay"></select></div>
+            <div class="crm-field"><label>المبلغ المدفوع فعليًا</label><input type="number" class="crm-input" name="amount_paid" min="0" step="0.01" value="0" /></div>
+            <div class="crm-field"><label>تاريخ الطلب</label><input type="date" class="crm-input" name="order_date" id="order-date" /></div>
+            <div class="crm-field"><label>المحافظة</label><input type="text" class="crm-input" name="governorate" id="order-gov" value="الشرقية" /></div>
+            <div class="crm-field crm-field-full"><label>ملاحظات</label><textarea class="crm-input" name="notes" rows="2"></textarea></div>
+            <div class="crm-field"><button type="submit" class="btn btn-primary">حفظ الطلب</button></div>
+          </form>
+        </div>
+
+        <div class="crm-card mb-16">
+          <h3 class="crm-card-title">فلتر</h3>
+          <div class="crm-form-grid">
+            <div class="crm-field"><label>بحث</label><input type="search" class="crm-input" id="o-search" placeholder="رقم الطلب، الشغلانة، ملاحظات..." /></div>
+            <div class="crm-field"><label>حالة الدفع</label><select class="crm-select" id="o-pay"><option value="">الكل</option></select></div>
+            <div class="crm-field"><label>الشريك</label><select class="crm-select" id="o-partner"><option value="">كل الشركاء</option></select></div>
+          </div>
+        </div>
+
+        <div class="crm-card">
+          <h3 class="crm-card-title">الطلبات</h3>
+          <div id="orders-list"><div class="crm-loading">جاري التحميل...</div></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initCrmPage } from '../assets/js/app.js?v=7';
+    import { mountOrdersPage } from '../assets/js/orders.js';
+    const ctx = await initCrmPage('orders', 'orders');
+    if (!ctx.redirected) await mountOrdersPage(ctx);
+  </script>
+</body>
+</html>

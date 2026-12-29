@@ -94,7 +94,7 @@ function ensureModal() {
  * Opens the composer for one lead. Nothing is sent: each button opens the
  * user's own app, then records the activity.
  */
-export function openCommModal({ lead, lang = 'ar', staffId = null, onLogged = null }) {
+export function openCommModal({ lead, lang = 'ar', staffId = null, onLogged = null, logTo = 'lead' }) {
   const modal = ensureModal();
   const tpl = templateFor(lead);
   const textarea = document.getElementById('comm-text');
@@ -124,14 +124,17 @@ export function openCommModal({ lead, lang = 'ar', staffId = null, onLogged = nu
     try {
       const supabase = getSupabaseClient();
       const { error } = await supabase.from('crm_activities').insert({
-        lead_id: lead.id,
+        lead_id: logTo === 'partner' ? null : lead.id,
+        partner_id: logTo === 'partner' ? lead.id : null,
         staff_id: staffId,
         activity_type: channel === 'whatsapp' ? 'whatsapp' : 'email',
         outcome: `${channel === 'whatsapp' ? 'رسالة واتساب' : 'إيميل'}: ${String(text).replace(/\s+/g, ' ').slice(0, 140)}`,
         notes: text,
       });
       if (error) throw error;
-      showToast(lang === 'ar' ? 'تم تسجيل الرسالة على العميل' : 'Message logged', 'success');
+      showToast(lang === 'ar'
+        ? (logTo === 'partner' ? 'تم تسجيل الرسالة على الشريك' : 'تم تسجيل الرسالة على العميل')
+        : 'Message logged', 'success');
       if (onLogged) onLogged();
     } catch (err) {
       showToast(lang === 'ar' ? `الرسالة اتفتحت، بس التسجيل فشل: ${err.message}` : `Opened, but logging failed: ${err.message}`, 'error');

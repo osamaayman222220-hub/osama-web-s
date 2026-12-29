@@ -26,7 +26,8 @@ export const leadsService = {
     let query = supabase
       .from('crm_leads')
       .select('*, assignee:crm_staff!crm_leads_assigned_to_fkey(id, full_name, role)', { count: 'exact' })
-      .is('deleted_at', null);
+      .is('deleted_at', null)
+      .eq('record_kind', 'customer');
 
     if (search.trim()) {
       const q = search.trim();

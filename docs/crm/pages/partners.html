@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CARAK CRM — الموردون والشركاء</title>
+  <link rel="stylesheet" href="../assets/css/main.css" />
+  <link rel="stylesheet" href="../assets/css/layout.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/dashboard.css" />
+  <link rel="stylesheet" href="../assets/css/responsive.css" />
+  <link rel="stylesheet" href="../assets/css/theme-customizer.css" />
+  <script src="../assets/vendor/supabase.min.js"></script>
+</head>
+<body>
+  <div class="crm-layout">
+    <aside class="crm-sidebar" id="crm-sidebar"></aside>
+    <div class="crm-main">
+      <header class="crm-topbar" id="crm-topbar"></header>
+      <div id="connection-banner" class="crm-alert crm-alert-warning" hidden></div>
+      <main class="crm-content">
+        <div class="crm-grid crm-grid-4 mb-16">
+          <div class="crm-card crm-kpi-card"><div class="crm-kpi-label">إجمالي الشركاء</div><div class="crm-kpi-value" id="kpi-partners">0</div></div>
+          <div class="crm-card crm-kpi-card"><div class="crm-kpi-label">شركاء نشطين</div><div class="crm-kpi-value text-success" id="kpi-active">0</div></div>
+          <div class="crm-card crm-kpi-card"><div class="crm-kpi-label">قيد التواصل</div><div class="crm-kpi-value" id="kpi-contacted">0</div></div>
+          <div class="crm-card crm-kpi-card"><div class="crm-kpi-label">عمولة افتراضية</div><div class="crm-kpi-value">10%</div></div>
+        </div>
+
+        <div class="crm-card mb-16">
+          <h3 class="crm-card-title">إضافة شريك / مورد</h3>
+          <form id="partner-form" class="crm-form-grid">
+            <div class="crm-field"><label>الاسم *</label><input type="text" class="crm-input" name="name" required minlength="2" /></div>
+            <div class="crm-field"><label>النوع *</label><select class="crm-select" name="type" id="partner-type"></select></div>
+            <div class="crm-field"><label>رقم الهاتف</label><input type="tel" class="crm-input" name="phone" dir="ltr" /></div>
+            <div class="crm-field"><label>الإيميل</label><input type="email" class="crm-input" name="email" dir="ltr" /></div>
+            <div class="crm-field"><label>المحافظة</label><input type="text" class="crm-input" name="governorate" id="partner-gov" value="الشرقية" /></div>
+            <div class="crm-field"><label>المنطقة</label><input type="text" class="crm-input" name="area" /></div>
+            <div class="crm-field"><label>الحالة</label><select class="crm-select" name="status" id="partner-status"></select></div>
+            <div class="crm-field"><label>نسبة العمولة %</label><input type="number" class="crm-input" name="commission_pct" id="partner-commission" value="10" min="0" max="100" step="0.5" /></div>
+            <div class="crm-field crm-field-full"><label>ملاحظات</label><textarea class="crm-input" name="notes" rows="2"></textarea></div>
+            <div class="crm-field"><button type="submit" class="btn btn-primary">إضافة الشريك</button></div>
+          </form>
+        </div>
+
+        <div class="crm-card mb-16">
+          <h3 class="crm-card-title">بحث وفلتر</h3>
+          <div class="crm-form-grid">
+            <div class="crm-field"><label>بحث</label><input type="search" class="crm-input" id="p-search" placeholder="اسم، هاتف، منطقة..." /></div>
+            <div class="crm-field"><label>النوع</label><select class="crm-select" id="p-type"><option value="">كل الأنواع</option></select></div>
+            <div class="crm-field"><label>الحالة</label><select class="crm-select" id="p-status"><option value="">كل الحالات</option></select></div>
+            <div class="crm-field"><label>المحافظة</label><input type="text" class="crm-input" id="p-gov" value="الشرقية" /></div>
+          </div>
+        </div>
+
+        <div class="crm-card">
+          <h3 class="crm-card-title">قائمة الشركاء</h3>
+          <div id="partners-list"><div class="crm-loading">جاري التحميل...</div></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div id="partner-edit-modal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9000;align-items:center;justify-content:center;padding:16px">
+    <div class="crm-card" style="width:min(560px,100%);max-height:88vh;overflow:auto">
+      <h3 class="crm-card-title">تعديل بيانات الشريك</h3>
+      <form id="partner-edit-form" class="crm-form-grid">
+        <input type="hidden" name="id" />
+        <div class="crm-field"><label>الاسم *</label><input type="text" class="crm-input" name="name" required minlength="2" /></div>
+        <div class="crm-field"><label>النوع</label><select class="crm-select" name="type" id="edit-type"></select></div>
+        <div class="crm-field"><label>رقم الهاتف</label><input type="tel" class="crm-input" name="phone" dir="ltr" /></div>
+        <div class="crm-field"><label>الإيميل</label><input type="email" class="crm-input" name="email" dir="ltr" /></div>
+        <div class="crm-field"><label>المحافظة</label><input type="text" class="crm-input" name="governorate" /></div>
+        <div class="crm-field"><label>المنطقة</label><input type="text" class="crm-input" name="area" /></div>
+        <div class="crm-field"><label>الحالة</label><select class="crm-select" name="status" id="edit-status"></select></div>
+        <div class="crm-field"><label>نسبة العمولة %</label><input type="number" class="crm-input" name="commission_pct" min="0" max="100" step="0.5" /></div>
+        <div class="crm-field crm-field-full"><label>ملاحظات</label><textarea class="crm-input" name="notes" rows="3"></textarea></div>
+        <div class="crm-field flex-gap">
+          <button type="submit" class="btn btn-primary">حفظ</button>
+          <button type="button" class="btn btn-outline" id="partner-edit-cancel">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initCrmPage, escapeHtml, showToast } from '../assets/js/app.js?v=7';
+    import { mountPartnersPage } from '../assets/js/partners.js';
+    const ctx = await initCrmPage('partners', 'partners');
+    if (!ctx.redirected) await mountPartnersPage(ctx);
+  </script>
+</body>
+</html>
