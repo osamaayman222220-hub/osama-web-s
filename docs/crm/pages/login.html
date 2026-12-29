@@ -46,7 +46,7 @@
   </main>
 
   <script type="module">
-    import { isSupabaseConfigured } from '../assets/js/supabase.js';
+    import { isSupabaseConfigured, getSupabaseClient } from '../assets/js/supabase.js';
     import { getCurrentUser, signInWithPassword } from '../assets/js/auth.js';
     import { loadAndApplySavedTheme } from '../assets/js/theme-customizer.js';
     import { getLang, setLang } from '../assets/js/i18n.js';
@@ -76,11 +76,14 @@
       errBox.hidden = true;
       btn.disabled = true;
       try {
-        await signInWithPassword(
+        const signed = await signInWithPassword(
           document.getElementById('login-email').value.trim(),
           document.getElementById('login-password').value
         );
-        window.location.href = './dashboard.html';
+        // The owner lands on the board that shows the whole operation.
+        const { data: staffRow } = await getSupabaseClient()
+          .from('crm_staff').select('role').eq('user_id', signed.user.id).maybeSingle();
+        window.location.href = ['super_admin', 'admin'].includes(staffRow?.role) ? './owner.html' : './dashboard.html';
       } catch (err) {
         errBox.hidden = false;
         errBox.textContent = err.message || 'فشل تسجيل الدخول. تأكد من البريد وكلمة المرور.';

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CARAK CRM — لوحة المالك</title>
+  <link rel="stylesheet" href="../assets/css/main.css" />
+  <link rel="stylesheet" href="../assets/css/layout.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/dashboard.css" />
+  <link rel="stylesheet" href="../assets/css/responsive.css" />
+  <link rel="stylesheet" href="../assets/css/theme-customizer.css" />
+  <script src="../assets/vendor/supabase.min.js"></script>
+</head>
+<body>
+  <div class="crm-layout">
+    <aside class="crm-sidebar" id="crm-sidebar"></aside>
+    <div class="crm-main">
+      <header class="crm-topbar" id="crm-topbar"></header>
+      <div id="connection-banner" class="crm-alert crm-alert-warning" hidden></div>
+      <main class="crm-content">
+        <div id="owner-attention" class="mb-16"></div>
+
+        <div class="crm-grid crm-grid-4 mb-16" id="owner-kpis">
+          <div class="crm-card crm-kpi-card"><div class="crm-kpi-label">شركاء</div><div class="crm-kpi-value" id="k-partners">—</div></div>
+          <div class="crm-card crm-kpi-card"><div class="crm-kpi-label">عملاء</div><div class="crm-kpi-value" id="k-customers">—</div></div>
+          <div class="crm-card crm-kpi-card"><div class="crm-kpi-label">جديد النهاردة</div><div class="crm-kpi-value" id="k-new-today">—</div></div>
+          <div class="crm-card crm-kpi-card"><div class="crm-kpi-label">متابعات مستحقة</div><div class="crm-kpi-value text-warning" id="k-followups">—</div></div>
+        </div>
+
+        <div class="crm-card mb-16">
+          <h3 class="crm-card-title">الفلوس</h3>
+          <div id="owner-money"><div class="crm-loading">جاري التحميل...</div></div>
+        </div>
+
+        <div class="crm-card mb-16">
+          <h3 class="crm-card-title">العملاء حسب المرحلة</h3>
+          <div id="owner-stages"><div class="crm-loading">جاري التحميل...</div></div>
+        </div>
+
+        <div class="crm-card mb-16">
+          <h3 class="crm-card-title">الفريق النهاردة والأسبوع ده</h3>
+          <div id="owner-team"><div class="crm-loading">جاري التحميل...</div></div>
+        </div>
+
+        <div class="crm-card">
+          <h3 class="crm-card-title">مين دخل النهاردة</h3>
+          <div id="owner-unlocks"><div class="crm-loading">جاري التحميل...</div></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initCrmPage } from '../assets/js/app.js?v=7';
+    import { mountOwnerPage } from '../assets/js/owner.js';
+    const ctx = await initCrmPage('owner', 'owner');
+    if (!ctx.redirected) await mountOwnerPage(ctx);
+  </script>
+</body>
+</html>

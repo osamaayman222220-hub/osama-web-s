@@ -17,6 +17,7 @@ export const NAV_ITEMS = [
   { key: 'requests', href: './requests.html', navKey: 'requests', icon: '📦', perm: 'requests.view' },
   { key: 'activities', href: './activities.html', navKey: 'activities', icon: '📞', perm: 'activities.view' },
   { key: 'tasks', href: './tasks.html', navKey: 'tasks', icon: '✅', perm: 'tasks.manage' },
+  { key: 'owner', href: './owner.html', navKey: 'owner', icon: '👑', roles: ['super_admin', 'admin'] },
   { key: 'partners', href: './partners.html', navKey: 'partners', icon: '🤝', perm: 'partners.view' },
   { key: 'orders', href: './orders.html', navKey: 'orders', icon: '🧾', perm: 'orders.view' },
   { key: 'staff', href: './staff.html', navKey: 'staff', icon: '🛡️', perm: 'staff.view' },
