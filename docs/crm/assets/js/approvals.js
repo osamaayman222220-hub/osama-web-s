@@ -7,7 +7,7 @@
 
 import { getSupabaseClient, isSupabaseConfigured } from './supabase.js';
 import { APPROVAL_TYPES } from './config.js';
-import { labelOf, t } from './i18n.js';
+import { labelOf, t } from './i18n.js?v=2';
 import { escapeHtml, formatCurrencyEGP, formatDateTime, showToast, withSubmitLock } from './app.js';
 import { hasRolePermission } from './permissions.js';
 import { isMissingDbFeature, dbUpgradeNoticeHtml } from './feature-gate.js';

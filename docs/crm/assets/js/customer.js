@@ -6,7 +6,7 @@
 
 import { getSupabaseClient, isSupabaseConfigured } from './supabase.js';
 import { PIPELINE_STAGES, LEAD_TYPES, LEAD_SOURCES, ACTIVITY_TYPES, REQUEST_TYPES, TASK_STATUSES, TASK_PRIORITIES, APPROVAL_TYPES } from './config.js';
-import { labelOf, t } from './i18n.js';
+import { labelOf, t } from './i18n.js?v=2';
 import { escapeHtml, formatCurrencyEGP, formatDateTime, showToast, withSubmitLock } from './app.js';
 import { isMissingDbFeature } from './feature-gate.js';
 import { hasRolePermission } from './permissions.js';

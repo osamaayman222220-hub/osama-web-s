@@ -6,7 +6,7 @@
 import { isSupabaseConfigured } from './supabase.js';
 import { leadsService } from './leads.js?v=6';
 import { PIPELINE_STAGES } from './config.js';
-import { labelOf, t } from './i18n.js';
+import { labelOf, t } from './i18n.js?v=2';
 import { escapeHtml, formatCurrencyEGP, showToast } from './app.js';
 
 export async function mountPipelinePage(ctx) {

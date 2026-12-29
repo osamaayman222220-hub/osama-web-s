@@ -4,7 +4,7 @@
 
 import { getSupabaseClient, isSupabaseConfigured } from './supabase.js';
 import { ACTIVITY_TYPES } from './config.js';
-import { labelOf, t } from './i18n.js';
+import { labelOf, t } from './i18n.js?v=2';
 import { escapeHtml, formatDateTime, showToast, withSubmitLock } from './app.js';
 
 export const activitiesService = {

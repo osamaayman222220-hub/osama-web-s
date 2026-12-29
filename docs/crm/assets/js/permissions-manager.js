@@ -6,7 +6,7 @@
 import { getSupabaseClient, isSupabaseConfigured } from './supabase.js';
 import { STAFF_ROLES } from './config.js';
 import { isMissingDbFeature, dbUpgradeNoticeHtml } from './feature-gate.js';
-import { labelOf, t } from './i18n.js';
+import { labelOf, t } from './i18n.js?v=2';
 import { escapeHtml, showToast } from './app.js';
 
 export async function mountPermissionsPage(ctx) {

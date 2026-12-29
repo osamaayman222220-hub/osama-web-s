@@ -3,7 +3,7 @@
  */
 
 import { getSupabaseClient, isSupabaseConfigured } from './supabase.js';
-import { t } from './i18n.js';
+import { t } from './i18n.js?v=2';
 import { escapeHtml, formatDateTime } from './app.js';
 
 export async function mountAuditPage(ctx) {

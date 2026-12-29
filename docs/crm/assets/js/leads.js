@@ -5,7 +5,7 @@
 import { getSupabaseClient, isSupabaseConfigured } from './supabase.js';
 import { CRM_CONFIG, PIPELINE_STAGES, LEAD_TYPES, LEAD_SOURCES, ACTIVITY_TYPES, REQUEST_TYPES } from './config.js';
 import { normalizePhone, validateLeadPayload } from './validation.js';
-import { labelOf, t } from './i18n.js';
+import { labelOf, t } from './i18n.js?v=2';
 import { escapeHtml, formatCurrencyEGP, formatDateTime, showToast, withSubmitLock } from './app.js';
 import { openExcelImporterModal } from './excel-importer.js';
 import { hasRolePermission } from './permissions.js';

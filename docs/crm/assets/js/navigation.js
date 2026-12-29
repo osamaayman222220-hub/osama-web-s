@@ -2,7 +2,7 @@
  * CARAK CRM - Unified Sidebar & Header Navigation for Standalone HTML Pages
  */
 
-import { getLang, setLang, t } from './i18n.js';
+import { getLang, setLang, t } from './i18n.js?v=2';
 import { openThemeCustomizer } from './theme-customizer.js';
 import { signOut } from './auth.js?v=2';
 import { hasRolePermission } from './permissions.js';

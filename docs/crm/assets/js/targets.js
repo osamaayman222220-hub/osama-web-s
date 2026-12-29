@@ -6,7 +6,7 @@
 
 import { getSupabaseClient, isSupabaseConfigured } from './supabase.js';
 import { TARGET_PERIODS, STAFF_ROLES } from './config.js';
-import { labelOf, t } from './i18n.js';
+import { labelOf, t } from './i18n.js?v=2';
 import { escapeHtml, formatCurrencyEGP, showToast, withSubmitLock } from './app.js';
 import { hasRolePermission } from './permissions.js';
 import { isMissingDbFeature, dbUpgradeNoticeHtml } from './feature-gate.js';

@@ -5,7 +5,7 @@
 import { getSupabaseClient, isSupabaseConfigured, withTimeout } from './supabase.js';
 import { PIPELINE_STAGES, LEAD_TYPES, LEAD_SOURCES } from './config.js';
 import { exportToCSV, exportToExcel } from './exporter.js';
-import { t } from './i18n.js';
+import { t } from './i18n.js?v=2';
 import { escapeHtml, showToast } from './app.js';
 
 export const reportsService = {

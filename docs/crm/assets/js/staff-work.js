@@ -6,7 +6,7 @@
 
 import { getSupabaseClient, isSupabaseConfigured } from './supabase.js';
 import { PIPELINE_STAGES, ACTIVITY_TYPES, TASK_STATUSES, TASK_PRIORITIES, STAFF_ROLES, APPROVAL_TYPES } from './config.js';
-import { labelOf, t } from './i18n.js';
+import { labelOf, t } from './i18n.js?v=2';
 import { escapeHtml, formatCurrencyEGP, formatDateTime, showToast } from './app.js';
 
 const STALE_DAYS = 14;

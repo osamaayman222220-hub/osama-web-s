@@ -4,7 +4,7 @@
  */
 
 import { getSupabaseClient, isSupabaseConfigured } from './supabase.js';
-import { t } from './i18n.js';
+import { t } from './i18n.js?v=2';
 import { escapeHtml, formatDateTime, showToast } from './app.js';
 
 export async function mountTrashPage(ctx) {

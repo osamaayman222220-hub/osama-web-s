@@ -4,7 +4,7 @@
 
 import { getSupabaseClient, isSupabaseConfigured } from './supabase.js';
 import { STAFF_ROLES } from './config.js';
-import { labelOf, t } from './i18n.js';
+import { labelOf, t } from './i18n.js?v=2';
 import { escapeHtml, showToast, withSubmitLock } from './app.js';
 import { openExcelImporterModal } from './excel-importer.js';
 
