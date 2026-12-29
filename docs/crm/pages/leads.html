@@ -48,7 +48,7 @@
   </div>
   <script type="module">
     import { initCrmPage } from '../assets/js/app.js?v=8';
-    import { mountLeadsPage } from '../assets/js/leads.js?v=6';
+    import { mountLeadsPage } from '../assets/js/leads.js?v=7';
     import { requireCodeUnlock } from '../assets/js/code-gate.js';
     const ctx = await initCrmPage('leads', 'leads');
     await requireCodeUnlock({ lang: ctx.lang, pageKey: 'leads' });

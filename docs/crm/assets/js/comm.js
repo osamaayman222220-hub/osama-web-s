@@ -10,9 +10,14 @@ import { getSupabaseClient } from './supabase.js';
 import { LEAD_TYPES } from './config.js';
 import { escapeHtml, showToast } from './app.js';
 
-const INTRO = 'أنا من كارك — كل ما تحتاجه لسيارتك في مكان واحد (قطع غيار، صيانة، وونش إنقاذ). بنبدأ في القاهرة والجيزة.';
+const INTRO = 'أنا من كارك — كل ما تحتاجه لسيارتك في مكان واحد (قطع غيار، صيانة، وونش إنقاذ). بنشتغل في الشرقية.';
 
 export const COMM_TEMPLATES = {
+  // First contact with a workshop / parts trader / tow truck we want as a partner.
+  partner_onboarding: {
+    ar: (name) => `أهلاً ${name}،\n${INTRO}\nإحنا بنوصّل عملاء الشرقية لورش وموَرّدين موثوقين، والشغل اللي بييجي من كارك بيوصلكم جاهز — العميل بيسأل، إحنا بنرشّح، ونتقابل على الحساب: 10% على الطلبات اللي تيجي من كارك والباقي ليكم.\nينفع نتكلم 5 دقايق ونشوف لو يناسبكم؟`,
+    en: (name) => `Hello ${name},\n${INTRO}\nWe connect Sharqia customers with trusted workshops and suppliers. Jobs that come through CARAK reach you ready: 10% on orders that come from CARAK, the rest is yours.\nCan we talk for five minutes?`,
+  },
   parts_trader: {
     ar: (name) => `أهلاً ${name}،\n${INTRO}\nعايزين نعرض قطع الغيار بتاعتكم على عملاء كارك، والعميل يطلب مننا وإحنا نوصّله لكم. الحساب: 10% على الطلبات اللي تيجي من كارك، والباقي ليكم.\nينفع نتكلم 10 دقايق؟`,
     subject: (name) => `كارك — عرض شراكة قطع غيار مع ${name}`,
@@ -34,6 +39,7 @@ export const COMM_TEMPLATES = {
 export const FOLLOWUP_TEMPLATE = (name) => `أهلاً ${name}،\nبتابع معاك بخصوص رسالتي السابقة من كارك. لو مش مناسب دلوقتي قولي وأنا مش هزنّ تاني.`;
 
 export function templateFor(lead) {
+  if (lead?.type === 'partner_onboarding') return COMM_TEMPLATES.partner_onboarding;
   const key = lead?.type === 'parts_trader' || lead?.type === 'workshop' || lead?.type === 'tow_truck' ? lead.type : 'customer';
   return COMM_TEMPLATES[key];
 }

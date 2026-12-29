@@ -44,6 +44,19 @@
         </div>
 
         <div class="crm-card mb-16">
+          <h3 class="crm-card-title">عرض سعر</h3>
+          <form id="quote-form" class="crm-form-grid">
+            <div class="crm-field"><label>العميل *</label><select class="crm-select" name="lead_id" id="quote-lead" required><option value="">— اختر العميل —</option></select></div>
+            <div class="crm-field"><label>الشغلانة / العرض *</label><input type="text" class="crm-input" name="title" required minlength="2" /></div>
+            <div class="crm-field"><label>المبلغ (EGP) *</label><input type="number" class="crm-input" name="amount" min="0" step="0.01" required value="0" /></div>
+            <div class="crm-field"><label>صالح لحد</label><input type="date" class="crm-input" name="valid_until" id="quote-valid" /></div>
+            <div class="crm-field"><label>اتبعت إزاي</label><select class="crm-select" name="sent_via" id="quote-via"></select></div>
+            <div class="crm-field"><button type="submit" class="btn btn-primary">حفظ العرض</button></div>
+          </form>
+          <div id="quotes-list" class="mt-16"><div class="crm-loading">جاري التحميل...</div></div>
+        </div>
+
+        <div class="crm-card mb-16">
           <h3 class="crm-card-title">فلتر</h3>
           <div class="crm-form-grid">
             <div class="crm-field"><label>بحث</label><input type="search" class="crm-input" id="o-search" placeholder="رقم الطلب، الشغلانة، ملاحظات..." /></div>

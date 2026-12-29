@@ -167,6 +167,46 @@ export async function mountDashboardPage(ctx) {
   await load();
 }
 
+/** Money: this month vs last, per partner. Read-only. */
+export async function renderMoneyReport(lang = 'ar') {
+  const el = document.getElementById('money-report');
+  if (!el || !isSupabaseConfigured()) return;
+  const ar = lang !== 'en';
+  const supabase = getSupabaseClient();
+  try {
+    const [monthsRes, partnersRes] = await Promise.all([
+      supabase.from('crm_v_money_summary').select('*').order('month', { ascending: false }).limit(6),
+      supabase.from('crm_v_partner_volume').select('*').order('revenue', { ascending: false }).limit(10),
+    ]);
+    const months = monthsRes.data || [];
+    const partners = partnersRes.data || [];
+    const fmt = (n) => Number(n || 0).toLocaleString(ar ? 'ar-EG' : 'en-EG', { maximumFractionDigits: 2 });
+    if (!months.length) {
+      el.innerHTML = `<p class="text-muted" style="margin:0">${ar ? 'مفيش طلبات مسجلة لسه — سجّل شغلانة من صفحة «الطلبات والفلوس» وهتلاقي الأرقام هنا.' : 'No orders yet.'}</p>`;
+      return;
+    }
+    el.innerHTML = `
+      <div class="crm-table-wrap"><table class="crm-table">
+        <thead><tr><th>${ar ? 'الشهر' : 'Month'}</th><th>${ar ? 'طلبات' : 'Orders'}</th><th>${ar ? 'قيمة' : 'Revenue'}</th>
+        <th>${ar ? 'عمولة' : 'Commission'}</th><th>${ar ? 'محصل' : 'Collected'}</th><th>${ar ? 'لسه' : 'Outstanding'}</th></tr></thead>
+        <tbody>${months.map((m) => `<tr>
+          <td>${escapeHtml(String(m.month || ''))}</td><td>${m.orders}</td>
+          <td>${fmt(m.revenue)}</td><td>${fmt(m.commission_earned)}</td>
+          <td>${fmt(m.collected)}</td><td class="text-danger">${fmt(m.outstanding)}</td>
+        </tr>`).join('')}</tbody></table></div>
+      <h4 style="margin:14px 0 6px;font-size:15px">${ar ? 'حجم الشغل لكل شريك' : 'Volume per partner'}</h4>
+      <div class="crm-table-wrap"><table class="crm-table">
+        <thead><tr><th>${ar ? 'الشريك' : 'Partner'}</th><th>${ar ? 'طلبات' : 'Orders'}</th><th>${ar ? 'قيمة' : 'Revenue'}</th>
+        <th>${ar ? 'عمولة' : 'Commission'}</th><th>${ar ? 'مستحق' : 'Outstanding'}</th></tr></thead>
+        <tbody>${partners.filter((p) => p.orders > 0).map((p) => `<tr>
+          <td>${escapeHtml(p.name)}</td><td>${p.orders}</td>
+          <td>${fmt(p.revenue)}</td><td>${fmt(p.commission_earned)}</td><td>${fmt(p.outstanding)}</td>
+        </tr>`).join('') || `<tr><td colspan="5" class="text-muted">${ar ? 'مفيش طلبات مربوطة بشركاء لسه.' : 'No orders linked to partners yet.'}</td></tr>`}</tbody></table></div>`;
+  } catch (err) {
+    el.innerHTML = `<div class="crm-alert crm-alert-danger">${escapeHtml(err.message)}</div>`;
+  }
+}
+
 export async function mountReportsPage(ctx) {
   const { lang } = ctx;
   const staffSel = document.getElementById('rep-staff');
@@ -185,6 +225,8 @@ export async function mountReportsPage(ctx) {
       (data || []).forEach((s) => staffSel.insertAdjacentHTML('beforeend', `<option value="${escapeHtml(s.id)}">${escapeHtml(s.full_name)}</option>`));
     } catch { /* ignore */ }
   }
+
+  renderMoneyReport(lang);
 
   document.querySelectorAll('.exp-btn').forEach((btn) => {
     btn.addEventListener('click', async () => {

@@ -95,7 +95,7 @@ export const leadsService = {
     return data;
   },
 
-  async update(id, updates) {
+  async update(id, updates, expectedUpdatedAt = null) {
     if (updates.phone !== undefined) {
       updates.normalized_phone = normalizePhone(updates.phone);
       const existing = await this.findDuplicateByPhone(updates.phone, id);
@@ -489,6 +489,7 @@ export async function mountLeadDetailsPage(ctx) {
       supabase.from('crm_staff').select('id, full_name').eq('is_active', true),
     ]);
     const staffList = staffRes.data || [];
+    window.__leadUpdatedAt = lead.updated_at || null;
 
     root.innerHTML = `
       <div class="crm-grid crm-grid-2 mb-16">
@@ -592,7 +593,7 @@ export async function mountLeadDetailsPage(ctx) {
             assigned_to: fd.get('assigned_to') || null,
             reason: fd.get('reason') || null,
             follow_up_date: fd.get('follow_up_date') ? new Date(fd.get('follow_up_date')).toISOString() : null,
-          });
+          }, window.__leadUpdatedAt || null);
           showToast(lang === 'ar' ? 'تم التحديث بنجاح' : 'Updated', 'success');
           window.location.reload();
         } catch (err) { showToast(err.message, 'error'); }

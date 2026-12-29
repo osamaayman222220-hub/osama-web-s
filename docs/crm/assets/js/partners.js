@@ -235,7 +235,7 @@ export async function mountPartnersPage(ctx) {
     if (!p) return;
     const { openCommModal } = await import('./comm.js');
     openCommModal({
-      lead: { id: p.id, name: p.name, phone: p.phone, email: p.email, type: p.type === 'parts_trader' ? 'تاجر قطع غيار' : (p.type === 'workshop' ? 'ورشة' : (p.type === 'tow_truck' ? 'ونش' : 'شريك')) },
+      lead: { id: p.id, name: p.name, phone: p.phone, email: p.email, type: 'partner_onboarding' },
       lang,
       staffId: ctx.currentStaff?.id,
       onLogged: () => load(),

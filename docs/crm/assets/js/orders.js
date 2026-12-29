@@ -63,6 +63,53 @@ export const ordersService = {
   },
 };
 
+
+const QUOTE_STATUSES = [
+  { key: 'sent', ar: 'متبعت', en: 'Sent', color: '#f59e0b' },
+  { key: 'accepted', ar: 'اتقبل', en: 'Accepted', color: '#16a34a' },
+  { key: 'declined', ar: 'مرفوض', en: 'Declined', color: '#dc2626' },
+  { key: 'expired', ar: 'انتهت صلاحيته', en: 'Expired', color: '#64748b' },
+];
+
+const SENT_VIA = [
+  { key: 'whatsapp', ar: 'واتساب', en: 'WhatsApp' },
+  { key: 'email', ar: 'إيميل', en: 'Email' },
+  { key: 'phone', ar: 'تليفون', en: 'Phone' },
+  { key: 'in_person', ar: 'مقابلة', en: 'In person' },
+  { key: 'other', ar: 'طريقة تانية', en: 'Other' },
+];
+
+export const quotesService = {
+  async list(limit = 50) {
+    const supabase = getSupabaseClient();
+    const { data, error } = await supabase
+      .from('crm_quotes')
+      .select('*, lead:crm_leads(id, name)')
+      .is('deleted_at', null)
+      .order('created_at', { ascending: false })
+      .limit(limit);
+    if (error) throw error;
+    return data || [];
+  },
+  async create(payload) {
+    const supabase = getSupabaseClient();
+    const { data, error } = await supabase.from('crm_quotes').insert(payload).select().single();
+    if (error) throw error;
+    return data;
+  },
+  async setStatus(id, status, expectedUpdatedAt = null) {
+    const supabase = getSupabaseClient();
+    let q = supabase.from('crm_quotes')
+      .update({ status, decided_at: ['accepted', 'declined'].includes(status) ? new Date().toISOString() : null })
+      .eq('id', id);
+    if (expectedUpdatedAt) q = q.eq('updated_at', expectedUpdatedAt);
+    const { data, error } = await q.select();
+    if (error) throw error;
+    if (!data || !data.length) throw new Error('حد تاني عدّل العرض ده. اعمل تحديث وشوف آخر نسخة.');
+    return data[0];
+  },
+};
+
 export async function mountOrdersPage(ctx) {
   const { lang } = ctx;
   const listEl = document.getElementById('orders-list');
@@ -102,6 +149,82 @@ export async function mountOrdersPage(ctx) {
 
   const today = new Date().toISOString().slice(0, 10);
   document.getElementById('order-date').value = today;
+
+  /* ---------- quotes ---------- */
+  const quoteLead = document.getElementById('quote-lead');
+  const quoteVia = document.getElementById('quote-via');
+  const quotesList = document.getElementById('quotes-list');
+  (leads || []).forEach((l) => quoteLead.insertAdjacentHTML('beforeend', `<option value="${escapeHtml(l.id)}">${escapeHtml(l.name)}</option>`));
+  SENT_VIA.forEach((v) => quoteVia.insertAdjacentHTML('beforeend', `<option value="${v.key}">${escapeHtml(lang === 'ar' ? v.ar : v.en)}</option>`));
+  const validEl = document.getElementById('quote-valid');
+  if (validEl) validEl.value = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+
+  const quoteById = new Map();
+  async function loadQuotes() {
+    quotesList.innerHTML = '<div class="crm-loading">جاري التحميل...</div>';
+    try {
+      const rows = await quotesService.list();
+      quoteById.clear();
+      rows.forEach((q) => quoteById.set(q.id, q));
+      if (!rows.length) {
+        quotesList.innerHTML = '<div class="crm-empty">مفيش عروض أسعار لسه.</div>';
+        return;
+      }
+      quotesList.innerHTML = `<div class="crm-table-wrap"><table class="crm-table">
+        <thead><tr><th>العرض</th><th>العميل</th><th>المبلغ</th><th>صالح لحد</th><th>الحالة</th><th>إجراء</th></tr></thead>
+        <tbody>${rows.map((q) => {
+          const st = QUOTE_STATUSES.find((x) => x.key === q.status) || { color: '#64748b' };
+          return `<tr>
+            <td><strong>${escapeHtml(q.quote_no || '')}</strong><br/><small>${escapeHtml(q.title)}</small></td>
+            <td>${escapeHtml(q.lead?.name || '—')}</td>
+            <td>${escapeHtml(money(q.amount))}</td>
+            <td>${escapeHtml(q.valid_until || '—')}</td>
+            <td><span class="crm-pill" style="background:${st.color};color:#fff">${escapeHtml(labelOf(QUOTE_STATUSES, q.status, lang))}</span></td>
+            <td>${q.status === 'sent' ? `
+              <button type="button" class="btn btn-sm btn-outline q-acc" data-id="${escapeHtml(q.id)}">اتقبل</button>
+              <button type="button" class="btn btn-sm btn-outline q-dec" data-id="${escapeHtml(q.id)}">مرفوض</button>` : '—'}</td>
+          </tr>`;
+        }).join('')}</tbody></table></div>`;
+      quotesList.querySelectorAll('.q-acc').forEach((b) => b.addEventListener('click', () => setQuote(b.dataset.id, 'accepted')));
+      quotesList.querySelectorAll('.q-dec').forEach((b) => b.addEventListener('click', () => setQuote(b.dataset.id, 'declined')));
+    } catch (err) {
+      quotesList.innerHTML = `<div class="crm-alert crm-alert-danger">${escapeHtml(err.message)}</div>`;
+    }
+  }
+
+  async function setQuote(id, status) {
+    const q = quoteById.get(id);
+    try {
+      await quotesService.setStatus(id, status, q?.updated_at || null);
+      showToast(status === 'accepted' ? 'تم تسجيل قبول العرض' : 'تم تسجيل رفض العرض', 'success');
+      await loadQuotes();
+    } catch (err) { showToast(err.message, 'error'); }
+  }
+
+  document.getElementById('quote-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const btn = e.target.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    try {
+      await quotesService.create({
+        lead_id: fd.get('lead_id'),
+        title: String(fd.get('title') || '').trim(),
+        amount: Number(fd.get('amount') || 0),
+        valid_until: fd.get('valid_until') || null,
+        sent_via: fd.get('sent_via') || 'whatsapp',
+        status: 'sent',
+        sent_at: new Date().toISOString(),
+        created_by: ctx.currentStaff?.id || null,
+      });
+      e.target.reset();
+      if (validEl) validEl.value = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+      showToast('تم حفظ عرض السعر', 'success');
+      await loadQuotes();
+    } catch (err) {
+      showToast(err.message, 'error');
+    } finally { btn.disabled = false; }
+  });
 
   const money = (n) => formatCurrencyEGP(Number(n || 0), lang);
   const rowsById = new Map();
@@ -216,5 +339,5 @@ export async function mountOrdersPage(ctx) {
   });
   [filterPay, filterPartner].forEach((el) => el?.addEventListener('change', load));
 
-  await load();
+  await Promise.all([load(), loadQuotes()]);
 }

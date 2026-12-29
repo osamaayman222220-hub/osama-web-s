@@ -4,7 +4,7 @@
  */
 
 import { isSupabaseConfigured } from './supabase.js';
-import { leadsService } from './leads.js?v=6';
+import { leadsService } from './leads.js?v=7';
 import { PIPELINE_STAGES } from './config.js';
 import { labelOf, t } from './i18n.js?v=2';
 import { escapeHtml, formatCurrencyEGP, showToast } from './app.js';
@@ -28,7 +28,8 @@ export async function mountPipelinePage(ctx) {
       }
     }
     try {
-      await leadsService.update(leadId, reason ? { stage: toStage, reason } : { stage: toStage });
+      const lead = (window.__pipelineLeads || []).find((l) => l.id === leadId);
+      await leadsService.update(leadId, reason ? { stage: toStage, reason } : { stage: toStage }, lead?.updated_at || null);
       showToast(lang === 'ar' ? 'تم نقل العميل بنجاح' : 'Stage updated', 'success');
       await mountPipelinePage(ctx);
     } catch (err) {
@@ -39,6 +40,8 @@ export async function mountPipelinePage(ctx) {
 
   try {
     const { data: leads } = await leadsService.list({ page: 1, pageSize: 200 });
+    // keep the loaded version of each card so a save cannot overwrite someone else's
+    window.__pipelineLeads = leads;
     board.innerHTML = PIPELINE_STAGES.map((stage) => {
       const colLeads = leads.filter((l) => l.stage === stage.key);
       return `
