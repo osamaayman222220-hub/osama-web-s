@@ -31,6 +31,12 @@ const labelOf = (list, key, lang) => {
   return item ? (lang === 'ar' ? item.ar : item.en) : (key || '—');
 };
 
+/** Egyptian numbers normalise to 01xxxxxxxxx so the same phone is one partner. */
+function normPhone(value) {
+  const d = String(value || '').replace(/[^\d]/g, '').replace(/^00/, '').replace(/^20/, '0');
+  return d || null;
+}
+
 export const partnersService = {
   async list({ search = '', type = '', status = '', governorate = DEFAULT_GOVERNORATE, limit = 200 } = {}) {
     const supabase = getSupabaseClient();
@@ -49,14 +55,16 @@ export const partnersService = {
 
   async create(payload) {
     const supabase = getSupabaseClient();
-    const { data, error } = await supabase.from('crm_partners').insert(payload).select().single();
+    const body = { ...payload, normalized_phone: normPhone(payload.phone) };
+    const { data, error } = await supabase.from('crm_partners').insert(body).select().single();
     if (error) throw error;
     return data;
   },
 
   async update(id, payload, expectedUpdatedAt = null) {
     const supabase = getSupabaseClient();
-    let q = supabase.from('crm_partners').update(payload).eq('id', id);
+    const body = payload.phone !== undefined ? { ...payload, normalized_phone: normPhone(payload.phone) } : payload;
+    let q = supabase.from('crm_partners').update(body).eq('id', id);
     // Concurrency guard: only save when nobody else changed the row since it was opened.
     if (expectedUpdatedAt) q = q.eq('updated_at', expectedUpdatedAt);
     const { data, error } = await q.select();
@@ -197,6 +205,24 @@ export async function mountPartnersPage(ctx) {
     const btn = e.target.querySelector('button[type="submit"]');
     btn.disabled = true;
     try {
+      // Phone is the key: the same workshop entered twice splits its orders and money.
+      const phoneRaw = String(fd.get('phone') || '').trim();
+      const digits = phoneRaw.replace(/[^\d]/g, '').replace(/^00/, '').replace(/^20/, '0');
+      if (digits.length >= 8) {
+        const supabase = getSupabaseClient();
+        const { data: dup } = await supabase
+          .from('crm_partners')
+          .select('id, name, status, area, phone')
+          .is('deleted_at', null)
+          .or(`normalized_phone.eq.${digits},phone.eq.${phoneRaw}`)
+          .limit(1);
+        if (dup && dup.length) {
+          const d = dup[0];
+          showToast(`الشريك ده موجود بالفعل: ${d.name}${d.area ? ` — ${d.area}` : ''} (${d.status}). افتحه من القائمة بدل ما تضيفه تاني.`, 'error');
+          btn.disabled = false;
+          return;
+        }
+      }
       await partnersService.create({
         name: String(fd.get('name') || '').trim(),
         type: fd.get('type'),

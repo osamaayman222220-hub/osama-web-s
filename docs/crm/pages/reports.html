@@ -24,6 +24,14 @@
           <div id="money-report"><div class="crm-loading">جاري التحميل...</div></div>
         </div>
 
+        <div class="crm-card mb-16" id="settlement-card">
+          <h3 class="crm-card-title">تسوية الشهر لكل شريك</h3>
+          <div class="crm-form-grid">
+            <div class="crm-field"><label>الشهر</label><input type="month" class="crm-input" id="settle-month" /></div>
+          </div>
+          <div id="partner-settlement" class="mt-16"><div class="crm-loading">جاري التحميل...</div></div>
+        </div>
+
         <div class="crm-card mb-16">
           <h3 class="crm-card-title">تصفية ونطاق التقارير</h3>
           <div class="crm-form-grid">
@@ -50,7 +58,7 @@
   </div>
   <script type="module">
     import { initCrmPage } from '../assets/js/app.js?v=9';
-    import { mountReportsPage } from '../assets/js/reports.js?v=2';
+    import { mountReportsPage } from '../assets/js/reports.js?v=3';
     const ctx = await initCrmPage('reports', 'reports');
     await mountReportsPage(ctx);
   </script>

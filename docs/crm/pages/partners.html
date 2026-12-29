@@ -27,7 +27,10 @@
         </div>
 
         <div class="crm-card mb-16">
-          <h3 class="crm-card-title">إضافة شريك / مورد</h3>
+          <h3 class="crm-card-title" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <span>إضافة شريك / مورد</span>
+            <a class="btn btn-sm btn-outline" href="./import-excel.html?mode=partners">📥 استيراد شركاء من Excel</a>
+          </h3>
           <form id="partner-form" class="crm-form-grid">
             <div class="crm-field"><label>الاسم *</label><input type="text" class="crm-input" name="name" required minlength="2" /></div>
             <div class="crm-field"><label>النوع *</label><select class="crm-select" name="type" id="partner-type"></select></div>
@@ -84,7 +87,7 @@
 
   <script type="module">
     import { initCrmPage, escapeHtml, showToast } from '../assets/js/app.js?v=9';
-    import { mountPartnersPage } from '../assets/js/partners.js?v=2';
+    import { mountPartnersPage } from '../assets/js/partners.js?v=3';
     const ctx = await initCrmPage('partners', 'partners');
     if (!ctx.redirected) await mountPartnersPage(ctx);
   </script>

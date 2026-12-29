@@ -207,6 +207,66 @@ export async function renderMoneyReport(lang = 'ar') {
   }
 }
 
+/** Monthly settlement: per partner, what CARAK earned and what it still owes them. */
+export async function renderPartnerSettlement(lang = 'ar') {
+  const el = document.getElementById('partner-settlement');
+  if (!el || !isSupabaseConfigured()) return;
+  const ar = lang !== 'en';
+  const supabase = getSupabaseClient();
+  const monthEl = document.getElementById('settle-month');
+  if (monthEl && !monthEl.value) monthEl.value = new Date().toISOString().slice(0, 7);
+  const month = (monthEl && monthEl.value) || new Date().toISOString().slice(0, 7);
+  const from = `${month}-01`;
+  const [y, m] = month.split('-').map(Number);
+  const to = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
+  const fmt = (n) => Number(n || 0).toLocaleString(ar ? 'ar-EG' : 'en-EG', { maximumFractionDigits: 2 });
+  try {
+    const { data, error } = await supabase
+      .from('crm_orders')
+      .select('partner_id, amount_charged, commission_amount, amount_paid, partner:crm_partners(name)')
+      .is('deleted_at', null)
+      .gte('order_date', from)
+      .lte('order_date', to);
+    if (error) throw error;
+    const rows = data || [];
+    const byPartner = new Map();
+    let totals = { orders: 0, revenue: 0, commission: 0, collected: 0 };
+    rows.forEach((r) => {
+      const key = r.partner_id || 'none';
+      const cur = byPartner.get(key) || { name: r.partner?.name || (ar ? 'بدون شريك' : 'No partner'), orders: 0, revenue: 0, commission: 0, collected: 0 };
+      cur.orders += 1;
+      cur.revenue += Number(r.amount_charged || 0);
+      cur.commission += Number(r.commission_amount || 0);
+      cur.collected += Number(r.amount_paid || 0);
+      byPartner.set(key, cur);
+      totals.orders += 1;
+      totals.revenue += Number(r.amount_charged || 0);
+      totals.commission += Number(r.commission_amount || 0);
+      totals.collected += Number(r.amount_paid || 0);
+    });
+    const list = Array.from(byPartner.values()).sort((a, b) => b.revenue - a.revenue);
+    if (!list.length) {
+      el.innerHTML = `<p class="text-muted" style="margin:0">${ar ? 'مفيش شغل مسجل في الشهر ده.' : 'Nothing recorded this month.'}</p>`;
+      return;
+    }
+    el.innerHTML = `<div class="crm-table-wrap"><table class="crm-table">
+      <thead><tr><th>${ar ? 'الشريك' : 'Partner'}</th><th>${ar ? 'طلبات' : 'Orders'}</th><th>${ar ? 'قيمة' : 'Revenue'}</th>
+      <th>${ar ? 'عمولة مستحقة له' : 'Commission due'}</th><th>${ar ? 'محصل من العميل' : 'Collected'}</th><th>${ar ? 'لسه على العميل' : 'Customer owes'}</th></tr></thead>
+      <tbody>${list.map((p) => `<tr>
+        <td>${escapeHtml(p.name)}</td><td>${p.orders}</td><td>${fmt(p.revenue)}</td>
+        <td>${fmt(p.commission)}</td><td>${fmt(p.collected)}</td>
+        <td class="text-danger">${fmt(Math.max(p.revenue - p.collected, 0))}</td>
+      </tr>`).join('')}
+      <tr style="font-weight:700"><td>${ar ? 'الإجمالي' : 'Total'}</td><td>${totals.orders}</td><td>${fmt(totals.revenue)}</td>
+        <td>${fmt(totals.commission)}</td><td>${fmt(totals.collected)}</td>
+        <td class="text-danger">${fmt(Math.max(totals.revenue - totals.collected, 0))}</td></tr>
+      </tbody></table></div>
+      <p class="text-muted" style="font-size:12px;margin:8px 0 0">${ar ? 'العمولة بتتحسب على كل طلب. الشهر ده بيسيب لك تسوية واحدة لكل شريك.' : 'Commission is per order; this is the monthly settlement per partner.'}</p>`;
+  } catch (err) {
+    el.innerHTML = `<div class="crm-alert crm-alert-danger">${escapeHtml(err.message)}</div>`;
+  }
+}
+
 export async function mountReportsPage(ctx) {
   const { lang } = ctx;
   const staffSel = document.getElementById('rep-staff');
@@ -227,6 +287,8 @@ export async function mountReportsPage(ctx) {
   }
 
   renderMoneyReport(lang);
+  renderPartnerSettlement(lang);
+  document.getElementById('settle-month')?.addEventListener('change', () => renderPartnerSettlement(lang));
 
   document.querySelectorAll('.exp-btn').forEach((btn) => {
     btn.addEventListener('click', async () => {

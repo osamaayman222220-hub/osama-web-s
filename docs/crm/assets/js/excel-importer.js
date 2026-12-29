@@ -39,6 +39,34 @@ const STAFF_TARGET_FIELDS = [
   { key: 'department', ar: 'القسم', en: 'Department', aliases: ['القسم', 'department'] },
 ];
 
+const PARTNER_TARGET_FIELDS = [
+  { key: 'name', ar: 'الاسم *', en: 'Name *', aliases: ['الاسم', 'اسم الشريك', 'name', 'partner'] },
+  { key: 'phone', ar: 'الهاتف *', en: 'Phone *', aliases: ['الهاتف', 'الموبايل', 'رقم الهاتف', 'phone', 'mobile'] },
+  { key: 'type', ar: 'النوع', en: 'Type', aliases: ['النوع', 'نوع الشريك', 'type'] },
+  { key: 'area', ar: 'المنطقة', en: 'Area', aliases: ['المنطقة', 'الحي', 'area'] },
+  { key: 'governorate', ar: 'المحافظة', en: 'Governorate', aliases: ['المحافظة', 'governorate'] },
+  { key: 'status', ar: 'الحالة', en: 'Status', aliases: ['الحالة', 'status'] },
+  { key: 'commission_pct', ar: 'نسبة العمولة %', en: 'Commission %', aliases: ['نسبة العمولة', 'العمولة', 'commission'] },
+  { key: 'email', ar: 'الإيميل', en: 'Email', aliases: ['الإيميل', 'البريد الإلكتروني', 'email'] },
+  { key: 'address', ar: 'العنوان', en: 'Address', aliases: ['العنوان', 'address'] },
+  { key: 'notes', ar: 'ملاحظات', en: 'Notes', aliases: ['ملاحظات', 'الملاحظات', 'notes'] },
+];
+
+const PARTNER_TYPE_MAP = {
+  workshop: 'workshop', 'ورشة': 'workshop', 'ورش': 'workshop',
+  parts_trader: 'parts_trader', 'تاجر قطع غيار': 'parts_trader', 'تاجر': 'parts_trader',
+  tow_truck: 'tow_truck', 'ونش': 'tow_truck', 'ونش إنقاذ': 'tow_truck',
+  other: 'other', 'أخرى': 'other', 'اخرى': 'other',
+};
+
+const PARTNER_STATUS_MAP = {
+  prospect: 'prospect', 'محتمل': 'prospect',
+  contacted: 'contacted', 'تم التواصل': 'contacted',
+  active: 'active', 'شغال': 'active', 'نشط': 'active',
+  paused: 'paused', 'متوقف': 'paused', 'موقوف': 'paused',
+  rejected: 'rejected', 'مرفوض': 'rejected',
+};
+
 const TYPE_MAP = {
   'customer': 'customer', 'عميل': 'customer',
   'parts_trader': 'parts_trader', 'تاجر قطع غيار': 'parts_trader', 'تاجر': 'parts_trader',
@@ -110,6 +138,53 @@ export function validateImportRows({ mode, rawRows, headers, mapping, existingKe
     const rowNum = idx + 2;
     if (isRowEmpty(row, headers)) {
       emptyCount++;
+      return;
+    }
+
+    if (mode === 'partners') {
+      const name = sanitizeCellValue(row[mapping.name]);
+      const rawPhone = sanitizeCellValue(row[mapping.phone]);
+      const phone = normalizePhone(rawPhone);
+      const rawType = sanitizeCellValue(row[mapping.type]).toLowerCase();
+      const rawStatus = sanitizeCellValue(row[mapping.status]).toLowerCase();
+      const pctRaw = sanitizeCellValue(row[mapping.commission_pct]).replace(/[^\d.]/g, '');
+      const pct = pctRaw === '' ? 10 : Number(pctRaw);
+
+      let status = 'valid';
+      let error = '';
+      if (name.length < 2 || !phone) {
+        status = 'missing';
+        error = 'الاسم أو الهاتف ناقص';
+      } else if (seenInFile.has(phone) || existingKeysSet.has(phone)) {
+        status = 'duplicate';
+      } else if ((rawType && !PARTNER_TYPE_MAP[rawType]) || (rawStatus && !PARTNER_STATUS_MAP[rawStatus]) || !Number.isFinite(pct) || pct < 0 || pct > 100) {
+        status = 'review';
+      }
+      seenInFile.add(phone);
+      const item = {
+        rowNum,
+        name,
+        identifier: phone,
+        status,
+        error,
+        isDuplicate: status === 'duplicate',
+        payload: {
+          name,
+          phone: rawPhone || null,
+          normalized_phone: phone,
+          type: PARTNER_TYPE_MAP[rawType] || 'other',
+          area: sanitizeCellValue(row[mapping.area]) || null,
+          governorate: sanitizeCellValue(row[mapping.governorate]) || 'الشرقية',
+          status: PARTNER_STATUS_MAP[rawStatus] || 'prospect',
+          commission_pct: Number.isFinite(pct) ? pct : 10,
+          email: sanitizeCellValue(row[mapping.email]) || null,
+          address: sanitizeCellValue(row[mapping.address]) || null,
+          notes: sanitizeCellValue(row[mapping.notes]) || null,
+        },
+      };
+      if (idx < 20) previewRows.push(item);
+      if (status === 'missing') invalidRows.push({ rowNum, name, phone: rawPhone, error });
+      else validRows.push(item);
       return;
     }
 
@@ -243,7 +318,7 @@ function renderImporterInto(container, { mode = 'leads', lang = 'ar', currentSta
   }
 
   if (currentStaff) {
-    const reqPerm = mode === 'staff' ? 'staff.import' : 'leads.import';
+    const reqPerm = mode === 'staff' ? 'staff.import' : (mode === 'partners' ? 'partners.manage' : 'leads.import');
     if (!hasRolePermission(currentStaff, reqPerm) && currentStaff.role !== 'super_admin') {
       container.innerHTML = `<div class="crm-alert crm-alert-danger">${lang === 'ar' ? 'ليس لديك صلاحية استيراد هذه البيانات.' : 'Permission denied for import.'}</div>`;
       return;
@@ -266,7 +341,7 @@ function renderImporterInto(container, { mode = 'leads', lang = 'ar', currentSta
     result: null,
   };
 
-  const getTargetFields = () => (state.mode === 'staff' ? STAFF_TARGET_FIELDS : LEAD_TARGET_FIELDS);
+  const getTargetFields = () => (state.mode === 'staff' ? STAFF_TARGET_FIELDS : (state.mode === 'partners' ? PARTNER_TARGET_FIELDS : LEAD_TARGET_FIELDS));
   const stepLabels = lang === 'ar'
     ? ['1. رفع الملف', '2. الشيت', '3. مطابقة الأعمدة', '4. معاينة 20 صف', '5. التنفيذ', '6. التقرير']
     : ['1. Upload', '2. Sheet', '3. Mapping', '4. Preview', '5. Execute', '6. Report'];
@@ -291,6 +366,12 @@ function renderImporterInto(container, { mode = 'leads', lang = 'ar', currentSta
         if (state.mode === 'staff') {
           const { data } = await supabase.from('crm_staff').select('email');
           (data || []).forEach((s) => existingKeysSet.add(String(s.email || '').toLowerCase()));
+        } else if (state.mode === 'partners') {
+          const { data } = await supabase.from('crm_partners').select('normalized_phone, phone').is('deleted_at', null);
+          (data || []).forEach((p) => {
+            if (p.normalized_phone) existingKeysSet.add(p.normalized_phone);
+            else if (p.phone) existingKeysSet.add(normalizePhone(p.phone));
+          });
         } else {
           const [leadsRes, staffRes] = await Promise.all([
             supabase.from('crm_leads').select('normalized_phone'),
@@ -322,7 +403,7 @@ function renderImporterInto(container, { mode = 'leads', lang = 'ar', currentSta
     }
 
     const supabase = getSupabaseClient();
-    const table = state.mode === 'staff' ? 'crm_staff' : 'crm_leads';
+    const table = state.mode === 'staff' ? 'crm_staff' : (state.mode === 'partners' ? 'crm_partners' : 'crm_leads');
     const conflictCol = state.mode === 'staff' ? 'email' : 'normalized_phone';
     const { validRows, invalidRows } = state.validation;
 
@@ -424,6 +505,7 @@ function renderImporterInto(container, { mode = 'leads', lang = 'ar', currentSta
             <select id="imp-mode-sel" class="crm-select">
               <option value="leads" ${state.mode === 'leads' ? 'selected' : ''}>${lang === 'ar' ? 'العملاء (crm_leads)' : 'Leads (crm_leads)'}</option>
               <option value="staff" ${state.mode === 'staff' ? 'selected' : ''}>${lang === 'ar' ? 'الموظفون (crm_staff)' : 'Staff (crm_staff)'}</option>
+              <option value="partners" ${state.mode === 'partners' ? 'selected' : ''}>${lang === 'ar' ? 'الموردون والشركاء (crm_partners)' : 'Partners (crm_partners)'}</option>
             </select>
           </div>
         </div>
@@ -600,7 +682,8 @@ function renderImporterInto(container, { mode = 'leads', lang = 'ar', currentSta
 
 export function mountImportExcelPage(ctx) {
   const params = new URLSearchParams(window.location.search);
-  const mode = params.get('mode') === 'staff' ? 'staff' : 'leads';
+  const rawMode = params.get('mode');
+  const mode = rawMode === 'staff' ? 'staff' : (rawMode === 'partners' ? 'partners' : 'leads');
   const root = document.getElementById('import-excel-root');
   if (root) renderImporterInto(root, { mode, lang: ctx.lang, currentStaff: ctx.currentStaff });
 }
