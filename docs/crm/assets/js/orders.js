@@ -65,6 +65,7 @@ export const ordersService = {
 
 
 const QUOTE_STATUSES = [
+  { key: 'draft', ar: 'مسودة', en: 'Draft', color: '#64748b' },
   { key: 'sent', ar: 'متبعت', en: 'Sent', color: '#f59e0b' },
   { key: 'accepted', ar: 'اتقبل', en: 'Accepted', color: '#16a34a' },
   { key: 'declined', ar: 'مرفوض', en: 'Declined', color: '#dc2626' },

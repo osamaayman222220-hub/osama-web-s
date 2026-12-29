@@ -75,7 +75,7 @@
 
   <script type="module">
     import { initCrmPage } from '../assets/js/app.js?v=8';
-    import { mountOrdersPage } from '../assets/js/orders.js?v=2';
+    import { mountOrdersPage } from '../assets/js/orders.js?v=3';
     const ctx = await initCrmPage('orders', 'orders');
     if (!ctx.redirected) await mountOrdersPage(ctx);
   </script>
