@@ -84,7 +84,7 @@
 
   <script type="module">
     import { initCrmPage, escapeHtml, showToast } from '../assets/js/app.js?v=8';
-    import { mountPartnersPage } from '../assets/js/partners.js';
+    import { mountPartnersPage } from '../assets/js/partners.js?v=2';
     const ctx = await initCrmPage('partners', 'partners');
     if (!ctx.redirected) await mountPartnersPage(ctx);
   </script>
