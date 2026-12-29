@@ -31,9 +31,12 @@ const labelOf = (list, key, lang) => {
   return item ? (lang === 'ar' ? item.ar : item.en) : (key || '—');
 };
 
-/** Egyptian numbers normalise to 01xxxxxxxxx so the same phone is one partner. */
+/** Same shape the rest of the CRM uses: 2010xxxxxxxx for an Egyptian mobile. */
 function normPhone(value) {
-  const d = String(value || '').replace(/[^\d]/g, '').replace(/^00/, '').replace(/^20/, '0');
+  let d = String(value || '').replace(/[^\d]/g, '');
+  if (d.startsWith('00')) d = d.slice(2);
+  if (d.length === 11 && d.startsWith('01')) d = `2${d}`;
+  else if (d.length === 10 && d.startsWith('1')) d = `20${d}`;
   return d || null;
 }
 
@@ -207,14 +210,14 @@ export async function mountPartnersPage(ctx) {
     try {
       // Phone is the key: the same workshop entered twice splits its orders and money.
       const phoneRaw = String(fd.get('phone') || '').trim();
-      const digits = phoneRaw.replace(/[^\d]/g, '').replace(/^00/, '').replace(/^20/, '0');
-      if (digits.length >= 8) {
+      const digits = normPhone(phoneRaw);
+      if (digits && digits.length >= 8) {
         const supabase = getSupabaseClient();
         const { data: dup } = await supabase
           .from('crm_partners')
           .select('id, name, status, area, phone')
           .is('deleted_at', null)
-          .or(`normalized_phone.eq.${digits},phone.eq.${phoneRaw}`)
+          .or(`normalized_phone.eq.${digits},phone.eq.${phoneRaw},phone.ilike.%${phoneRaw.replace(/\s/g, '')}%`)
           .limit(1);
         if (dup && dup.length) {
           const d = dup[0];
