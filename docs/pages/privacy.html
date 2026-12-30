@@ -112,12 +112,13 @@
   i18n.init();
   document.getElementById('download-privacy-pdf-btn')?.addEventListener('click', async () => {
     try {
-      const url = await window.DB.getPlatformDocumentSignedUrl('privacy_policy');
-      if (!url) {
+      const doc = await window.DB.getPlatformDocumentSignedUrl('privacy_policy');
+      if (!doc || !doc.signedUrl) {
         alert('الوثيقة الرسمية قيد التوثيق والاعتماد من قبل إدارة المنصة.');
         return;
       }
-      window.open(url, '_blank');
+      const win = window.open(doc.signedUrl, '_blank', 'noopener');
+      if (!win) window.location.href = doc.signedUrl;
     } catch (e) {
       alert('تعذر فتح الوثيقة حالياً.');
     }
