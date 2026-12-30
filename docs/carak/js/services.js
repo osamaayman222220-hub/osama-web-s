@@ -46,7 +46,7 @@
       .map(
         (s) => `
       <div class="service-card-light">
-        ${s.image_url ? `<img src="${window.escHtml(s.image_url)}" style="width:100%;height:180px;object-fit:cover;">` : ""}
+        ${s.image_url ? `<img loading="lazy" decoding="async" src="${window.escHtml(s.image_url)}" style="width:100%;height:180px;object-fit:cover;">` : ""}
         <div style="padding:20px;display:flex;flex-direction:column;gap:10px;flex:1;justify-content:space-between;">
           <div>
             <div style="display:flex;justify-content:space-between;align-items:center;">

@@ -16,7 +16,7 @@
       <div class="product-card">
         <div class="product-img-wrap">
           <a href="product-details.html?slug=${encodeURIComponent(p.slug)}">
-            <img src="${window.escHtml(img)}" alt="${window.escHtml(name)}">
+            <img loading="lazy" decoding="async" src="${window.escHtml(img)}" alt="${window.escHtml(name)}">
           </a>
           <div class="product-badges">
             ${p.is_demo ? `<span class="badge-discount" style="background:#f59e0b;color:#0b172a;">DEMO • منتج تجريبي</span>` : ""}
@@ -219,7 +219,7 @@
           .map(
             (c) => `
           <a href="products.html?category=${encodeURIComponent(c.slug)}" class="category-card">
-            <div class="category-icon">${c.image_url ? `<img src="${window.escHtml(c.image_url)}" style="width:100%;height:100%;object-fit:cover;">` : "⚙️"}</div>
+            <div class="category-icon">${c.image_url ? `<img loading="lazy" decoding="async" src="${window.escHtml(c.image_url)}" style="width:100%;height:100%;object-fit:cover;">` : "⚙️"}</div>
             <strong>${window.escHtml(locale === "ar" ? c.name_ar : c.name_en)}</strong>
           </a>`
           )
@@ -430,7 +430,7 @@
         .map(
           (c) => `
         <a href="products.html?category=${encodeURIComponent(c.slug)}" class="category-card">
-          <div class="category-icon">${c.image_url ? `<img src="${window.escHtml(c.image_url)}" style="width:100%;height:100%;object-fit:cover;">` : "⚙️"}</div>
+          <div class="category-icon">${c.image_url ? `<img loading="lazy" decoding="async" src="${window.escHtml(c.image_url)}" style="width:100%;height:100%;object-fit:cover;">` : "⚙️"}</div>
           <strong>${window.escHtml(locale === "ar" ? c.name_ar : c.name_en)}</strong>
         </a>`
         )

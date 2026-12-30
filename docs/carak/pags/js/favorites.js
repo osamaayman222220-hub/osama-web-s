@@ -57,7 +57,7 @@
             <div class="product-card">
               <div class="product-img-wrap">
                 <a href="product-details.html?slug=${encodeURIComponent(p.slug)}">
-                  <img src="${window.escHtml(img)}" alt="${window.escHtml(name)}">
+                  <img loading="lazy" decoding="async" src="${window.escHtml(img)}" alt="${window.escHtml(name)}">
                 </a>
                 <div class="product-badges">
                   ${p.discount_percent > 0 ? `<span class="badge-discount">-${p.discount_percent}%</span>` : ""}

@@ -393,9 +393,15 @@
     });
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
+  function bootHero() {
     initHero3D();
     animateHeroText();
     initScrollReveal();
-  });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootHero);
+  } else {
+    bootHero();
+  }
 })();
