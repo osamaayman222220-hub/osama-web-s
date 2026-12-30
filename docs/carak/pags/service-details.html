@@ -24,9 +24,15 @@
       const locale = window.carakLayout.getLocale();
       const tr = window.CARAK_I18N[locale];
       const slug = new URLSearchParams(window.location.search).get("slug");
-      if (!db || !slug) { box.textContent = "يرجى اختيار خدمة صالحة."; return; }
+      if (!db || !slug) {
+        box.innerHTML = 'يرجى اختيار خدمة صالحة. <a href="services.html" style="color:#dc2626;font-weight:800;">شوف كل الخدمات</a>';
+        return;
+      }
       const { data: s } = await db.from("services").select("*").eq("slug", slug).maybeSingle();
-      if (!s) { box.textContent = "الخدمة غير موجودة."; return; }
+      if (!s) {
+        box.innerHTML = 'الخدمة غير موجودة أو اتشالت. <a href="services.html" style="color:#dc2626;font-weight:800;">شوف كل الخدمات</a>';
+        return;
+      }
       box.innerHTML = `
         <div style="display:flex;flex-direction:column;gap:14px;">
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">

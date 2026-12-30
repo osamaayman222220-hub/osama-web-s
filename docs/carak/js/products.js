@@ -379,9 +379,21 @@
         else if (sort === "best") filtered.sort((a, b) => (b.is_best_seller ? 1 : 0) - (a.is_best_seller ? 1 : 0));
 
         document.getElementById("shop-count").textContent = `عرض ${filtered.length} قطعة غيار`;
+        if (pRes.error) {
+          shopGrid.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;">
+            <p style="margin:0 0 10px;font-weight:800;">المتجر مش قادر يحمّل القطع دلوقتي.</p>
+            <p style="margin:0 0 12px;color:#64748b;font-size:13px;">جرّب تحديث الصفحة بعد شوية. لو المشكلة فضلت، كلّمنا من صفحة «اتصل بنا».</p>
+            <a class="btn btn-outline btn-sm" href="contact.html">اتصل بنا</a>
+          </div>`;
+          return;
+        }
         shopGrid.innerHTML = filtered.length
           ? filtered.map((p) => renderProductCard(p, locale)).join("")
-          : `<div class="card" style="grid-column:1/-1;text-align:center;">لا توجد قطع غيار مطابقة لبحثك.</div>`;
+          : `<div class="card" style="grid-column:1/-1;text-align:center;">
+              <p style="margin:0 0 10px;font-weight:800;">مفيش قطع غيار مطابقة للفلتر ده.</p>
+              <p style="margin:0 0 12px;color:#64748b;font-size:13px;">جرّب تشيل بعض الفلاتر أو تبعتلنا رقم القطعة وإحنا نجيبهالك.</p>
+              <a class="btn btn-outline btn-sm" href="part-search.html">اطلب قطعة بالصورة أو الرقم</a>
+            </div>`;
       };
 
       cbSel?.addEventListener("change", () => {
@@ -401,7 +413,19 @@
     // 3. CATEGORIES PAGE
     const catsPageGrid = document.getElementById("all-categories-grid");
     if (catsPageGrid && db) {
-      const { data } = await db.from("categories").select("*").eq("is_active", true).order("sort_order");
+      const { data, error } = await db.from("categories").select("*").eq("is_active", true).order("sort_order");
+      if (error) {
+        catsPageGrid.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;">
+          <p style="margin:0 0 10px;font-weight:800;">الأقسام مش ظاهرة دلوقتي.</p>
+          <a class="btn btn-outline btn-sm" href="contact.html">اتصل بنا</a></div>`;
+        return;
+      }
+      if (!(data || []).length) {
+        catsPageGrid.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;">
+          <p style="margin:0 0 10px;font-weight:800;">مفيش أقسام مضافة لسه.</p>
+          <a class="btn btn-outline btn-sm" href="products.html">شوف كل قطع الغيار</a></div>`;
+        return;
+      }
       catsPageGrid.innerHTML = (data || [])
         .map(
           (c) => `
@@ -418,7 +442,10 @@
     if (detailWrap && db) {
       const slug = new URLSearchParams(window.location.search).get("slug");
       if (!slug) {
-        detailWrap.innerHTML = `<div class="card">لم يتم تحديد المنتج.</div>`;
+        detailWrap.innerHTML = `<div class="card" style="text-align:center;">
+          <p style="margin:0 0 12px;font-weight:800;">لم يتم تحديد المنتج.</p>
+          <a class="btn btn-primary btn-sm" href="products.html">تصفح قطع الغيار</a>
+        </div>`;
         return;
       }
       const { data: p } = await db
@@ -428,7 +455,11 @@
         .maybeSingle();
 
       if (!p) {
-        detailWrap.innerHTML = `<div class="card">المنتج غير موجود.</div>`;
+        detailWrap.innerHTML = `<div class="card" style="text-align:center;">
+          <p style="margin:0 0 12px;font-weight:800;">المنتج غير موجود أو اتشال من المتجر.</p>
+          <a class="btn btn-primary btn-sm" href="products.html">تصفح قطع الغيار</a>
+          <a class="btn btn-outline btn-sm" href="part-search.html" style="margin-inline-start:8px">اطلب القطعة</a>
+        </div>`;
         return;
       }
 

@@ -26,7 +26,10 @@
       const id = new URLSearchParams(window.location.search).get("id");
       const hdr = document.getElementById("store-header-box");
       const grid = document.getElementById("store-products-grid");
-      if (!db || !id) { hdr.textContent = "المتجر غير متاح."; return; }
+      if (!db || !id) {
+        hdr.innerHTML = 'المتجر غير متاح. <a href="services.html" style="color:#dc2626;font-weight:800;">شوف الورش والخدمات</a> أو <a href="products.html" style="color:#dc2626;font-weight:800;">تصفح قطع الغيار</a>.';
+        return;
+      }
       const [{ data: m }, { data: prods }] = await Promise.all([
         db.from("provider_profiles").select("*").eq("id", id).eq("verification_status", "approved").maybeSingle(),
         db.from("products").select("*, product_images(*), brands(*), provider_profiles(id, business_name)").eq("merchant_id", id).eq("is_published", true).eq("approval_status", "approved").eq("is_demo", false),
