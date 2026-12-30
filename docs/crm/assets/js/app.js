@@ -5,7 +5,7 @@
 import { isSupabaseConfigured, withTimeout } from './supabase.js';
 import { getCurrentStaffProfile, getCurrentUser, signOut } from './auth.js?v=2';
 import { getLang, setLang, t } from './i18n.js?v=2';
-import { renderNavigation } from './navigation.js?v=4';
+import { renderNavigation } from './navigation.js?v=5';
 import { refreshNotificationBadge } from './notifications.js?v=3';
 import { loadAndApplySavedTheme } from './theme-customizer.js';
 import { restoreDraft, startIdleLogout } from './idle.js?v=3';

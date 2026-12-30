@@ -138,7 +138,7 @@ export async function mountPartnersPage(ctx) {
         <tbody>${rows.map((p) => {
           const st = PARTNER_STATUSES.find((s) => s.key === p.status) || { color: '#64748b' };
           return `<tr>
-            <td><strong>${escapeHtml(p.name)}</strong>${p.email ? `<br/><small class="text-muted" dir="ltr">${escapeHtml(p.email)}</small>` : ''}</td>
+            <td><a href="./partner.html?id=${escapeHtml(p.id)}"><strong>${escapeHtml(p.name)}</strong></a>${p.email ? `<br/><small class="text-muted" dir="ltr">${escapeHtml(p.email)}</small>` : ''}</td>
             <td>${escapeHtml(labelOf(PARTNER_TYPES, p.type, lang))}</td>
             <td dir="ltr">${escapeHtml(p.phone || '—')}</td>
             <td>${escapeHtml(p.area || '—')}</td>

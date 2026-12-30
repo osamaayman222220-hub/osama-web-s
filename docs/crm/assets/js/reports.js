@@ -91,6 +91,27 @@ export const reportsService = {
     } else if (reportType === 'lost') {
       headers = ['Name', 'Phone', 'Highest Stage', 'Reason'];
       rows = m.leads.filter((l) => l.stage === 'lost').map((l) => [l.name, l.phone, l.highest_stage, l.reason || '']);
+    } else if (reportType === 'orders') {
+      const supabase2 = getSupabaseClient();
+      const { data } = await supabase2.from('crm_orders')
+        .select('order_no, title, amount_charged, commission_pct, commission_amount, amount_paid, payment_status, order_date, governorate, lead:crm_leads(name), partner:crm_partners(name), staff:crm_staff!crm_orders_recorded_by_fkey(full_name)')
+        .is('deleted_at', null).order('order_date', { ascending: false }).limit(5000);
+      headers = ['Order', 'Job', 'Customer', 'Partner', 'Amount', 'Commission %', 'Commission', 'Paid', 'Payment', 'Date', 'Recorded by'];
+      rows = (data || []).map((o) => [o.order_no, o.title, o.lead?.name || '', o.partner?.name || '', o.amount_charged, o.commission_pct, o.commission_amount, o.amount_paid, o.payment_status, o.order_date, o.staff?.full_name || '']);
+    } else if (reportType === 'quotes') {
+      const supabase2 = getSupabaseClient();
+      const { data } = await supabase2.from('crm_quotes')
+        .select('quote_no, title, amount, valid_until, status, sent_via, sent_at, decided_at, lead:crm_leads(name), partner:crm_partners(name)')
+        .is('deleted_at', null).order('created_at', { ascending: false }).limit(5000);
+      headers = ['Quote', 'Title', 'Customer', 'Partner', 'Amount', 'Valid until', 'Status', 'Sent via', 'Sent at', 'Decided at'];
+      rows = (data || []).map((q) => [q.quote_no, q.title, q.lead?.name || '', q.partner?.name || '', q.amount, q.valid_until, q.status, q.sent_via, q.sent_at, q.decided_at]);
+    } else if (reportType === 'partners') {
+      const supabase2 = getSupabaseClient();
+      const { data } = await supabase2.from('crm_partners')
+        .select('name, type, phone, email, governorate, area, status, commission_pct, notes, created_at')
+        .is('deleted_at', null).order('name').limit(5000);
+      headers = ['Partner', 'Type', 'Phone', 'Email', 'Governorate', 'Area', 'Status', 'Commission %', 'Notes', 'Added'];
+      rows = (data || []).map((p2) => [p2.name, p2.type, p2.phone, p2.email, p2.governorate, p2.area, p2.status, p2.commission_pct, p2.notes, p2.created_at]);
     } else if (reportType === 'followups') {
       headers = ['Lead', 'Phone', 'Follow-up Date'];
       rows = m.dueFollowups.map((f) => [f.name, f.phone, f.follow_up_date]);

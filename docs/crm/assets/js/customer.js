@@ -188,6 +188,15 @@ export async function mountCustomerPage(ctx) {
       </div>
     </div>
 
+    <div class="crm-card mb-16">
+      <div class="flex-gap" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <h3 class="crm-card-title" style="margin:0">${lang === 'ar' ? 'طلباته وعروض الأسعار' : 'Orders and quotes'}</h3>
+        <a class="btn btn-sm btn-outline" href="./orders.html">${lang === 'ar' ? 'صفحة الطلبات' : 'Orders page'}</a>
+      </div>
+      <div id="customer-orders" style="margin-top:12px"><div class="crm-loading">${escapeHtml(t('common.loading', lang))}</div></div>
+      <div id="customer-quotes" style="margin-top:12px"></div>
+    </div>
+
     <div class="crm-card">
       <div class="flex-gap" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
         <h3 class="crm-card-title" style="margin:0">${lang === 'ar' ? 'كل ما حدث مع العميل' : 'Everything that happened'}</h3>
@@ -195,6 +204,45 @@ export async function mountCustomerPage(ctx) {
       </div>
       <div id="customer-timeline" style="margin-top:14px"><div class="crm-loading">${escapeHtml(t('common.loading', lang))}</div></div>
     </div>`;
+
+  // ---- their orders and quotes -------------------------------------------
+  (async () => {
+    const ordersEl = document.getElementById('customer-orders');
+    const quotesEl = document.getElementById('customer-quotes');
+    const supabase = getSupabaseClient();
+    const money = (n) => formatCurrencyEGP(Number(n || 0), lang);
+    const payLabel = (k) => ({ unpaid: 'لم يُدفع', partial: 'مدفوع جزء', paid: 'مدفوع', waived: 'معفي' }[k] || k || '');
+    try {
+      const [oRes, qRes] = await Promise.all([
+        supabase.from('crm_orders').select('id, order_no, title, amount_charged, amount_paid, payment_status, order_date, partner:crm_partners(name)').eq('lead_id', leadId).is('deleted_at', null).order('order_date', { ascending: false }).limit(50),
+        supabase.from('crm_quotes').select('id, quote_no, title, amount, status, valid_until').eq('lead_id', leadId).is('deleted_at', null).order('created_at', { ascending: false }).limit(50),
+      ]);
+      const orders = oRes.data || [];
+      const quotes = qRes.data || [];
+      ordersEl.innerHTML = orders.length
+        ? `<div class="crm-table-wrap"><table class="crm-table"><thead><tr>
+            <th>${lang === 'ar' ? 'الطلب' : 'Order'}</th><th>${lang === 'ar' ? 'المبلغ' : 'Amount'}</th>
+            <th>${lang === 'ar' ? 'المدفوع' : 'Paid'}</th><th>${lang === 'ar' ? 'الحالة' : 'Status'}</th>
+            <th>${lang === 'ar' ? 'الشريك' : 'Partner'}</th><th>${lang === 'ar' ? 'التاريخ' : 'Date'}</th></tr></thead>
+            <tbody>${orders.map((o) => `<tr>
+              <td><strong>${escapeHtml(o.order_no || '')}</strong><br/><small>${escapeHtml(o.title || '')}</small></td>
+              <td>${escapeHtml(money(o.amount_charged))}</td><td>${escapeHtml(money(o.amount_paid))}</td>
+              <td>${escapeHtml(payLabel(o.payment_status))}</td><td>${escapeHtml(o.partner?.name || '—')}</td>
+              <td>${escapeHtml(o.order_date || '')}</td></tr>`).join('')}</tbody></table></div>`
+        : `<p class="text-muted" style="margin:0">${lang === 'ar' ? 'مفيش طلبات للعميل ده لسه.' : 'No orders yet.'}</p>`;
+      quotesEl.innerHTML = quotes.length
+        ? `<div class="crm-table-wrap"><table class="crm-table"><thead><tr>
+            <th>${lang === 'ar' ? 'العرض' : 'Quote'}</th><th>${lang === 'ar' ? 'المبلغ' : 'Amount'}</th>
+            <th>${lang === 'ar' ? 'صالح لحد' : 'Valid until'}</th><th>${lang === 'ar' ? 'الحالة' : 'Status'}</th></tr></thead>
+            <tbody>${quotes.map((q) => `<tr>
+              <td><strong>${escapeHtml(q.quote_no || '')}</strong><br/><small>${escapeHtml(q.title || '')}</small></td>
+              <td>${escapeHtml(money(q.amount))}</td><td>${escapeHtml(q.valid_until || '—')}</td>
+              <td>${escapeHtml({ draft: 'مسودة', sent: 'متبعت', accepted: 'اتقبل', declined: 'مرفوض', expired: 'انتهت صلاحيته' }[q.status] || q.status || '')}</td></tr>`).join('')}</tbody></table></div>`
+        : `<p class="text-muted" style="margin:0">${lang === 'ar' ? 'مفيش عروض أسعار للعميل ده.' : 'No quotes yet.'}</p>`;
+    } catch (err) {
+      ordersEl.innerHTML = `<div class="crm-alert crm-alert-danger">${escapeHtml(err.message)}</div>`;
+    }
+  })();
 
   // ---- timeline -----------------------------------------------------------
   let newestFirst = true;

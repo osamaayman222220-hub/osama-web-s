@@ -112,19 +112,51 @@ export async function mountOwnerPage(ctx) {
       if ((a.activity_date || '').slice(0, 10) === todayStr) todayActs[k] = (todayActs[k] || 0) + 1;
     });
     const { data: staff } = await supabase.from('crm_staff').select('id, full_name, role, is_active').eq('is_active', true).order('full_name');
+    // this month's order targets and what each person actually recorded
+    const monthStart = new Date(); monthStart.setDate(1);
+    const monthStartStr = monthStart.toISOString().slice(0, 10);
+    const [{ data: targets }, { data: monthOrders }] = await Promise.all([
+      supabase.from('crm_staff_targets').select('staff_id, target_orders, target_revenue_egp, period_start, period_end').lte('period_start', monthStartStr),
+      supabase.from('crm_orders').select('recorded_by, amount_charged, commission_amount, order_date').is('deleted_at', null).gte('order_date', monthStartStr),
+    ]);
+    const targetByStaff = {};
+    (targets || []).forEach((t2) => {
+      const cur = targetByStaff[t2.staff_id];
+      if (!cur || (t2.period_start || '') > (cur.period_start || '')) targetByStaff[t2.staff_id] = t2;
+    });
+    const actualByStaff = {};
+    (monthOrders || []).forEach((o) => {
+      const k = o.recorded_by || 'none';
+      const cur = actualByStaff[k] || { orders: 0, revenue: 0, commission: 0 };
+      cur.orders += 1;
+      cur.revenue += Number(o.amount_charged || 0);
+      cur.commission += Number(o.commission_amount || 0);
+      actualByStaff[k] = cur;
+    });
     const openTasks = {};
     tasks.filter((t) => t.status !== 'done' && t.status !== 'completed').forEach((t) => { openTasks[t.assigned_to] = (openTasks[t.assigned_to] || 0) + 1; });
     const unlockedToday = new Set(unlocks.map((u) => u.staff_id));
 
     document.getElementById('owner-team').innerHTML = `<div class="crm-table-wrap"><table class="crm-table">
-      <thead><tr><th>${ar ? 'الموظف' : 'Staff'}</th><th>${ar ? 'النهاردة' : 'Today'}</th><th>${ar ? 'الأسبوع' : 'This week'}</th><th>${ar ? 'مهام مفتوحة' : 'Open tasks'}</th><th>${ar ? 'دخل النهاردة' : 'Unlocked today'}</th></tr></thead>
+      <thead><tr><th>${ar ? 'الموظف' : 'Staff'}</th><th>${ar ? 'النهاردة' : 'Today'}</th><th>${ar ? 'الأسبوع' : 'This week'}</th><th>${ar ? 'مهام مفتوحة' : 'Open tasks'}</th>
+      <th>${ar ? 'طلبات الشهر' : 'Orders this month'}</th><th>${ar ? 'هدف الطلبات' : 'Order target'}</th>
+      <th>${ar ? 'إيراد الشهر' : 'Revenue this month'}</th><th>${ar ? 'هدف الإيراد' : 'Revenue target'}</th>
+      <th>${ar ? 'دخل النهاردة' : 'Unlocked today'}</th></tr></thead>
       <tbody>${(staff || []).map((s) => {
         const t = todayActs[s.id] || 0;
+        const act = actualByStaff[s.id] || { orders: 0, revenue: 0 };
+        const tgt = targetByStaff[s.id] || {};
+        const orderPct = tgt.target_orders ? Math.round((act.orders / tgt.target_orders) * 100) : null;
+        const revPct = tgt.target_revenue_egp ? Math.round((act.revenue / tgt.target_revenue_egp) * 100) : null;
         return `<tr>
           <td>${escapeHtml(s.full_name)}</td>
           <td class="${t === 0 ? 'text-danger' : ''}">${t}</td>
           <td>${weekActs[s.id] || 0}</td>
           <td>${openTasks[s.id] || 0}</td>
+          <td>${act.orders}${orderPct !== null ? ` <small class="text-muted">(${orderPct}%)</small>` : ''}</td>
+          <td>${tgt.target_orders ?? '—'}</td>
+          <td>${money(act.revenue)}${revPct !== null ? ` <small class="text-muted">(${revPct}%)</small>` : ''}</td>
+          <td>${tgt.target_revenue_egp ? money(tgt.target_revenue_egp) : '—'}</td>
           <td>${unlockedToday.has(s.id) ? '✅' : '—'}</td>
         </tr>`;
       }).join('')}</tbody></table></div>`;

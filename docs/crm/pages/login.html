@@ -83,7 +83,9 @@
         // The owner lands on the board that shows the whole operation.
         const { data: staffRow } = await getSupabaseClient()
           .from('crm_staff').select('role').eq('user_id', signed.user.id).maybeSingle();
-        window.location.href = ['super_admin', 'admin'].includes(staffRow?.role) ? './owner.html' : './dashboard.html';
+        window.location.href = ['super_admin', 'admin'].includes(staffRow?.role)
+          ? './owner.html'
+          : (staffRow?.id ? `./staff-work.html?id=${staffRow.id}` : './dashboard.html');
       } catch (err) {
         errBox.hidden = false;
         errBox.textContent = err.message || 'فشل تسجيل الدخول. تأكد من البريد وكلمة المرور.';

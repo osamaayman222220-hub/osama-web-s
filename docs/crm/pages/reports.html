@@ -49,6 +49,9 @@
           <div class="crm-card flex-gap" style="justify-content:space-between"><strong>تقرير المبيعات والمراحل</strong><div class="flex-gap"><button class="btn btn-sm btn-outline exp-btn" data-type="sales" data-fmt="csv">CSV</button><button class="btn btn-sm btn-primary exp-btn" data-type="sales" data-fmt="excel">Excel</button></div></div>
           <div class="crm-card flex-gap" style="justify-content:space-between"><strong>تقرير أداء الموظفين</strong><div class="flex-gap"><button class="btn btn-sm btn-outline exp-btn" data-type="staff" data-fmt="csv">CSV</button><button class="btn btn-sm btn-primary exp-btn" data-type="staff" data-fmt="excel">Excel</button></div></div>
           <div class="crm-card flex-gap" style="justify-content:space-between"><strong>تقرير مصادر العملاء</strong><div class="flex-gap"><button class="btn btn-sm btn-outline exp-btn" data-type="sources" data-fmt="csv">CSV</button><button class="btn btn-sm btn-primary exp-btn" data-type="sources" data-fmt="excel">Excel</button></div></div>
+          <div class="crm-card flex-gap" style="justify-content:space-between"><strong>تصدير الطلبات</strong><div class="flex-gap"><button class="btn btn-sm btn-outline exp-btn" data-type="orders" data-fmt="csv">CSV</button><button class="btn btn-sm btn-primary exp-btn" data-type="orders" data-fmt="excel">Excel</button></div></div>
+          <div class="crm-card flex-gap" style="justify-content:space-between"><strong>تصدير عروض الأسعار</strong><div class="flex-gap"><button class="btn btn-sm btn-outline exp-btn" data-type="quotes" data-fmt="csv">CSV</button><button class="btn btn-sm btn-primary exp-btn" data-type="quotes" data-fmt="excel">Excel</button></div></div>
+          <div class="crm-card flex-gap" style="justify-content:space-between"><strong>تصدير الموردين والشركاء</strong><div class="flex-gap"><button class="btn btn-sm btn-outline exp-btn" data-type="partners" data-fmt="csv">CSV</button><button class="btn btn-sm btn-primary exp-btn" data-type="partners" data-fmt="excel">Excel</button></div></div>
           <div class="crm-card flex-gap" style="justify-content:space-between"><strong>تقرير العملاء المفقودين</strong><div class="flex-gap"><button class="btn btn-sm btn-outline exp-btn" data-type="lost" data-fmt="csv">CSV</button><button class="btn btn-sm btn-primary exp-btn" data-type="lost" data-fmt="excel">Excel</button></div></div>
           <div class="crm-card flex-gap" style="justify-content:space-between"><strong>تقرير المتابعات المستحقة</strong><div class="flex-gap"><button class="btn btn-sm btn-outline exp-btn" data-type="followups" data-fmt="csv">CSV</button><button class="btn btn-sm btn-primary exp-btn" data-type="followups" data-fmt="excel">Excel</button></div></div>
           <div class="crm-card flex-gap" style="justify-content:space-between"><strong>تقرير معدل التحويل</strong><div class="flex-gap"><button class="btn btn-sm btn-outline exp-btn" data-type="conversion" data-fmt="csv">CSV</button><button class="btn btn-sm btn-primary exp-btn" data-type="conversion" data-fmt="excel">Excel</button></div></div>
@@ -58,7 +61,7 @@
   </div>
   <script type="module">
     import { initCrmPage } from '../assets/js/app.js?v=9';
-    import { mountReportsPage } from '../assets/js/reports.js?v=3';
+    import { mountReportsPage } from '../assets/js/reports.js?v=4';
     const ctx = await initCrmPage('reports', 'reports');
     await mountReportsPage(ctx);
   </script>

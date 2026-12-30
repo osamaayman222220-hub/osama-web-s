@@ -7,6 +7,7 @@ import { openThemeCustomizer } from './theme-customizer.js';
 import { signOut } from './auth.js?v=2';
 import { hasRolePermission } from './permissions.js';
 import { openNotificationsPanel } from './notifications.js?v=3';
+import { wireGlobalSearch } from './search.js?v=1';
 
 export const NAV_ITEMS = [
   { key: 'dashboard', href: './dashboard.html', navKey: 'dashboard', icon: '📊' },
@@ -83,6 +84,11 @@ export function renderNavigation(activePageKey, pageTitleKey, currentStaff = nul
         <h2 id="page-title">${t(`nav.${pageTitleKey || activePageKey}`, lang)}</h2>
       </div>
       <div class="crm-topbar-end">
+        <div style="position:relative">
+          <input type="search" id="crm-search-input" class="crm-input" autocomplete="off"
+            placeholder="${lang === 'ar' ? 'ابحث في كل حاجة: عميل، شريك، طلب، ملاحظة، مهمة…' : 'Search everything…'}"
+            style="width:min(300px,44vw);font-size:13px;padding:7px 10px" />
+        </div>
         <span class="crm-pill">${t('common.commissionNotice', lang)}</span>
         <button type="button" class="btn btn-sm btn-outline" id="btn-open-theme">
           🎨 ${lang === 'ar' ? 'تخصيص الألوان' : 'Customize Theme'}
@@ -97,6 +103,8 @@ export function renderNavigation(activePageKey, pageTitleKey, currentStaff = nul
   document.getElementById('btn-notifications')?.addEventListener('click', () => {
     openNotificationsPanel(lang);
   });
+
+  wireGlobalSearch(lang);
 
   document.getElementById('btn-open-theme')?.addEventListener('click', () => {
     openThemeCustomizer(lang);
