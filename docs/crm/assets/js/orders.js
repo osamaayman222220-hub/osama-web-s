@@ -536,6 +536,16 @@ export async function mountOrdersPage(ctx) {
     }
   });
 
+  // a search hit opens the order or the quote it names
+  const deep = new URLSearchParams(window.location.search);
+  const deepOrder = deep.get('order');
+  const deepQuote = deep.get('quote');
+  if (deepOrder) document.getElementById('o-search').value = deepOrder;
+  if (deepQuote && document.getElementById('q-from')) {
+    const box = document.getElementById('o-search');
+    if (!box.value) box.value = deepQuote;
+  }
+
   document.getElementById('o-search')?.addEventListener('input', () => {
     clearTimeout(window.__oTimer);
     window.__oTimer = setTimeout(() => { orderPage = 0; load(); }, 350);

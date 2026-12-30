@@ -43,7 +43,7 @@ async function searchOrders(supabase, q) {
   return (data || []).map((r) => ({
     kind: 'order', label: 'طلب', icon: '🧾', title: `${r.order_no || ''} — ${r.title || ''}`,
     subtitle: [r.lead?.name, r.order_date, r.amount_charged ? `${Number(r.amount_charged).toLocaleString('ar-EG')} ج.م` : ''].filter(Boolean).join(' — '),
-    href: `./orders.html?order=${r.id}`,
+    href: `./orders.html?order=${encodeURIComponent(r.order_no || '')}`,
   }));
 }
 
@@ -56,7 +56,7 @@ async function searchQuotes(supabase, q) {
   return (data || []).map((r) => ({
     kind: 'quote', label: 'عرض سعر', icon: '📄', title: `${r.quote_no || ''} — ${r.title || ''}`,
     subtitle: [r.lead?.name, r.amount ? `${Number(r.amount).toLocaleString('ar-EG')} ج.م` : ''].filter(Boolean).join(' — '),
-    href: `./orders.html?quote=${r.id}`,
+    href: `./orders.html?quote=${encodeURIComponent(r.quote_no || '')}`,
   }));
 }
 

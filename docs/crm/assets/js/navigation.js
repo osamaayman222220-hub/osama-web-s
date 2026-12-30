@@ -7,7 +7,7 @@ import { openThemeCustomizer } from './theme-customizer.js';
 import { signOut } from './auth.js?v=2';
 import { hasRolePermission } from './permissions.js';
 import { openNotificationsPanel } from './notifications.js?v=3';
-import { wireGlobalSearch } from './search.js?v=1';
+import { wireGlobalSearch } from './search.js?v=2';
 
 export const NAV_ITEMS = [
   { key: 'dashboard', href: './dashboard.html', navKey: 'dashboard', icon: '📊' },
