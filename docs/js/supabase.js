@@ -4689,6 +4689,20 @@
       return map;
     },
 
+    // حالة الظهور (عام / داخلي) لكل مفتاح — للعرض في شاشة الإعدادات فقط
+    async adminGetSettingsVisibility() {
+      const sb = getSupabase();
+      if (!sb) throw new Error('تعذّر الاتصال بقاعدة البيانات.');
+      const { data, error } = await sb
+        .from('platform_settings')
+        .select('key, is_public')
+        .order('key');
+      if (error) throw error;
+      const map = {};
+      (data || []).forEach(row => { map[row.key] = row.is_public === true; });
+      return map;
+    },
+
     async adminUpdatePlatformSetting(key, valueJson) {
       const sb = getSupabase();
       if (!sb) throw new Error('تعذّر الاتصال بقاعدة البيانات.');

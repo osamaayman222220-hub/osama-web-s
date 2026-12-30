@@ -672,6 +672,13 @@
           </div>
         </div>
 
+        <!-- Section 3.5: Settings visibility (read-only) -->
+        <div style="background:white; border-radius:var(--radius-lg); padding:24px; box-shadow:var(--shadow); border:1px solid var(--gray-200); margin-bottom:28px;">
+          <h4 style="font-size:1.1rem; font-weight:800; margin:0 0 8px 0; color:var(--gray-900);">👁️ حالة ظهور كل إعداد</h4>
+          <p style="color:var(--gray-500); font-size:0.85rem; margin-bottom:12px;">«عام لكل الزوار» يعني أن الزائر غير المسجل يقدر يقرأه من الموقع. «داخلي» يعني أنه مقفول على من يحتاجه فقط. التغيير بيتم من قاعدة البيانات مش من الشاشة.</p>
+          <div id="settings-visibility-list" style="font-size:0.85rem; color:var(--gray-700);">جاري التحميل...</div>
+        </div>
+
         <!-- Section 4: Platform Financial Settings -->
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:20px; margin-bottom:28px;">
           <!-- Commission Setting -->
@@ -6088,6 +6095,38 @@
       document.getElementById('setting-ip-enabled').checked = ip.enabled !== false;
       document.getElementById('setting-ip-handle').value = ip.handle || ip.account || '';
       document.getElementById('setting-ip-name').value = ip.name || '';
+
+      // حالة الظهور (عام / داخلي) لكل مفتاح — للعرض فقط، القراءة من قاعدة البيانات
+      try {
+        const visibility = await DB.adminGetSettingsVisibility();
+        const visBox = document.getElementById('settings-visibility-list');
+        if (visBox) {
+          const visLabels = {
+            commission_rate: 'نسبة عمولة المنصة',
+            platform_commission: 'عمولة المنصة (مفتاح قديم)',
+            payment_methods: 'حسابات الدفع',
+            payment_incentives: 'حوافز الدفع',
+            medical_supplies: 'المستلزمات الطبية',
+            monthly_packages: 'الباقات الشهرية',
+            loyalty_settings: 'إعدادات الولاء',
+            service_coverage: 'إعدادات التغطية',
+            smart_promotions_config: 'العروض الذكية',
+            privacy_policy: 'سياسة الخصوصية',
+            platform_guidelines: 'دليل المنصة',
+            official_nurse_contract: 'عقد التمريض',
+            power_query_key: 'مفتاح Power Query'
+          };
+          visBox.innerHTML = Object.keys(visibility).sort().map(function (k) {
+            const badge = visibility[k]
+              ? '<span class="badge" style="background:#dcfce7; color:#166534;">عام لكل الزوار</span>'
+              : '<span class="badge" style="background:#f1f5f9; color:#475569;">داخلي</span>';
+            return '<div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:6px 0; border-bottom:1px dashed var(--gray-200);">'
+              + '<span dir="ltr" style="font-family:monospace; color:var(--gray-600);">' + k + '</span>'
+              + '<span style="display:flex; gap:8px; align-items:center;">' + (visLabels[k] || '') + ' ' + badge + '</span>'
+              + '</div>';
+          }).join('');
+        }
+      } catch (_) {}
     } catch (err) {
       console.error('Error loading platform settings:', err);
     }
