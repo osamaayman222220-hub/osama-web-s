@@ -8,7 +8,7 @@ window.CARAK_CONFIG = {
   SUPABASE_PROJECT_ID: "zgadatffggaolxpezpme",
   SUPABASE_URL: "https://zgadatffggaolxpezpme.supabase.co",
   // Set your Supabase Publishable / Anon Key from Project Settings -> API:
-  SUPABASE_ANON_KEY: "your-anon-key",
+  SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpnYWRhdGZmZ2dhb2x4cGV6cG1lIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNzMyOTIsImV4cCI6MjExMTY0OTI5Mn0.Ipj6cquhuil6dGtifmOp4l4X-bLNNbcS_I1WylSeUdQ",
   DEFAULT_LOCALE: "ar",
   CURRENCY_AR: "ج.م",
   CURRENCY_EN: "EGP",
