@@ -13,6 +13,7 @@ Allow: /pages/login.html
 Allow: /pages/register.html
 
 # Disallow private dashboards and auth-only pages
+Disallow: /carak/
 Disallow: /pages/admin-dashboard.html
 Disallow: /pages/nurse-dashboard.html
 Disallow: /pages/physiotherapist-dashboard.html
