@@ -29,6 +29,8 @@
 
     const govSel = document.getElementById("co-gov");
     govSel.innerHTML = govs.map((g) => `<option value="${window.escHtml(g)}">${window.escHtml(g)}</option>`).join("");
+    // the working area is Sharqia; keep it selected when the list has it
+    if (govs.includes("الشرقية")) govSel.value = "الشرقية";
 
     let discountPercent = 0;
     let appliedCoupon = "";
