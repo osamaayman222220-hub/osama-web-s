@@ -1305,7 +1305,7 @@
         const name = n.full_name || n.profiles?.full_name || 'ممرض معتمد';
         const rateNum = Number(n.visit_price);
         const hasRate = !isNaN(rateNum) && rateNum > 0;
-        const rateText = hasRate ? (EgyptLoc ? EgyptLoc.formatPrice(rateNum) : `${rateNum} ج.م`) + ' / ساعة' : 'السعر الأساسي للخدمة';
+        const rateText = hasRate ? (EgyptLoc ? EgyptLoc.formatPrice(rateNum) : `${rateNum} ج.م`) + ' / ساعة' : '';
 
         const expNum = Number(n.experience_years);
         const expText = (!isNaN(expNum) && expNum > 0) ? `${expNum} سنوات خبرة` : 'مرخص ومعتمد';
@@ -1320,7 +1320,7 @@
         const isSelected = preselectedNurseId && (n.id === preselectedNurseId || n.user_id === preselectedNurseId);
 
         return `<option value="${nurseRecordId}" data-profile-id="${nurseRecordId}" data-user-id="${nurseUserId}" data-rate="${hasRate ? rateNum : 0}" data-name="${name}" data-gov="${locText}" data-avatar="${n.avatar_url || ''}" ${isSelected ? 'selected' : ''}>
-          ${name} (${locText}) | ${expText} | [${rateText}]
+          ${name} (${locText}) | ${expText}${rateText ? ' | ' + rateText : ''}
         </option>`;
       }).join('')}
     `;
@@ -1541,6 +1541,22 @@
       if (windowWarningEl) windowWarningEl.classList.add('hidden');
     }
 
+    // 2.b سطر «الموعد» في ملخص الحجز
+    const visitLineEl = document.getElementById('summary-visit-line');
+    if (visitLineEl) {
+      const dateVal = document.getElementById('visit-date')?.value || '';
+      const dateText = dateVal
+        ? (typeof DateUtils !== 'undefined' && DateUtils.format ? DateUtils.format(dateVal, 'ar') : dateVal)
+        : '';
+      if (dateText && hours > 0 && windowInfo) {
+        visitLineEl.textContent = `${dateText} · من ${windowInfo.startTimeFormatted} إلى ${windowInfo.endTimeFormatted}`;
+      } else if (dateText) {
+        visitLineEl.textContent = `${dateText} · ${visitTime}`;
+      } else {
+        visitLineEl.textContent = '—';
+      }
+    }
+
     // 3. إجمالي السعر وحوافز الدفع الإلكتروني والمستلزمات الطبية
     let visitBase = 0;
     if (hours > 0) {
@@ -1597,6 +1613,7 @@
 
   document.getElementById('duration-hours')?.addEventListener('change', updateSummary);
   document.getElementById('visit-time')?.addEventListener('change', updateSummary);
+  document.getElementById('visit-date')?.addEventListener('change', updateSummary);
 
   // ------------------------------------------------------------
   // Payment Methods Handling & Incentives

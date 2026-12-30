@@ -1051,7 +1051,7 @@
             </td>
             <td>
               <div>📅 ${escapeHtml(b.visit_date || 'غير محدد')}</div>
-              <div style="font-size:0.8rem; color:var(--gray-500); margin-top:2px;">⏰ ${escapeHtml(b.visit_time || '10:00 صباحاً')}</div>
+              <div style="font-size:0.8rem; color:var(--gray-500); margin-top:2px;">⏰ ${escapeHtml(String(b.start_time || b.visit_time || '—').slice(0, 5))}</div>
               <div style="font-size:0.8rem; color:var(--gray-600); margin-top:2px;">⏱️ المدة: ${escapeHtml(b.duration_hours || 1)} ساعة</div>
             </td>
             <td style="max-width:270px; font-size:0.85rem;">

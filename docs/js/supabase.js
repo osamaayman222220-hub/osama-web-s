@@ -922,8 +922,18 @@
       // ==========================================================
       let durationMinutes = 0;
 
-      // أ) محاولة أخذ مدة الخدمة بالدقائق من بيانات الحجز المباشرة
+      // أ) المدة التي اختارها المريض بالساعات لها الأولوية على مدة الخدمة الافتراضية
       if (
+        bookingData.duration_hours != null &&
+        Number.isFinite(Number(bookingData.duration_hours)) &&
+        Number(bookingData.duration_hours) > 0
+      ) {
+        durationMinutes = Math.round(Number(bookingData.duration_hours) * 60);
+      }
+
+      // ب) محاولة أخذ مدة الخدمة بالدقائق من بيانات الحجز المباشرة
+      if (
+        !durationMinutes &&
         bookingData.duration_minutes != null &&
         Number.isFinite(Number(bookingData.duration_minutes)) &&
         Number(bookingData.duration_minutes) > 0
@@ -4483,7 +4493,7 @@
         const { data, error } = await sb
           .from('platform_settings')
           .select('key, value')
-          .in('key', ['payment_methods', 'payment_incentives', 'medical_supplies', 'monthly_packages']);
+          .in('key', ['payment_methods', 'payment_incentives', 'monthly_packages']);
         if (!error && Array.isArray(data) && data.length > 0) {
           const res = {};
           data.forEach(row => { res[row.key] = row.value; });
