@@ -115,13 +115,20 @@
   i18n.init();
   document.getElementById('download-guidelines-pdf-btn')?.addEventListener('click', async () => {
     try {
+      // نافذة جديدة تُفتح فوراً (قبل الانتظار) حتى لا يحجبها المتصفح
+      const win = window.open('', '_blank');
       const doc = await window.DB.getPlatformDocumentSignedUrl('platform_guidelines');
       if (!doc || !doc.signedUrl) {
+        if (win) win.close();
         alert('الدليل الرسمي قيد الإعداد والتوثيق من قبل إدارة المنصة.');
         return;
       }
-      const win = window.open(doc.signedUrl, '_blank', 'noopener');
-      if (!win) window.location.href = doc.signedUrl;
+      if (win) {
+        try { win.opener = null; } catch (_) {}
+        win.location.href = doc.signedUrl;
+      } else {
+        window.location.href = doc.signedUrl;
+      }
     } catch (e) {
       alert('تعذر فتح الدليل حالياً.');
     }
