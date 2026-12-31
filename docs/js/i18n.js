@@ -187,7 +187,7 @@ const TRANSLATIONS = {
     contact_email: 'البريد الإلكتروني الرسمي',
     contact_phone: 'مركز خدمة المستفيدين',
     contact_address: 'نطاق الخدمة',
-    contact_address_val: 'الفيوم',
+    contact_address_val: 'الفيوم، الدقهلية، البحيرة، الغربية، بني سويف',
     contact_form_title: 'أرسل استفسارك',
     contact_form_desc: 'اكتب سؤالك وسنرد عليك.',
     contact_name: 'الاسم بالكامل',
