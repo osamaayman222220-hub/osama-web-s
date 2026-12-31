@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CRM رعاية — تسجيل الدخول</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; form-action 'self'" />
+  <link rel="stylesheet" href="../assets/css/main.css" />
+  <link rel="stylesheet" href="../assets/css/layout.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/responsive.css" />
+</head>
+<body>
+  <main class="crm-content" style="max-width:460px;margin:48px auto">
+    <div class="crm-card">
+      <div style="text-align:center;margin-bottom:18px">
+        <div style="width:44px;height:44px;border-radius:12px;background:#2878b5;display:grid;place-items:center;margin:0 auto 10px">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v18M3 12h18" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>
+        </div>
+        <h1 style="font-size:22px;margin:8px 0 4px">CRM رعاية</h1>
+        <p class="text-muted" style="margin:0;font-size:13px">دخول مدير النظام</p>
+      </div>
+
+      <form id="login-form" class="crm-form-grid" style="grid-template-columns:1fr" novalidate>
+        <div class="crm-field">
+          <label for="login-email">البريد الإلكتروني</label>
+          <input type="email" id="login-email" class="crm-input" autocomplete="username" required />
+        </div>
+        <div class="crm-field">
+          <label for="login-password">كلمة المرور</label>
+          <input type="password" id="login-password" class="crm-input" autocomplete="current-password" required />
+        </div>
+        <div id="login-error" class="crm-alert crm-alert-danger" style="margin:0" hidden></div>
+        <button type="submit" id="login-submit" class="btn btn-primary">دخول</button>
+      </form>
+
+      <p class="text-muted" style="font-size:12px;margin:14px 0 0;text-align:center">
+        الدخول متاح لحساب مدير النظام على منصة رعاية بس.
+      </p>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module" src="../assets/js/login.js"></script>
+</body>
+</html>
