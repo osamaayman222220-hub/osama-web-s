@@ -501,7 +501,7 @@
         // If physiotherapist, also ensure physiotherapist_profiles row is recorded
         if (cleanRole === 'physiotherapist') {
           try {
-            await sb.from('physiotherapist_profiles').upsert({
+            const physioPayload = {
               user_id: data.user.id,
               specialization: specialization ? specialization.trim() : 'العلاج الطبيعي والتأهيل',
               qualifications: qualifications ? qualifications.trim() : '',
@@ -516,7 +516,16 @@
               contract_status: 'pending',
               session_price: 0,
               ...(gender ? { gender } : {})
-            }, { onConflict: 'user_id' });
+            };
+
+            const physioUpdate = await sb.from('physiotherapist_profiles')
+              .update(physioPayload)
+              .eq('user_id', data.user.id)
+              .select('id');
+
+            if (physioUpdate.error) {
+              await sb.from('physiotherapist_profiles').upsert(physioPayload, { onConflict: 'user_id' });
+            }
           } catch (physioErr) {
             console.warn('Post-signup physio profile upsert notice:', physioErr);
           }
@@ -540,7 +549,16 @@
             if (licenseNumber && licenseNumber.trim()) {
               nurseUpsertPayload.license_number = licenseNumber.trim();
             }
-            await sb.from('nurse_profiles').upsert(nurseUpsertPayload, { onConflict: 'user_id' });
+            // الصف بيتعمل أصلاً من trigger handle_new_user ببياناته المهنية،
+            // فبنحدّثه بدل upsert (الـupsert كان RLS بيرفضه فبتضيع بيانات الممرض).
+            const nurseUpdate = await sb.from('nurse_profiles')
+              .update(nurseUpsertPayload)
+              .eq('user_id', data.user.id)
+              .select('id');
+
+            if (nurseUpdate.error) {
+              await sb.from('nurse_profiles').upsert(nurseUpsertPayload, { onConflict: 'user_id' });
+            }
           } catch (nurseErr) {
             console.warn('Post-signup nurse profile upsert notice:', nurseErr);
           }
@@ -704,7 +722,7 @@
 
       if (role === 'physiotherapist') {
         try {
-          await sb.from('physiotherapist_profiles').upsert({
+          const physioPayloadV = {
             user_id: user.id,
             specialization: specialization || 'العلاج الطبيعي والتأهيل',
             qualifications: qualifications || '',
@@ -719,7 +737,16 @@
             contract_status: 'pending',
             session_price: 0,
             ...(gender ? { gender } : {})
-          }, { onConflict: 'user_id' });
+          };
+
+          const physioUpdV = await sb.from('physiotherapist_profiles')
+            .update(physioPayloadV)
+            .eq('user_id', user.id)
+            .select('id');
+
+          if (physioUpdV.error) {
+            await sb.from('physiotherapist_profiles').upsert(physioPayloadV, { onConflict: 'user_id' });
+          }
         } catch (physioErr) {
           console.warn('Post-verification physio profile upsert notice:', physioErr);
         }
@@ -743,7 +770,14 @@
             nursePayload.license_number = licenseNumber;
           }
 
-          await sb.from('nurse_profiles').upsert(nursePayload, { onConflict: 'user_id' });
+          const nurseUpd = await sb.from('nurse_profiles')
+            .update(nursePayload)
+            .eq('user_id', user.id)
+            .select('id');
+
+          if (nurseUpd.error) {
+            await sb.from('nurse_profiles').upsert(nursePayload, { onConflict: 'user_id' });
+          }
         } catch (nurseErr) {
           console.warn('Post-verification nurse profile upsert notice:', nurseErr);
         }
