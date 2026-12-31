@@ -8,7 +8,9 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://nominatim.openstreetmap.org; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org; frame-src 'self' https://*.supabase.co blob:; form-action 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <script src="../js/frame-guard.js"></script>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%A5%3C/text%3E%3C/svg%3E">
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/brand/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../assets/brand/favicon-16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/brand/reaya-icon-512.png">
   <!-- Cairo: preload the face that paints first (variable 400–700) -->
   <!-- Icons: Font Awesome 6.5.2, self-hosted (only the icons this site uses) -->
   <link rel="stylesheet" href="../assets/fontawesome/css/fa-local.css">
@@ -42,12 +44,9 @@
   <div class="container">
     <div class="navbar-inner">
       <a href="../index.html" class="navbar-brand">
-        <div class="logo-icon">🏥</div>
-        <div class="brand-text">
-          <span class="brand-ar">رعايه</span>
-          <span class="brand-en">REAYA</span>
-        </div>
-      </a>
+          <img class="brand-lockup" src="../assets/brand/reaya-header-lockup.png" alt="رعاية REAYA" width="120" height="48">
+          <img class="brand-mark" src="../assets/brand/reaya-mark-small.png" alt="رعاية" width="40" height="40">
+        </a>
 
       <div class="navbar-actions">
         <button class="lang-toggle" id="lang-toggle-btn" aria-label="تغيير اللغة / Change language" data-i18n="lang_toggle" onclick="window.i18n && window.i18n.toggleLang()" type="button">English</button>
