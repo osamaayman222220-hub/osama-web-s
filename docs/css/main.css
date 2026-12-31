@@ -293,6 +293,20 @@ h5 { font-size: 1rem; font-weight: 600; }
 
 .btn-primary:active { transform: translateY(0); }
 
+.btn-warning {
+  background: linear-gradient(135deg, #FBBF24, #F59E0B);
+  color: #3F2A00;
+  border-color: #F59E0B;
+  font-weight: 800;
+  box-shadow: 0 6px 18px rgba(245, 158, 11, 0.35);
+}
+
+.btn-warning:hover {
+  background: linear-gradient(135deg, #F59E0B, #D97706);
+  color: #2A1B00;
+  box-shadow: 0 8px 22px rgba(245, 158, 11, 0.45);
+}
+
 .btn-secondary {
   background: linear-gradient(135deg, var(--secondary), var(--secondary-light));
   color: var(--white);

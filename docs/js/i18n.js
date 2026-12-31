@@ -413,7 +413,7 @@ const TRANSLATIONS = {
     faq2_q: 'How do I book a home nursing visit?',
     faq2_a: 'After logging in, choose the nurse for your governorate and click "Book visit" to set the time and address.',
     faq3_q: 'Where does REAYA operate?',
-    faq3_a: 'Booking is currently available in Fayoum; more governorates follow as verified providers join.',
+    faq3_a: 'Booking is currently available in Fayoum, Dakahlia, Beheira, Gharbia and Beni Suef; more governorates follow as verified providers join.',
     faq4_q: 'Does REAYA handle medical emergencies?',
     faq4_a: 'No. Scheduled visits only. In an emergency, call the ambulance on 123.',
     faq5_q: 'How are nurses verified?',
