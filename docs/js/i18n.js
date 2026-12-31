@@ -203,7 +203,7 @@ const TRANSLATIONS = {
     // CTA
     cta_nurse_title: 'هل أنت ممرض/ة مؤهل/ة؟',
     cta_nurse_desc: 'انضم لشبكة رعايه، وقدّم الرعاية في محافظتك، وزد دخلك.',
-    cta_join_nurse: '🏥 انضم ككادر تمريضي الآن',
+    cta_join_nurse: 'انضم ككادر تمريضي الآن',
     cta_join_patient: '👤 سجّل كمريض',
 
     // Footer
@@ -442,7 +442,7 @@ const TRANSLATIONS = {
     // CTA
     cta_nurse_title: 'Are You a Qualified Nurse?',
     cta_nurse_desc: 'Join the network, provide care in your governorate, and grow your income.',
-    cta_join_nurse: '🏥 Join as Nurse Now',
+    cta_join_nurse: 'Join as Nurse Now',
     cta_join_patient: '👤 Register as Patient',
 
     // Footer

@@ -27,7 +27,7 @@
     .status-approved { background:#d1fae5; color:#065f46; }
     .status-rejected { background:#fee2e2; color:#991b1b; }
     .status-suspended { background:#f3f4f6; color:#4b5563; }
-    .status-incomplete { background:#e0e7ff; color:#3730a3; }
+    .status-incomplete { background:#e3f3e8; color:#016135; }
     .admin-tabs { display:flex; gap:4px; background:var(--gray-100); padding:4px; border-radius:var(--radius-lg); margin-bottom:28px; flex-wrap:wrap; }
     .admin-tab { flex:1; min-width:120px; padding:10px 16px; border:none; background:transparent; border-radius:var(--radius); cursor:pointer; font-weight:600; color:var(--gray-600); transition:all 0.2s; font-size:0.9rem; }
     .admin-tab.active { background:white; color:var(--primary); box-shadow:var(--shadow-sm); }
@@ -87,7 +87,6 @@
       <button type="button" class="admin-menu-btn" id="admin-menu-btn" aria-label="فتح القائمة" aria-expanded="false" onclick="toggleAdminSidebar()">☰</button>
       <a href="../index.html" class="navbar-brand">
           <img class="brand-lockup" src="../assets/brand/reaya-header-lockup.png" alt="رعاية REAYA" width="120" height="48">
-          <img class="brand-mark" src="../assets/brand/reaya-mark-small.png" alt="رعاية" width="40" height="40">
         </a>
       <div class="navbar-actions">
         <button class="lang-toggle" id="lang-toggle-btn" aria-label="تغيير اللغة / Change language" data-i18n="lang_toggle" onclick="window.i18n && window.i18n.toggleLang()" type="button">English</button>
@@ -216,7 +215,7 @@
           <div style="display:flex; align-items:center; gap:8px;">
             <span style="font-size:0.85rem; font-weight:700; color:var(--gray-600);">الفترة:</span>
             <div class="btn-group" id="overview-period-selector" style="display:inline-flex; border:1px solid var(--gray-300); border-radius:var(--radius); overflow:hidden;">
-              <button type="button" class="btn btn-sm btn-period active" id="btn-period-all" onclick="filterOverviewPeriod('all', this)" style="border-radius:0; padding:6px 14px; background:#2563eb; color:white;">الكل</button>
+              <button type="button" class="btn btn-sm btn-period active" id="btn-period-all" onclick="filterOverviewPeriod('all', this)" style="border-radius:0; padding:6px 14px; background:#027441; color:white;">الكل</button>
               <button type="button" class="btn btn-sm btn-period" id="btn-period-today" onclick="filterOverviewPeriod('today', this)" style="border-radius:0; padding:6px 14px; background:#f8fafc; color:#334155;">اليوم</button>
               <button type="button" class="btn btn-sm btn-period" id="btn-period-week" onclick="filterOverviewPeriod('week', this)" style="border-radius:0; padding:6px 14px; background:#f8fafc; color:#334155;">آخر 7 أيام</button>
               <button type="button" class="btn btn-sm btn-period" id="btn-period-month" onclick="filterOverviewPeriod('month', this)" style="border-radius:0; padding:6px 14px; background:#f8fafc; color:#334155;">هذا الشهر</button>
@@ -234,13 +233,13 @@
           <div class="stat-admin"><div class="stat-admin-value" id="stat-total-patients">—</div><div class="stat-admin-label">مرضى مسجلون</div></div>
           <div class="stat-admin"><div class="stat-admin-value" id="stat-total-bookings">—</div><div class="stat-admin-label">إجمالي الحجوزات</div></div>
           <div class="stat-admin"><div class="stat-admin-value" id="stat-pending-bookings" style="color:#d97706;">—</div><div class="stat-admin-label">حجوزات قيد الانتظار</div></div>
-          <div class="stat-admin"><div class="stat-admin-value" id="stat-accepted-bookings" style="color:#2563eb;">—</div><div class="stat-admin-label">حجوزات مقبولة</div></div>
+          <div class="stat-admin"><div class="stat-admin-value" id="stat-accepted-bookings" style="color:#027441;">—</div><div class="stat-admin-label">حجوزات مقبولة</div></div>
           <div class="stat-admin"><div class="stat-admin-value" id="stat-completed-bookings" style="color:#059669;">—</div><div class="stat-admin-label">حجوزات مكتملة</div></div>
           <div class="stat-admin"><div class="stat-admin-value" id="stat-cancelled-bookings" style="color:#dc2626;">—</div><div class="stat-admin-label">حجوزات ملغاة</div></div>
           <div class="stat-admin"><div class="stat-admin-value" id="stat-total-revenue" style="color:#059669; font-size:1.6rem;">—</div><div class="stat-admin-label">إيرادات الزيارات (ج.م)</div></div>
           <div class="stat-admin" style="background:#f0fdf4; border:1px solid #bbf7d0;"><div class="stat-admin-value" id="stat-platform-commission" style="color:#15803d; font-size:1.6rem;">—</div><div class="stat-admin-label">عمولة المنصة (15%)</div></div>
-          <div class="stat-admin" style="background:#eff6ff; border:1px solid #bfdbfe;"><div class="stat-admin-value" id="stat-nurse-dues" style="color:#1d4ed8; font-size:1.6rem;">—</div><div class="stat-admin-label">مستحقات التمريض (85%)</div></div>
-          <div class="stat-admin" style="background:#faf5ff; border:1px solid #e9d5ff;"><div class="stat-admin-value" id="stat-physio-dues" style="color:#7e22ce; font-size:1.6rem;">—</div><div class="stat-admin-label">مستحقات العلاج الطبيعي</div></div>
+          <div class="stat-admin" style="background:#eff7f1; border:1px solid #c4e6d0;"><div class="stat-admin-value" id="stat-nurse-dues" style="color:#016135; font-size:1.6rem;">—</div><div class="stat-admin-label">مستحقات التمريض (85%)</div></div>
+          <div class="stat-admin" style="background:#f2f9f5; border:1px solid #c4e6d0;"><div class="stat-admin-value" id="stat-physio-dues" style="color:#02944E; font-size:1.6rem;">—</div><div class="stat-admin-label">مستحقات العلاج الطبيعي</div></div>
           <div class="stat-admin" style="background:#fffbeb; border:1px solid #fde68a;"><div class="stat-admin-value" id="stat-loyalty-granted-summary" style="color:#b45309; font-size:1.6rem;">—</div><div class="stat-admin-label">نقاط الولاء الممنوحة</div></div>
         </div>
       </div>
@@ -585,7 +584,7 @@
           </div>
           <div style="background:white; border-radius:var(--radius); padding:16px; box-shadow:var(--shadow-sm); border:1px solid var(--gray-200);">
             <div style="font-size:0.8rem; color:var(--gray-500); font-weight:600;">مستحقات معلقة للتحويل للممرضين</div>
-            <div style="font-size:1.4rem; font-weight:800; color:#2563eb; margin-top:4px;" id="fin-stat-pending-payouts">0 ج.م</div>
+            <div style="font-size:1.4rem; font-weight:800; color:#027441; margin-top:4px;" id="fin-stat-pending-payouts">0 ج.م</div>
           </div>
           <div style="background:white; border-radius:var(--radius); padding:16px; box-shadow:var(--shadow-sm); border:1px solid var(--gray-200);">
             <div style="font-size:0.8rem; color:var(--gray-500); font-weight:600;">إجمالي ما تم تحويله للممرضين</div>
@@ -1016,12 +1015,12 @@
             </div>
             <div style="background:white; border-radius:var(--radius); padding:16px; box-shadow:var(--shadow-sm); border:1px solid var(--gray-200);">
               <div style="font-size:0.8rem; color:var(--gray-500); font-weight:600;">أكواد الخصم المفعلة</div>
-              <div style="font-size:1.4rem; font-weight:800; color:#2563eb; margin-top:4px;">4 أكواد</div>
+              <div style="font-size:1.4rem; font-weight:800; color:#027441; margin-top:4px;">4 أكواد</div>
               <div style="font-size:0.75rem; color:var(--gray-500); margin-top:2px;">جاهزة للتطبيق أثناء الحجز</div>
             </div>
             <div style="background:white; border-radius:var(--radius); padding:16px; box-shadow:var(--shadow-sm); border:1px solid var(--gray-200);">
               <div style="font-size:0.8rem; color:var(--gray-500); font-weight:600;">باقات الزيارات المعتمدة</div>
-              <div style="font-size:1.4rem; font-weight:800; color:#7c3aed; margin-top:4px;">3 باقات</div>
+              <div style="font-size:1.4rem; font-weight:800; color:#02944E; margin-top:4px;">3 باقات</div>
               <div style="font-size:0.75rem; color:var(--gray-500); margin-top:2px;">تشمل خصومات الحجز المتعدد</div>
             </div>
             <div style="background:white; border-radius:var(--radius); padding:16px; box-shadow:var(--shadow-sm); border:1px solid var(--gray-200);">
@@ -1037,11 +1036,11 @@
           </div>
 
           <!-- Financial Safety Rule Alert -->
-          <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:var(--radius); padding:16px 20px; margin-bottom:24px; display:flex; gap:14px; align-items:flex-start;">
+          <div style="background:#eff7f1; border:1px solid #c4e6d0; border-radius:var(--radius); padding:16px 20px; margin-bottom:24px; display:flex; gap:14px; align-items:flex-start;">
             <div style="font-size:1.5rem; line-height:1;">🛡️</div>
             <div>
-              <h4 style="margin:0 0 4px 0; color:#1e40af; font-size:0.95rem; font-weight:800;">الضوابط المالية وحماية عمولة رعاية 15%</h4>
-              <p style="margin:0; color:#1e3a8a; font-size:0.85rem; line-height:1.6;">
+              <h4 style="margin:0 0 4px 0; color:#016135; font-size:0.95rem; font-weight:800;">الضوابط المالية وحماية عمولة رعاية 15%</h4>
+              <p style="margin:0; color:#016135; font-size:0.85rem; line-height:1.6;">
                 جميع العروض وأكواد الخصم والباقات مصممة بحيث لا تمس حقوق الممرضين أو تخترق نسبة عمولة رعاية الأساسية (15%). يتم احتساب الخصومات التسويقية ضمن ميزانية المنصة الترويجية، مع فصل تكلفة المستلزمات الطبية عن أجر الزيارة.
               </p>
             </div>
@@ -1324,9 +1323,9 @@
               <div>
                 <h4 style="margin:0 0 12px 0; font-weight:800; font-size:1.1rem; color:var(--gray-900);">🎁 إجراءات سريعة ونظرة عامة</h4>
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px;">
-                  <div style="background:#eff6ff; border-radius:var(--radius); padding:14px; text-align:center; border:1px solid #bfdbfe;">
-                    <div style="font-size:0.8rem; color:#1e40af; font-weight:600;">إجمالي النقاط الممنوحة</div>
-                    <div id="stat-total-loyalty-granted" style="font-size:1.4rem; font-weight:800; color:#1e3a8a; margin-top:4px;">0</div>
+                  <div style="background:#eff7f1; border-radius:var(--radius); padding:14px; text-align:center; border:1px solid #c4e6d0;">
+                    <div style="font-size:0.8rem; color:#016135; font-weight:600;">إجمالي النقاط الممنوحة</div>
+                    <div id="stat-total-loyalty-granted" style="font-size:1.4rem; font-weight:800; color:#016135; margin-top:4px;">0</div>
                   </div>
                   <div style="background:#fef3c7; border-radius:var(--radius); padding:14px; text-align:center; border:1px solid #fde68a;">
                     <div style="font-size:0.8rem; color:#92400e; font-weight:600;">النقاط المستبدلة</div>
@@ -1442,7 +1441,7 @@
                 <h3 style="margin:0; font-size:1.25rem; font-weight:800; color:var(--gray-900);">🩺 المستلزمات الطبية مع الزيارة (Medical Supplies - Concept & Initial UI)</h3>
                 <p style="margin:4px 0 0 0; color:var(--gray-500); font-size:0.88rem;">التصور التشغيلي والهندسي الكامل لتمكين العميل من طلب الأدوات والمستلزمات الطبية المعقمة ومحاسبة الممرض بشفافية تامة.</p>
               </div>
-              <span class="badge" style="background:#dbeafe; color:#1e40af; padding:6px 12px; font-size:0.85rem; font-weight:700;">المرحلة 1: واجهة وتصور النظام</span>
+              <span class="badge" style="background:#e3f3e8; color:#016135; padding:6px 12px; font-size:0.85rem; font-weight:700;">المرحلة 1: واجهة وتصور النظام</span>
             </div>
 
             <!-- Conceptual Architecture Grid -->
@@ -1536,7 +1535,7 @@
                   <span>الإجمالي المطلوب سداده:</span>
                   <span style="color:#059669;">225.00 ج.م</span>
                 </div>
-                <div style="margin-top:10px; font-size:0.75rem; color:#0369a1; background:#f0f9ff; padding:8px; border-radius:6px; line-height:1.4;">
+                <div style="margin-top:10px; font-size:0.75rem; color:#016135; background:#f0f8f3; padding:8px; border-radius:6px; line-height:1.4;">
                   💡 <strong>الحسبة المحاسبية للمنصة والممرض:</strong>
                   <br>• عمولة المنصة (15% على الزيارة فقط) = 27.00 ج.م.
                   <br>• صافي مستحق الممرض = 153.00 ج.م (زيارة) + 45.00 ج.م (تعويض مستلزمات) = 198.00 ج.م.
@@ -1597,7 +1596,7 @@
             </div>
             <div style="background:white; border-radius:var(--radius); padding:18px; border:1px solid var(--gray-200); box-shadow:var(--shadow-sm);">
               <div style="font-size:0.8rem; color:var(--gray-500); font-weight:600;">متوسط التوفير لكل مريض</div>
-              <div style="font-size:1.5rem; font-weight:800; color:#7c3aed; margin-top:4px;">35.00 ج.م</div>
+              <div style="font-size:1.5rem; font-weight:800; color:#02944E; margin-top:4px;">35.00 ج.م</div>
               <div style="font-size:0.75rem; color:var(--gray-500); margin-top:2px;">عبر الكوبونات وخصم الدفع الإلكتروني</div>
             </div>
           </div>
@@ -1625,12 +1624,12 @@
 
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:20px;">
               <!-- Welcome Offer -->
-              <div style="border:1px solid #bfdbfe; background:#eff6ff; border-radius:var(--radius); padding:18px;">
-                <label style="display:flex; align-items:center; gap:8px; font-weight:800; color:#1e40af; cursor:pointer;">
-                  <input type="checkbox" id="smart-welcome-enabled" checked style="width:18px; height:18px; accent-color:#2563eb;">
+              <div style="border:1px solid #c4e6d0; background:#eff7f1; border-radius:var(--radius); padding:18px;">
+                <label style="display:flex; align-items:center; gap:8px; font-weight:800; color:#016135; cursor:pointer;">
+                  <input type="checkbox" id="smart-welcome-enabled" checked style="width:18px; height:18px; accent-color:#027441;">
                   <span>🎁 عرض الترحيب للعملاء الجدد</span>
                 </label>
-                <p style="font-size:0.8rem; color:#1e3a8a; margin:6px 0 12px 26px;">خصم تلقائي لأول حجز يجريه المريض في منصة رعايه.</p>
+                <p style="font-size:0.8rem; color:#016135; margin:6px 0 12px 26px;">خصم تلقائي لأول حجز يجريه المريض في منصة رعايه.</p>
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
                   <div>
                     <label style="font-size:0.78rem; font-weight:700;">نسبة الخصم %</label>
@@ -1753,10 +1752,10 @@
               <div style="font-size:1.8rem; font-weight:800; color:#166534; margin-top:4px;" id="ops-count-in-progress">0</div>
               <div style="font-size:0.75rem; color:#15803d; margin-top:2px;">● الكادر متواجد حالياً لدى المريض</div>
             </div>
-            <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:var(--radius); padding:16px;">
-              <div style="font-size:0.82rem; font-weight:700; color:#1d4ed8;">زيارات مجدولة لليوم</div>
-              <div style="font-size:1.8rem; font-weight:800; color:#1e40af; margin-top:4px;" id="ops-count-scheduled">0</div>
-              <div style="font-size:0.75rem; color:#1d4ed8; margin-top:2px;">● مقبولة وبانتظار موعد الزيارة</div>
+            <div style="background:#eff7f1; border:1px solid #c4e6d0; border-radius:var(--radius); padding:16px;">
+              <div style="font-size:0.82rem; font-weight:700; color:#016135;">زيارات مجدولة لليوم</div>
+              <div style="font-size:1.8rem; font-weight:800; color:#016135; margin-top:4px;" id="ops-count-scheduled">0</div>
+              <div style="font-size:0.75rem; color:#016135; margin-top:2px;">● مقبولة وبانتظار موعد الزيارة</div>
             </div>
             <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:var(--radius); padding:16px;">
               <div style="font-size:0.82rem; font-weight:700; color:#334155;">اكتملت بنجاح اليوم</div>
@@ -1815,7 +1814,7 @@
             </div>
             <div style="background:white; border-radius:var(--radius); padding:16px; border:1px solid var(--gray-200); box-shadow:var(--shadow-sm);">
               <div style="font-size:0.82rem; color:var(--gray-500); font-weight:700;">معدل إنجاز الزيارات</div>
-              <div style="font-size:1.8rem; font-weight:800; color:#2563eb; margin-top:4px;" id="quality-completion-rate">97%</div>
+              <div style="font-size:1.8rem; font-weight:800; color:#027441; margin-top:4px;" id="quality-completion-rate">97%</div>
               <div style="font-size:0.75rem; color:var(--gray-500);">الزيارات المكتملة مقابل الملغاة</div>
             </div>
             <div style="background:white; border-radius:var(--radius); padding:16px; border:1px solid var(--gray-200); box-shadow:var(--shadow-sm);">
@@ -1944,10 +1943,10 @@
             <div style="font-size:1.8rem; font-weight:800; color:#92400e; margin-top:4px;" id="support-stat-open">0</div>
             <div style="font-size:0.75rem; color:#b45309; margin-top:2px;">بانتظار المراجعة والرد</div>
           </div>
-          <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:var(--radius); padding:16px;">
-            <div style="font-size:0.82rem; font-weight:700; color:#1d4ed8;">قيد المتابعة والعمل</div>
-            <div style="font-size:1.8rem; font-weight:800; color:#1e40af; margin-top:4px;" id="support-stat-in-progress">0</div>
-            <div style="font-size:0.75rem; color:#1d4ed8; margin-top:2px;">يتم التنسيق مع الأطراف</div>
+          <div style="background:#eff7f1; border:1px solid #c4e6d0; border-radius:var(--radius); padding:16px;">
+            <div style="font-size:0.82rem; font-weight:700; color:#016135;">قيد المتابعة والعمل</div>
+            <div style="font-size:1.8rem; font-weight:800; color:#016135; margin-top:4px;" id="support-stat-in-progress">0</div>
+            <div style="font-size:0.75rem; color:#016135; margin-top:2px;">يتم التنسيق مع الأطراف</div>
           </div>
           <div style="background:#fef2f2; border:1px solid #fecaca; border-radius:var(--radius); padding:16px;">
             <div style="font-size:0.82rem; font-weight:700; color:#b91c1c;">بلاغات عاجلة / حرجة</div>
@@ -2830,7 +2829,7 @@
 
     <!-- Tab 2: Nurse Documents Review -->
     <div id="nurse-tab-docs" style="display:none;">
-      <div style="background:#eff6ff; border:1px solid #bfdbfe; padding:12px; border-radius:var(--radius); font-size:0.85rem; color:#1e40af; margin-bottom:16px;">
+      <div style="background:#eff7f1; border:1px solid #c4e6d0; padding:12px; border-radius:var(--radius); font-size:0.85rem; color:#016135; margin-bottom:16px;">
         🔒 <strong>مستندات مشفرة وخاصة:</strong> يتم عرض هذه المستندات بروابط موقعة مؤقتة (Signed URLs) لحساب الإدارة المصرح له فقط، ولا يتم نشرها للعامة. رفع المستندات لا يعتمد الممرض تلقائياً؛ يجب مراجعتها وتأكيدها.
       </div>
 
@@ -2896,7 +2895,7 @@
 
     <!-- Tab 2: Documents -->
     <div id="physio-tab-docs" style="display:none;">
-      <div style="background:#eff6ff; border:1px solid #bfdbfe; padding:12px; border-radius:var(--radius); font-size:0.85rem; color:#1e40af; margin-bottom:16px;">
+      <div style="background:#eff7f1; border:1px solid #c4e6d0; padding:12px; border-radius:var(--radius); font-size:0.85rem; color:#016135; margin-bottom:16px;">
         🔒 <strong>مستندات مشفرة وخاصة:</strong> يتم عرض هذه المستندات بروابط موقعة مؤقتة (Signed URLs) لحساب الإدارة المصرح له فقط. رفع المستندات لا يعتمد الأخصائي تلقائياً؛ يجب مراجعتها وتأكيدها.
       </div>
       <div id="physio-docs-loading" style="text-align:center; padding:24px; color:var(--gray-500);">⏳ جاري فحص واسترجاع المستندات المرفوعة...</div>
@@ -3088,7 +3087,7 @@
       </div>
       <div style="display:flex; gap:10px;">
         <button type="button" class="btn btn-outline btn-sm" onclick="closeExportModal()">إلغاء</button>
-        <button type="button" class="btn btn-outline btn-sm" onclick="exportFinancialSummaryPDF()" style="display:inline-flex; align-items:center; gap:6px; font-weight:700; color:#0284c7; border-color:#0284c7;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="exportFinancialSummaryPDF()" style="display:inline-flex; align-items:center; gap:6px; font-weight:700; color:#027441; border-color:#027441;">
           <span>🖨️</span><span>تقرير مالي (PDF)</span>
         </button>
         <button type="button" class="btn btn-primary btn-sm" id="confirm-export-btn" onclick="executeSystemExport()" style="display:inline-flex; align-items:center; gap:8px; font-weight:700;">
@@ -3599,7 +3598,7 @@
       }
       const safe = v => String(v ?? '—').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
       tbody.innerHTML = rows.map(m => `
-        <tr style="background:${m.status === 'new' ? '#f0f9ff' : 'white'};">
+        <tr style="background:${m.status === 'new' ? '#f0f8f3' : 'white'};">
           <td style="font-size:0.8rem;">${safe((m.created_at || '').slice(0, 10))}</td>
           <td><div style="font-weight:700;">${safe(m.sender_name)}</div><div style="font-size:0.78rem;color:var(--gray-500);">${safe(m.sender_phone || m.sender_email || '')}</div></td>
           <td>${safe(m.subject)}</td>
@@ -4027,7 +4026,7 @@
         const actionButtons = [];
 
         // زر عرض التفاصيل والمستندات
-        actionButtons.push(`<button class="action-btn" style="background:#e0e7ff; color:#3730a3;" onclick="openNurseModal('${n.user_id}')">📑 فحص ومستندات</button>`);
+        actionButtons.push(`<button class="action-btn" style="background:#e3f3e8; color:#016135;" onclick="openNurseModal('${n.user_id}')">📑 فحص ومستندات</button>`);
 
         // زر قبول / اعتماد
         if (n.verification_status !== 'approved') {
@@ -4281,7 +4280,7 @@
         `;
       } else if (summary.pendingMandatory && summary.pendingMandatory.length > 0) {
         summaryBannerHtml = `
-          <div style="background:#e0f2fe; border:1px solid #bae6fd; color:#0369a1; padding:12px 16px; border-radius:var(--radius); margin-bottom:16px; font-weight:600; display:flex; align-items:center; gap:8px;">
+          <div style="background:#e6f4ec; border:1px solid #c9e8d7; color:#016135; padding:12px 16px; border-radius:var(--radius); margin-bottom:16px; font-weight:600; display:flex; align-items:center; gap:8px;">
             <span style="font-size:1.4rem;">⏳</span>
             <div>
               <div>مستندات إلزامية قيد المراجعة: <strong>${summary.pendingMandatory.join('، ')}</strong></div>
@@ -4583,7 +4582,7 @@
                   <option value="completed">مكتمل</option>
                   <option value="cancelled">إلغاء</option>
                 </select>
-                <button class="action-btn" style="background:#e0e7ff; color:#3730a3;" onclick="openReassignModal('${b.id}')">🔁 إعادة تعيين</button>
+                <button class="action-btn" style="background:#e3f3e8; color:#016135;" onclick="openReassignModal('${b.id}')">🔁 إعادة تعيين</button>
                 <button class="action-btn" style="background:#fef3c7; color:#92400e;" onclick="openRefundModal('${b.id}', ${Number(b.total_price ?? b.price ?? 0)})">💸 استرداد</button>
                 <button class="action-btn btn-reject" onclick="confirmDelete('booking','${b.id}','حذف حجز #${b.booking_code || b.id}','لو الحجز عليه معاملات مالية أو أكواد زيارة أو رسائل، هيتأرشف مش هيتحذف، والتاريخ المالي يفضل محفوظ.')">🗑️ حذف</button>
               </div>
@@ -4648,8 +4647,8 @@
       const callLink = document.createElement('a');
       callLink.href = `tel:${b.patient_phone.replace(/[^0-9+]/g, '')}`;
       callLink.className = 'action-btn';
-      callLink.style.background = '#e0f2fe';
-      callLink.style.color = '#0369a1';
+      callLink.style.background = '#e6f4ec';
+      callLink.style.color = '#016135';
       callLink.style.textDecoration = 'none';
       callLink.textContent = '📞 اتصال مباشر';
       patientActions.appendChild(callLink);
@@ -5202,9 +5201,9 @@
       box.style.border = '1px solid #bbf7d0';
       box.innerHTML = `✅ <strong>نجاح:</strong> ${safeMsg}`;
     } else {
-      box.style.background = '#eff6ff';
-      box.style.color = '#1e40af';
-      box.style.border = '1px solid #bfdbfe';
+      box.style.background = '#eff7f1';
+      box.style.color = '#016135';
+      box.style.border = '1px solid #c4e6d0';
       box.innerHTML = `⏳ <strong>جاري التنفيذ:</strong> ${safeMsg}`;
     }
   }
@@ -6766,8 +6765,8 @@ const url = doc?.signedUrl || null;
 
         const isPhysio = b.provider_type === 'physiotherapist';
         const providerRoleBadge = isPhysio 
-          ? '<span style="font-size:0.7rem; background:#faf5ff; color:#7e22ce; padding:1px 6px; border-radius:8px; font-weight:700; margin-inline-start:4px;">علاج طبيعي</span>'
-          : '<span style="font-size:0.7rem; background:#eff6ff; color:#1d4ed8; padding:1px 6px; border-radius:8px; font-weight:700; margin-inline-start:4px;">تمريض</span>';
+          ? '<span style="font-size:0.7rem; background:#f2f9f5; color:#02944E; padding:1px 6px; border-radius:8px; font-weight:700; margin-inline-start:4px;">علاج طبيعي</span>'
+          : '<span style="font-size:0.7rem; background:#eff7f1; color:#016135; padding:1px 6px; border-radius:8px; font-weight:700; margin-inline-start:4px;">تمريض</span>';
 
         return `
           <tr>
@@ -6788,7 +6787,7 @@ const url = doc?.signedUrl || null;
               <span class="badge ${st.cls}">${st.text}</span>
             </td>
             <td>
-              <span class="badge" style="background:#e0e7ff; color:#3730a3; font-weight:700;">💬 ${msgCount}</span>
+              <span class="badge" style="background:#e3f3e8; color:#016135; font-weight:700;">💬 ${msgCount}</span>
             </td>
             <td>
               <div style="font-size:0.8rem; color:var(--gray-600);">${lastMsgDate}</div>
@@ -6867,17 +6866,17 @@ const url = doc?.signedUrl || null;
         let roleBadge = '';
 
         if (role === 'nurse') {
-          cardBg = '#eff6ff';
-          cardBorder = '#bfdbfe';
-          roleBadge = '<span class="badge" style="background:#dbeafe; color:#1e40af; font-size:0.7rem; padding:2px 8px; font-weight:700;">👩‍⚕️ ممرض</span>';
+          cardBg = '#eff7f1';
+          cardBorder = '#c4e6d0';
+          roleBadge = '<span class="badge" style="background:#e3f3e8; color:#016135; font-size:0.7rem; padding:2px 8px; font-weight:700;">👩‍⚕️ ممرض</span>';
         } else if (role === 'patient') {
           cardBg = '#f0fdf4';
           cardBorder = '#bbf7d0';
           roleBadge = '<span class="badge" style="background:#dcfce7; color:#15803d; font-size:0.7rem; padding:2px 8px; font-weight:700;">👤 مريض</span>';
         } else if (role === 'admin') {
-          cardBg = '#faf5ff';
-          cardBorder = '#e9d5ff';
-          roleBadge = '<span class="badge" style="background:#f3e8ff; color:#7e22ce; font-size:0.7rem; padding:2px 8px; font-weight:700;">⚙️ إدارة</span>';
+          cardBg = '#f2f9f5';
+          cardBorder = '#c4e6d0';
+          roleBadge = '<span class="badge" style="background:#e6f4ec; color:#02944E; font-size:0.7rem; padding:2px 8px; font-weight:700;">⚙️ إدارة</span>';
         } else {
           roleBadge = '<span class="badge" style="background:#f1f5f9; color:#475569; font-size:0.7rem; padding:2px 8px;">مستخدم</span>';
         }
@@ -6940,7 +6939,7 @@ const url = doc?.signedUrl || null;
       not_uploaded:  { label: 'لم يُرفع', cls: 'background:#f3f4f6; color:#6b7280;' },
       pending:       { label: 'قيد المراجعة', cls: 'background:#fef3c7; color:#92400e;' },
       pending_review:{ label: 'قيد المراجعة', cls: 'background:#fef3c7; color:#92400e;' },
-      draft:         { label: 'مسودة',   cls: 'background:#ede9fe; color:#5b21b6;' },
+      draft:         { label: 'مسودة',   cls: 'background:#ede9fe; color:#016135;' },
       approved:      { label: 'معتمد',   cls: 'background:#d1fae5; color:#065f46;' },
       rejected:      { label: 'مرفوض',  cls: 'background:#fee2e2; color:#991b1b;' }
     };
@@ -7190,7 +7189,7 @@ const url = doc?.signedUrl || null;
       ${vs !== 'approved' ? `<button class="btn btn-sm" style="background:#059669; color:white;" ${!readyForApproval ? 'disabled title="' + approveTitle + '"' : ''} onclick="handleVerifyPhysio('approved')">✅ اعتماد الأخصائي</button>` : ''}
       ${vs !== 'rejected' ? `<button class="btn btn-sm" style="background:var(--error); color:white;" onclick="openPhysioRejectModal()">❌ رفض الطلب</button>` : ''}
       ${vs === 'approved' && ph.is_active ? `<button class="btn btn-sm btn-outline" onclick="handleVerifyPhysio('suspended')">⏸️ إيقاف الحساب</button>` : ''}
-      ${vs === 'approved' && !ph.is_active ? `<button class="btn btn-sm" style="background:#2563eb; color:white;" onclick="handleVerifyPhysio('approved')">▶️ تفعيل الحساب</button>` : ''}
+      ${vs === 'approved' && !ph.is_active ? `<button class="btn btn-sm" style="background:#027441; color:white;" onclick="handleVerifyPhysio('approved')">▶️ تفعيل الحساب</button>` : ''}
       <button class="btn btn-outline btn-sm" onclick="closePhysioModal()">إغلاق</button>
     `;
   }
@@ -7714,7 +7713,7 @@ const url = doc?.signedUrl || null;
       }
 
       const discountLabel = o.discount_type === 'percentage' 
-        ? `<span class="badge" style="background:#dbeafe; color:#1e40af; font-weight:700;">خصم ${escapeHtml(o.discount_value)}%</span>`
+        ? `<span class="badge" style="background:#e3f3e8; color:#016135; font-weight:700;">خصم ${escapeHtml(o.discount_value)}%</span>`
         : `<span class="badge" style="background:#fef3c7; color:#92400e; font-weight:700;">خصم ${escapeHtml(o.discount_value)} ج.م</span>`;
 
       let bearerLabel = 'رعاية (المنصة)';
@@ -9047,7 +9046,7 @@ const url = doc?.signedUrl || null;
       const typeMap = {
         earned: '<span class="badge" style="background:#d1fae5; color:#065f46;">اكتساب (زيارة)</span>',
         redeemed: '<span class="badge" style="background:#fee2e2; color:#991b1b;">استبدال (حجز)</span>',
-        admin_adjustment: '<span class="badge" style="background:#eff6ff; color:#1e40af;">تعديل إداري</span>',
+        admin_adjustment: '<span class="badge" style="background:#eff7f1; color:#016135;">تعديل إداري</span>',
         reward_claim: '<span class="badge" style="background:#fef3c7; color:#92400e;">استبدال مكافأة</span>',
         expired: '<span class="badge" style="background:#f1f5f9; color:#475569;">منتهية الصلاحية</span>'
       };
@@ -9296,8 +9295,8 @@ const url = doc?.signedUrl || null;
         <title>التقرير المالي الرسمي - REAYA</title>
         <style>
           body { font-family: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', 'Segoe UI', Tahoma, Arial, sans-serif; padding: 30px; color: #1e293b; }
-          .header { text-align: center; border-bottom: 2px solid #0284c7; padding-bottom: 16px; margin-bottom: 24px; }
-          .logo { font-size: 26px; font-weight: 800; color: #0284c7; }
+          .header { text-align: center; border-bottom: 2px solid #027441; padding-bottom: 16px; margin-bottom: 24px; }
+          .logo { font-size: 26px; font-weight: 800; color: #027441; }
           .title { font-size: 20px; font-weight: 700; margin-top: 6px; }
           .meta { font-size: 13px; color: #64748b; margin-top: 4px; }
           .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
@@ -9316,27 +9315,27 @@ const url = doc?.signedUrl || null;
       </head>
       <body>
         <div class="header">
-          <div class="logo">🏥 رعايه | منصة رعاية المنزلية</div>
+          <div class="logo"><img src="${new URL('../assets/brand/reaya-tile-128.png', location.href).href}" alt="" style="width:26px;height:26px;border-radius:7px;vertical-align:-5px;margin-inline-end:8px;"> رعايه | منصة رعاية المنزلية</div>
           <div class="title">الملخص المالي والتشغيلي للمنصة</div>
           <div class="meta">تاريخ إصدار التقرير: ${printDate} — نسبة عمولة المنصة: 15%</div>
         </div>
 
         <div class="grid">
-          <div class="card" style="border-right: 4px solid #0284c7;">
+          <div class="card" style="border-right: 4px solid #027441;">
             <div class="card-title">إجمالي إيرادات الزيارات المكتملة</div>
-            <div class="card-value" style="color: #0284c7;">${revEl}</div>
+            <div class="card-value" style="color: #027441;">${revEl}</div>
           </div>
           <div class="card" style="border-right: 4px solid #16a34a;">
             <div class="card-title">عمولة منصة رعايه المكتسبة (15%)</div>
             <div class="card-value" style="color: #16a34a;">${commEl}</div>
           </div>
-          <div class="card" style="border-right: 4px solid #2563eb;">
+          <div class="card" style="border-right: 4px solid #027441;">
             <div class="card-title">صافي مستحقات التمريض (85%)</div>
-            <div class="card-value" style="color: #2563eb;">${nurseEl}</div>
+            <div class="card-value" style="color: #027441;">${nurseEl}</div>
           </div>
-          <div class="card" style="border-right: 4px solid #9333ea;">
+          <div class="card" style="border-right: 4px solid #02944E;">
             <div class="card-title">صافي مستحقات العلاج الطبيعي (85%)</div>
-            <div class="card-value" style="color: #9333ea;">${physioEl}</div>
+            <div class="card-value" style="color: #02944E;">${physioEl}</div>
           </div>
         </div>
 
@@ -9373,7 +9372,7 @@ const url = doc?.signedUrl || null;
         </div>
 
         <div style="text-align:center; margin-top:20px;" class="no-print">
-          <button onclick="window.print()" style="padding:10px 24px; font-weight:700; background:#0284c7; color:white; border:none; border-radius:6px; cursor:pointer;">🖨️ طباعة أو حفظ كـ PDF</button>
+          <button onclick="window.print()" style="padding:10px 24px; font-weight:700; background:#027441; color:white; border:none; border-radius:6px; cursor:pointer;">🖨️ طباعة أو حفظ كـ PDF</button>
         </div>
       </body>
       </html>
@@ -9403,7 +9402,7 @@ const url = doc?.signedUrl || null;
       b.classList.remove('active');
     });
     if (btnEl) {
-      btnEl.style.background = '#2563eb';
+      btnEl.style.background = '#027441';
       btnEl.style.color = 'white';
       btnEl.classList.add('active');
     }
@@ -9480,14 +9479,14 @@ const url = doc?.signedUrl || null;
       }
 
       tbody.innerHTML = allVisits.map(v => {
-        let statusBadge = '<span class="badge" style="background:#dbeafe; color:#1e40af;">مجدولة</span>';
+        let statusBadge = '<span class="badge" style="background:#e3f3e8; color:#016135;">مجدولة</span>';
         if (v.status === 'in_progress') statusBadge = '<span class="badge" style="background:#d1fae5; color:#065f46;">جارية الآن 🟢</span>';
         if (v.status === 'completed') statusBadge = '<span class="badge" style="background:#f1f5f9; color:#475569;">مكتملة ✓</span>';
         if (v.status === 'pending') statusBadge = '<span class="badge" style="background:#fee2e2; color:#991b1b;">بانتظار القبول ⚠️</span>';
 
         const roleBadge = v.provider_type === 'physiotherapist' 
-          ? '<span style="font-size:0.75rem; background:#faf5ff; color:#7e22ce; padding:2px 8px; border-radius:10px; font-weight:700;">علاج طبيعي</span>'
-          : '<span style="font-size:0.75rem; background:#eff6ff; color:#1d4ed8; padding:2px 8px; border-radius:10px; font-weight:700;">تمريض منزلي</span>';
+          ? '<span style="font-size:0.75rem; background:#f2f9f5; color:#02944E; padding:2px 8px; border-radius:10px; font-weight:700;">علاج طبيعي</span>'
+          : '<span style="font-size:0.75rem; background:#eff7f1; color:#016135; padding:2px 8px; border-radius:10px; font-weight:700;">تمريض منزلي</span>';
 
         const waLink = v.patient_phone ? `https://wa.me/2${v.patient_phone.replace(/\D/g, '')}` : '#';
 
@@ -9609,8 +9608,8 @@ const url = doc?.signedUrl || null;
 
       tbody.innerHTML = list.map(item => {
         const badgeLabel = item.badge === 'platinum' ? '💎 بلاتيني' : item.badge === 'gold' ? '🥇 ذهبي' : '🥈 فضي';
-        const badgeBg = item.badge === 'platinum' ? '#e0f2fe' : item.badge === 'gold' ? '#fef3c7' : '#f1f5f9';
-        const badgeColor = item.badge === 'platinum' ? '#0369a1' : item.badge === 'gold' ? '#b45309' : '#475569';
+        const badgeBg = item.badge === 'platinum' ? '#e6f4ec' : item.badge === 'gold' ? '#fef3c7' : '#f1f5f9';
+        const badgeColor = item.badge === 'platinum' ? '#016135' : item.badge === 'gold' ? '#b45309' : '#475569';
 
         return `
           <tr>
@@ -9622,7 +9621,7 @@ const url = doc?.signedUrl || null;
             <td>${item.punctuality_pct}%</td>
             <td style="font-weight:700;">${Number(item.total_revenue).toLocaleString()} ج.م</td>
             <td style="color:#15803d; font-weight:700;">${Number(item.platform_commission).toLocaleString()} ج.م</td>
-            <td style="color:#1d4ed8; font-weight:700;">${Number(item.provider_net).toLocaleString()} ج.م</td>
+            <td style="color:#016135; font-weight:700;">${Number(item.provider_net).toLocaleString()} ج.م</td>
             <td><strong style="color:var(--primary); font-size:1.05rem;">${item.quality_score}</strong></td>
             <td><span class="badge" style="background:${badgeBg}; color:${badgeColor}; font-weight:800;">${badgeLabel}</span></td>
           </tr>
@@ -9655,9 +9654,9 @@ const url = doc?.signedUrl || null;
       grid.innerHTML = allGovs.map(gov => {
         const isChecked = activeGovs.includes(gov);
         return `
-          <label style="display:flex; align-items:center; gap:8px; background:#f8fafc; border:1px solid ${isChecked ? '#bfdbfe' : '#e2e8f0'}; padding:10px 14px; border-radius:var(--radius); cursor:pointer;">
+          <label style="display:flex; align-items:center; gap:8px; background:#f8fafc; border:1px solid ${isChecked ? '#c4e6d0' : '#e2e8f0'}; padding:10px 14px; border-radius:var(--radius); cursor:pointer;">
             <input type="checkbox" class="coverage-gov-cb" value="${gov}" ${isChecked ? 'checked' : ''} style="width:16px; height:16px; accent-color:var(--primary);">
-            <span style="font-weight:${isChecked ? '700' : '500'}; color:${isChecked ? '#1d4ed8' : 'var(--gray-800)'};">${gov}</span>
+            <span style="font-weight:${isChecked ? '700' : '500'}; color:${isChecked ? '#016135' : 'var(--gray-800)'};">${gov}</span>
           </label>
         `;
       }).join('');
@@ -9744,7 +9743,7 @@ const url = doc?.signedUrl || null;
 
         const statusMap = {
           open: '<span class="badge" style="background:#fef3c7; color:#92400e;">جديدة</span>',
-          in_progress: '<span class="badge" style="background:#dbeafe; color:#1e40af;">قيد المتابعة</span>',
+          in_progress: '<span class="badge" style="background:#e3f3e8; color:#016135;">قيد المتابعة</span>',
           resolved: '<span class="badge" style="background:#d1fae5; color:#065f46;">تم الحل ✓</span>',
           closed: '<span class="badge" style="background:#f3f4f6; color:#475569;">مغلقة</span>'
         };

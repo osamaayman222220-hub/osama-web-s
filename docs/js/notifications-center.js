@@ -28,7 +28,7 @@
       <div id="carenest-notif-dropdown" style="display:none; position:absolute; top:46px; left:0; width:320px; max-width:90vw; background:white; border-radius:10px; border:1px solid #e2e8f0; box-shadow:0 10px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1); overflow:hidden; z-index:200;">
         <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 14px; background:#f8fafc; border-bottom:1px solid #e2e8f0;">
           <strong style="font-size:0.9rem; color:#1e293b;">🔔 التنبيهات والإشعارات</strong>
-          <button type="button" id="carenest-mark-read-btn" style="background:none; border:none; color:#0284c7; font-size:0.75rem; font-weight:700; cursor:pointer;">تحديد الكل كمقروء</button>
+          <button type="button" id="carenest-mark-read-btn" style="background:none; border:none; color:#027441; font-size:0.75rem; font-weight:700; cursor:pointer;">تحديد الكل كمقروء</button>
         </div>
         <div id="carenest-notif-list" style="max-height:300px; overflow-y:auto; padding:4px 0;">
           <div style="text-align:center; padding:18px; color:#94a3b8; font-size:0.82rem;">جاري تحميل الإشعارات...</div>
@@ -124,7 +124,7 @@
                 <span style="font-size:0.68rem; color:#94a3b8;">${dStr}</span>
               </div>
               <p style="font-size:0.78rem; color:#475569; margin:3px 0 0 0; line-height:1.4;">${escapeNotif(n.message)}</p>
-              ${n.link ? `<a href="${n.link}" style="font-size:0.72rem; color:#0284c7; text-decoration:none; font-weight:700; margin-top:4px; display:inline-block;">عرض التفاصيل &larr;</a>` : ''}
+              ${n.link ? `<a href="${n.link}" style="font-size:0.72rem; color:#027441; text-decoration:none; font-weight:700; margin-top:4px; display:inline-block;">عرض التفاصيل &larr;</a>` : ''}
             </div>
           </div>
         `;

@@ -33,17 +33,17 @@
 
 /* ── CSS Variables ── */
 :root {
-  /* Primary Colors - Medical Calm Blue */
-  --primary: #2878B5;
-  --primary-light: #3A8CC9;
-  --primary-dark: #1F6193;
-  --primary-glow: rgba(40, 120, 181, 0.16);
+  /* Primary Colors - Reaya green (sampled from the logo artwork) */
+  --primary: #027441;
+  --primary-light: #02944E;
+  --primary-dark: #016135;
+  --primary-glow: rgba(2, 116, 65, 0.16);
 
-  /* Secondary Colors - Medical Turquoise */
-  --secondary: #20B8A5;
-  --secondary-light: #2DD4BF;
-  --secondary-dark: #148A7B;
-  --secondary-glow: rgba(32, 184, 165, 0.16);
+  /* Secondary Colors - the artwork's bright green highlight */
+  --secondary: #0EB664;
+  --secondary-light: #4DD879;
+  --secondary-dark: #016135;
+  --secondary-glow: rgba(14, 182, 100, 0.16);
   --accent: #F59E0B;
   --accent-light: #FBBF24;
 
@@ -67,13 +67,13 @@
   --success: #16A34A; /* Success requested */
   --warning: #F59E0B;
   --error: #DC2626;   /* Error requested */
-  --info: #2878B5;
+  --info: #027441;
 
   /* Status Backgrounds */
   --success-bg: #DCFCE7;
   --warning-bg: #FEF3C7;
   --error-bg: #FEE2E2;
-  --info-bg: #E0F2FE;
+  --info-bg: #E6F4EC;
 
   /* Dark Theme */
   --dark-bg: #0F172A;
@@ -87,7 +87,7 @@
   --shadow-md: 0 10px 20px -3px rgba(36, 52, 71, 0.09), 0 4px 6px -4px rgba(36, 52, 71, 0.05);
   --shadow-lg: 0 20px 25px -5px rgba(36, 52, 71, 0.1), 0 8px 10px -6px rgba(36, 52, 71, 0.04);
   --shadow-xl: 0 25px 50px -12px rgba(36, 52, 71, 0.2);
-  --shadow-glow: 0 0 30px rgba(40, 120, 181, 0.2);
+  --shadow-glow: 0 0 30px rgba(2, 116, 65, 0.2);
 
   /* Transitions */
   --transition: 0.3s ease;
@@ -283,12 +283,12 @@ h5 { font-size: 1rem; font-weight: 600; }
 .btn-primary {
   background: linear-gradient(135deg, var(--primary), var(--primary-light));
   color: var(--white);
-  box-shadow: 0 4px 15px rgba(40, 120, 181, 0.3);
+  box-shadow: 0 4px 15px rgba(2, 116, 65, 0.3);
 }
 
 .btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(40, 120, 181, 0.4);
+  box-shadow: 0 8px 25px rgba(2, 116, 65, 0.4);
 }
 
 .btn-primary:active { transform: translateY(0); }
@@ -310,12 +310,12 @@ h5 { font-size: 1rem; font-weight: 600; }
 .btn-secondary {
   background: linear-gradient(135deg, var(--secondary), var(--secondary-light));
   color: var(--white);
-  box-shadow: 0 4px 15px rgba(32, 184, 165, 0.3);
+  box-shadow: 0 4px 15px rgba(14, 182, 100, 0.3);
 }
 
 .btn-secondary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(32, 184, 165, 0.4);
+  box-shadow: 0 8px 25px rgba(14, 182, 100, 0.4);
 }
 
 .btn-outline {
@@ -382,7 +382,7 @@ h5 { font-size: 1rem; font-weight: 600; }
 }
 
 .spinner-primary {
-  border-color: rgba(40, 120, 181, 0.2);
+  border-color: rgba(2, 116, 65, 0.2);
   border-top-color: var(--primary);
 }
 
@@ -560,15 +560,15 @@ html[dir="ltr"] .star-rating { flex-direction: row; }
 .badge-success { background: var(--success-bg); color: #065f46; }
 .badge-warning { background: var(--warning-bg); color: #92400e; }
 .badge-error { background: var(--error-bg); color: #991b1b; }
-.badge-info { background: var(--info-bg); color: #1e40af; }
+.badge-info { background: var(--info-bg); color: #016135; }
 .badge-gray { background: var(--gray-100); color: var(--gray-600); }
 
 /* Status Badges */
 .status-badge { font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: var(--radius-full); }
 .status-pending { background: var(--warning-bg); color: #92400e; }
-.status-accepted { background: var(--info-bg); color: #1e40af; }
+.status-accepted { background: var(--info-bg); color: #016135; }
 .status-rejected { background: var(--error-bg); color: #991b1b; }
-.status-in_progress { background: #e0e7ff; color: #3730a3; }
+.status-in_progress { background: #027441; color: #ffffff; }
 .status-completed { background: var(--success-bg); color: #065f46; }
 .status-cancelled { background: var(--gray-100); color: var(--gray-600); }
 
@@ -648,14 +648,14 @@ html[dir="ltr"] .star-rating { flex-direction: row; }
   padding: 8px 16px;
   font-size: 0.95rem;
   font-weight: 500;
-  color: var(--gray-600);
+  color: var(--primary-dark);
   border-radius: var(--radius-full);
   transition: all var(--transition-fast);
 }
 
 .nav-link:hover {
-  background: var(--gray-100);
-  color: var(--gray-900);
+  background: rgba(2, 116, 65, 0.08);
+  color: var(--primary);
 }
 
 .nav-link.active {
@@ -940,7 +940,7 @@ html[dir="ltr"] .skip-to-content {
 }
 
 .hero-title .highlight {
-  color: var(--secondary-light);
+  color: #2DD4BF; /* hero pinned to its original accent */
 }
 
 .hero-description {
@@ -975,7 +975,7 @@ html[dir="ltr"] .skip-to-content {
 .hero-stat .number {
   font-size: 2rem;
   font-weight: 800;
-  color: var(--secondary-light);
+  color: #2DD4BF; /* hero pinned to its original accent */
   display: block;
 }
 
@@ -1013,7 +1013,7 @@ html[dir="ltr"] .skip-to-content {
   height: 100px;
   border-radius: 50%;
   margin: 0 auto 20px;
-  background: linear-gradient(135deg, var(--secondary), var(--primary));
+  background: linear-gradient(135deg, #20B8A5, #2878B5); /* hero pinned */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1098,7 +1098,7 @@ html[dir="ltr"] .skip-to-content {
   width: 72px;
   height: 72px;
   border-radius: var(--radius-lg);
-  background: linear-gradient(135deg, var(--primary-glow), rgba(0,184,156,0.1));
+  background: linear-gradient(135deg, var(--primary-glow), rgba(14, 182, 100, 0.12));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1528,8 +1528,8 @@ html[dir="ltr"] .review-card::before {  }
 
 .social-link.whatsapp { background: #dcfce7; color: #16a34a; }
 .social-link.whatsapp:hover { background: #16a34a; color: white; }
-.social-link.facebook { background: #dbeafe; color: #1d4ed8; }
-.social-link.facebook:hover { background: #1d4ed8; color: white; }
+.social-link.facebook { background: #e3f3e8; color: #016135; }
+.social-link.facebook:hover { background: #016135; color: white; }
 .social-link.instagram { background: #fce7f3; color: #be185d; }
 .social-link.instagram:hover { background: #be185d; color: white; }
 
@@ -2824,10 +2824,9 @@ select.form-control { max-width: 100%; }
 
 /* ── Reaya brand mark (logo applied 2026-12-31) ───────────────────────── */
 .navbar-brand .brand-lockup { display: block; height: 48px; width: auto; }
-.navbar-brand .brand-mark { display: none; width: 40px; height: 40px; border-radius: 10px; }
-@media (max-width: 767px) {
-  .navbar-brand .brand-lockup { display: none; }
-  .navbar-brand .brand-mark { display: block; }
-}
+@media (max-width: 767px) { .navbar-brand .brand-lockup { height: 40px; } }
 .footer-logo .footer-mark { display: block; width: 44px; height: 44px; border-radius: 12px; }
 .auth-logo-mark { display: inline-block; width: 32px; height: 32px; border-radius: 8px; vertical-align: middle; }
+.auth-visual-icon img { display: block; width: 64px; height: 64px; border-radius: 16px; }
+.inline-mark { display: inline-block; width: 20px; height: 20px; border-radius: 5px; vertical-align: -4px; }
+.btn-mark { display: inline-block; width: 18px; height: 18px; border-radius: 5px; }

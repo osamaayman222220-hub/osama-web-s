@@ -202,7 +202,7 @@
       transition: all .2s ease; font-family: inherit; text-align: center;
     }
     .provider-pick:hover { border-color: var(--primary-light); }
-    .provider-pick.is-active { border-color: var(--primary); background: var(--primary-50, #eff6ff); box-shadow: 0 4px 14px rgba(40,120,181,.14); }
+    .provider-pick.is-active { border-color: var(--primary); background: var(--primary-50, #eff7f1); box-shadow: 0 4px 14px rgba(2,116,65,.14); }
     .provider-pick-icon { font-size: 1.6rem; line-height: 1; }
     .provider-pick-title { font-size: 1rem; font-weight: 700; color: var(--gray-900); }
     .provider-pick-sub { font-size: 0.78rem; color: var(--gray-500); line-height: 1.4; }
@@ -295,7 +295,6 @@
     <div class="navbar-inner">
       <a href="../index.html" class="navbar-brand">
           <img class="brand-lockup" src="../assets/brand/reaya-header-lockup.png" alt="رعاية REAYA" width="120" height="48">
-          <img class="brand-mark" src="../assets/brand/reaya-mark-small.png" alt="رعاية" width="40" height="40">
         </a>
       <div class="navbar-actions">
         <button class="lang-toggle" id="lang-toggle-btn" aria-label="تغيير اللغة / Change language" data-i18n="lang_toggle" type="button">English</button>
@@ -389,7 +388,7 @@
             <h3 id="provider-step-title" style="font-size:1.15rem; font-weight:700; color:var(--gray-800); margin:0;">
               2. اختر الممرض المفضل <span class="required">*</span>
             </h3>
-            <span id="nurse-gov-scope-badge" style="font-size:0.82rem; font-weight:700; color:var(--primary); background:var(--primary-50, #eff6ff); padding:4px 10px; border-radius:var(--radius-full); border:1px solid #bfdbfe;">
+            <span id="nurse-gov-scope-badge" style="font-size:0.82rem; font-weight:700; color:var(--primary); background:var(--primary-50, #eff7f1); padding:4px 10px; border-radius:var(--radius-full); border:1px solid #c4e6d0;">
               🇪🇬 ممرضو محافظتك فقط
             </span>
           </div>
@@ -696,9 +695,9 @@
       feedbackBox.style.display = 'block';
       if (permState === 'prompt') {
         // توضيح واضح للمريض عند طلب إذن المتصفح لأول مرة
-        feedbackBox.style.background = '#eff6ff';
-        feedbackBox.style.color = '#1e40af';
-        feedbackBox.style.border = '1px solid #bfdbfe';
+        feedbackBox.style.background = '#eff7f1';
+        feedbackBox.style.color = '#016135';
+        feedbackBox.style.border = '1px solid #c4e6d0';
         feedbackBox.innerHTML = `
           <div style="display:flex; align-items:flex-start; gap:8px;">
             <span style="font-size:1.15rem; line-height:1.2;">📍</span>
@@ -711,9 +710,9 @@
           </div>
         `;
       } else {
-        feedbackBox.style.background = '#eff6ff';
-        feedbackBox.style.color = '#1e40af';
-        feedbackBox.style.border = '1px solid #bfdbfe';
+        feedbackBox.style.background = '#eff7f1';
+        feedbackBox.style.color = '#016135';
+        feedbackBox.style.border = '1px solid #c4e6d0';
         feedbackBox.innerHTML = '<span>⏳ جاري تحديد إحداثيات موقعك الجغرافي بدقة عبر GPS...</span>';
       }
     }
@@ -740,7 +739,7 @@
               ✅ ${isAuto ? 'تم تحديد موقعك الجغرافي تلقائيًا بنجاح' : 'تم تحديد موقعك بنجاح'} (${lat.toFixed(5)}, ${lng.toFixed(5)})
             </div>
             <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:6px;">
-              <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" style="color:#0284c7; font-weight:600; text-decoration:underline;">
+              <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" style="color:#027441; font-weight:600; text-decoration:underline;">
                 🗺️ عرض موقعك على Google Maps
               </a>
               <button type="button" id="geo-retry-action" style="background:none; border:none; color:var(--gray-600); text-decoration:underline; cursor:pointer; font-size:0.8rem;">
@@ -1900,9 +1899,9 @@
     }
 
     if (method === 'instapay') {
-      boxEl.style.background = '#faf5ff';
-      boxEl.style.border = '1px solid #e9d5ff';
-      boxEl.style.color = '#581c87';
+      boxEl.style.background = '#f2f9f5';
+      boxEl.style.border = '1px solid #c4e6d0';
+      boxEl.style.color = '#016135';
 
       if (!ipHandle || !ipEnabled) {
         boxEl.innerHTML = `
@@ -1916,22 +1915,22 @@
       } else {
         boxEl.innerHTML = `
           ${incentiveBanner}
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px; border-bottom:1px solid #f3e8ff; padding-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px; border-bottom:1px solid #e6f4ec; padding-bottom:10px;">
             <div style="display:flex; align-items:center; gap:8px;">
               <span style="font-size:1.3rem;">⚡</span>
               <div>
-                <strong style="font-size:0.95rem; color:#581c87;">حساب إنستاباي InstaPay الرسمي:</strong>
-                <div style="font-size:0.8rem; color:#6b21a8;">اسم المستلم: <strong>${escapeHtml(ipName)}</strong></div>
+                <strong style="font-size:0.95rem; color:#016135;">حساب إنستاباي InstaPay الرسمي:</strong>
+                <div style="font-size:0.8rem; color:#027441;">اسم المستلم: <strong>${escapeHtml(ipName)}</strong></div>
               </div>
             </div>
-            <div style="display:flex; align-items:center; gap:8px; background:white; padding:6px 12px; border-radius:var(--radius-md); border:1px solid #d8b4fe;">
-              <span id="ip-handle-display" dir="ltr" style="font-family:var(--font-ar);font-variant-numeric:tabular-nums; font-weight:800; font-size:1.1rem; color:#7e22ce; letter-spacing:0.5px;">${escapeHtml(ipHandle)}</span>
-              <button type="button" class="btn btn-outline btn-sm copy-btn" data-target="ip-handle-display" style="padding:3px 8px; font-size:0.75rem; border-color:#c084fc; color:#6b21a8;">
+            <div style="display:flex; align-items:center; gap:8px; background:white; padding:6px 12px; border-radius:var(--radius-md); border:1px solid #c4e6d0;">
+              <span id="ip-handle-display" dir="ltr" style="font-family:var(--font-ar);font-variant-numeric:tabular-nums; font-weight:800; font-size:1.1rem; color:#02944E; letter-spacing:0.5px;">${escapeHtml(ipHandle)}</span>
+              <button type="button" class="btn btn-outline btn-sm copy-btn" data-target="ip-handle-display" style="padding:3px 8px; font-size:0.75rem; border-color:#4DD879; color:#027441;">
                 📋 نسخ المعرف
               </button>
             </div>
           </div>
-          <div style="font-size:0.84rem; line-height:1.6; color:#6b21a8;">
+          <div style="font-size:0.84rem; line-height:1.6; color:#027441;">
             <strong>📌 خطوات التحويل:</strong><br>
             1. افتح تطبيق InstaPay واختر «تحويل إلى عنوان دفع لحظي IPA».<br>
             2. أدخل معرف الدفع أعلاه وتأكد من مطابقة اسم المستلم (<strong>${escapeHtml(ipName)}</strong>).<br>
@@ -2044,7 +2043,7 @@
         const activeCard = document.getElementById(`card-${val.replace('_', '-')}`);
         if (activeCard) {
           activeCard.style.border = '2px solid var(--primary)';
-          activeCard.style.background = 'var(--primary-50, #eff6ff)';
+          activeCard.style.background = 'var(--primary-50, #eff7f1)';
         }
 
         renderPaymentMethodDetails(val);

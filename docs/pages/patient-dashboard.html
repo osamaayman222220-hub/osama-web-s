@@ -30,8 +30,8 @@
       font-weight: 700;
     }
     .status-pending { background: #fef3c7; color: #92400e; }
-    .status-accepted { background: #dbeafe; color: #1e40af; }
-    .status-in_progress { background: #e0e7ff; color: #3730a3; }
+    .status-accepted { background: #e3f3e8; color: #016135; }
+    .status-in_progress { background: #e3f3e8; color: #016135; }
     .status-completed { background: #d1fae5; color: #065f46; }
     .status-cancelled { background: #fee2e2; color: #991b1b; }
     .status-rejected { background: #f3f4f6; color: #4b5563; }
@@ -45,7 +45,6 @@
     <div class="navbar-inner">
       <a href="../index.html" class="navbar-brand">
           <img class="brand-lockup" src="../assets/brand/reaya-header-lockup.png" alt="رعاية REAYA" width="120" height="48">
-          <img class="brand-mark" src="../assets/brand/reaya-mark-small.png" alt="رعاية" width="40" height="40">
         </a>
 
       <div class="navbar-actions">
@@ -303,21 +302,21 @@
           </div>
 
           <!-- Referral Card -->
-          <div style="margin-top:24px; background:linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%); border:1px solid #bfdbfe; border-radius:var(--radius); padding:18px 20px;">
+          <div style="margin-top:24px; background:linear-gradient(135deg, #eff7f1 0%, #f0fdf4 100%); border:1px solid #c4e6d0; border-radius:var(--radius); padding:18px 20px;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
               <div>
-                <h4 style="margin:0 0 4px 0; font-size:1.05rem; font-weight:800; color:#1e40af; display:flex; align-items:center; gap:6px;">
+                <h4 style="margin:0 0 4px 0; font-size:1.05rem; font-weight:800; color:#016135; display:flex; align-items:center; gap:6px;">
                   <span>👥</span> ادعُ أصدقاءك واكسب 50 نقطة ولاء مجانية!
                 </h4>
-                <p style="margin:0; font-size:0.85rem; color:#1e3a8a;">
+                <p style="margin:0; font-size:0.85rem; color:#016135;">
                   شارك كود دعوتك مع أصدقائك أو عائلتك. عند إتمامهم لأول زيارة تمريضية، يحصل كل منكما على 50 نقطة ولاء فورية.
                 </p>
               </div>
               <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <div style="background:white; border:2px dashed #3b82f6; border-radius:var(--radius); padding:6px 14px; font-family:var(--font-ar);font-variant-numeric:tabular-nums; font-weight:800; font-size:1.15rem; color:#1d4ed8;" id="my-referral-code-display">
+                <div style="background:white; border:2px dashed #02944e; border-radius:var(--radius); padding:6px 14px; font-family:var(--font-ar);font-variant-numeric:tabular-nums; font-weight:800; font-size:1.15rem; color:#016135;" id="my-referral-code-display">
                   جاري التوليد...
                 </div>
-                <button type="button" class="btn btn-outline btn-sm" id="copy-referral-code-btn" onclick="copyMyReferralCode()" style="background:white; border-color:#3b82f6; color:#1d4ed8;">
+                <button type="button" class="btn btn-outline btn-sm" id="copy-referral-code-btn" onclick="copyMyReferralCode()" style="background:white; border-color:#02944e; color:#016135;">
                   📋 نسخ الكود
                 </button>
                 <button type="button" class="btn btn-primary btn-sm" id="share-referral-wa-btn" onclick="shareReferralWhatsApp()" style="background:#25d366; border-color:#25d366; display:inline-flex; align-items:center; gap:6px;">
@@ -327,8 +326,8 @@
             </div>
 
             <!-- Apply Referral Code Input -->
-            <div id="apply-referral-container" style="margin-top:14px; padding-top:12px; border-top:1px dashed #bfdbfe; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-              <span style="font-size:0.82rem; color:#1e40af; font-weight:600;">هل لديك كود دعوة من صديق؟</span>
+            <div id="apply-referral-container" style="margin-top:14px; padding-top:12px; border-top:1px dashed #c4e6d0; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <span style="font-size:0.82rem; color:#016135; font-weight:600;">هل لديك كود دعوة من صديق؟</span>
               <input type="text" id="input-friend-referral" class="form-control" placeholder="أدخل كود الصديق مثل CARE-XXXX" style="width:230px; font-size:0.82rem; padding:4px 10px; text-transform:uppercase;">
               <button type="button" class="btn btn-primary btn-sm" onclick="submitFriendReferralCode()" style="padding:4px 12px; font-size:0.8rem;">تفعيل الدعوة</button>
               <span id="referral-apply-status" style="font-size:0.8rem; font-weight:700;"></span>
@@ -349,7 +348,7 @@
                 احجز جلسة علاج طبيعي وتأهيل منزلي مع نخبة من أفضل الأخصائيين المعتمدين في مصر
               </p>
             </div>
-            <div id="patient-physio-count-badge" style="background:#e0f2fe; color:#0369a1; font-weight:700; padding:6px 14px; border-radius:var(--radius); font-size:0.85rem;">
+            <div id="patient-physio-count-badge" style="background:#e6f4ec; color:#016135; font-weight:700; padding:6px 14px; border-radius:var(--radius); font-size:0.85rem;">
               0 أخصائي متاح
             </div>
           </div>
@@ -632,19 +631,19 @@
     </div>
 
     <!-- Physio Info Card in Modal -->
-    <div id="modal-physio-badge" style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:var(--radius-lg); padding:12px 16px; margin-bottom:18px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+    <div id="modal-physio-badge" style="background:#f0f8f3; border:1px solid #c9e8d7; border-radius:var(--radius-lg); padding:12px 16px; margin-bottom:18px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
       <div style="display:flex; align-items:center; gap:12px;">
-        <div id="modal-physio-avatar" style="width:44px; height:44px; border-radius:50%; background:#0284c7; color:white; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:1.2rem; flex-shrink:0;">
+        <div id="modal-physio-avatar" style="width:44px; height:44px; border-radius:50%; background:#027441; color:white; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:1.2rem; flex-shrink:0;">
           🩺
         </div>
         <div>
-          <div id="modal-physio-name" style="font-weight:700; color:#0369a1; font-size:1rem;">د. ...</div>
-          <div id="modal-physio-spec" style="font-size:0.8rem; color:#0284c7;">العلاج الطبيعي والتأهيل</div>
+          <div id="modal-physio-name" style="font-weight:700; color:#016135; font-size:1rem;">د. ...</div>
+          <div id="modal-physio-spec" style="font-size:0.8rem; color:#027441;">العلاج الطبيعي والتأهيل</div>
         </div>
       </div>
       <div style="text-align:left;">
-        <span style="font-size:0.75rem; color:#0284c7; display:block;">سعر الجلسة</span>
-        <strong id="modal-physio-price" style="font-size:1.1rem; color:#0369a1;">200 ج.م</strong>
+        <span style="font-size:0.75rem; color:#027441; display:block;">سعر الجلسة</span>
+        <strong id="modal-physio-price" style="font-size:1.1rem; color:#016135;">200 ج.م</strong>
       </div>
     </div>
 
@@ -819,7 +818,7 @@
           rewContainer.innerHTML = summary.rewards.map(r => {
             const canAfford = pts >= r.points_cost;
             return `
-              <div style="background:#f8fafc; border:1px solid ${canAfford ? '#bfdbfe' : '#e2e8f0'}; border-radius:var(--radius); padding:16px; display:flex; flex-direction:column; justify-content:space-between;">
+              <div style="background:#f8fafc; border:1px solid ${canAfford ? '#c4e6d0' : '#e2e8f0'}; border-radius:var(--radius); padding:16px; display:flex; flex-direction:column; justify-content:space-between;">
                 <div>
                   <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px;">
                     <div style="font-weight:700; color:var(--gray-900); font-size:0.95rem;">${escapeHtml(r.title)}</div>
@@ -848,7 +847,7 @@
           const typeNames = {
             earned: '<span style="color:#059669; font-weight:700;">اكتساب (زيارة)</span>',
             redeemed: '<span style="color:#dc2626; font-weight:700;">خصم (استبدال)</span>',
-            admin_adjustment: '<span style="color:#2563eb; font-weight:700;">تعديل إداري</span>',
+            admin_adjustment: '<span style="color:#027441; font-weight:700;">تعديل إداري</span>',
             reward_claim: '<span style="color:#d97706; font-weight:700;">استبدال مكافأة</span>'
           };
 
@@ -925,7 +924,7 @@
       return;
     }
 
-    if (statusEl) { statusEl.textContent = 'جاري التحقق...'; statusEl.style.color = '#2563eb'; }
+    if (statusEl) { statusEl.textContent = 'جاري التحقق...'; statusEl.style.color = '#027441'; }
 
     const res = await DB.applyReferralCode(currentProfile.id, code);
     if (res.success) {
@@ -1056,7 +1055,7 @@
           if (sd && sd.requested && Array.isArray(sd.items) && sd.items.length > 0) {
             const itemsSummary = sd.items.map(it => `${it.name} (×${it.quantity})`).join(', ');
             suppliesHtml = `
-              <div style="font-size:0.72rem; color:#1e40af; background:#eff6ff; padding:2px 6px; border-radius:4px; margin-top:3px; border:1px solid #bfdbfe;" title="${escapeHtml(itemsSummary)}">
+              <div style="font-size:0.72rem; color:#016135; background:#eff7f1; padding:2px 6px; border-radius:4px; margin-top:3px; border:1px solid #c4e6d0;" title="${escapeHtml(itemsSummary)}">
                 🩺 مستلزمات: ${escapeHtml(itemsSummary)} (${sd.total_price || b.supplies_cost || 0} ج.م)
               </div>
             `;
@@ -1065,14 +1064,14 @@
 
         let codeHint = '';
         if (b.status === 'accepted') {
-          codeHint = '<div style="font-size:0.75rem; color:#1e40af; font-weight:700; margin-top:4px;">🔑 كود تأكيد الوصول بالأعلى</div>';
+          codeHint = '<div style="font-size:0.75rem; color:#016135; font-weight:700; margin-top:4px;">🔑 كود تأكيد الوصول بالأعلى</div>';
         } else if (b.status === 'in_progress') {
-          codeHint = '<div style="font-size:0.75rem; color:#4338ca; font-weight:700; margin-top:4px;">🔑 كود تأكيد الانتهاء بالأعلى</div>';
+          codeHint = '<div style="font-size:0.75rem; color:#027441; font-weight:700; margin-top:4px;">🔑 كود تأكيد الانتهاء بالأعلى</div>';
         }
 
         const isPhysio = Boolean(b.is_physio || b.physio_id || b.provider_type === 'physiotherapist');
         const providerBadge = isPhysio
-          ? `<span style="display:inline-block; font-size:0.7rem; background:#e0f2fe; color:#0369a1; padding:1px 6px; border-radius:4px; font-weight:700; margin-bottom:3px;">🩺 أخصائي علاج طبيعي</span>`
+          ? `<span style="display:inline-block; font-size:0.7rem; background:#e6f4ec; color:#016135; padding:1px 6px; border-radius:4px; font-weight:700; margin-bottom:3px;">🩺 أخصائي علاج طبيعي</span>`
           : `<span style="display:inline-block; font-size:0.7rem; background:#ecfdf5; color:#047857; padding:1px 6px; border-radius:4px; font-weight:700; margin-bottom:3px;">👩‍⚕️ تمريض</span>`;
 
         return `
@@ -1481,9 +1480,9 @@
       const hint = isStart
         ? 'أعطِ هذا الكود للممرض عند وصوله إلى منزلك لتأكيد الحضور وبدء الزيارة التمريضية.'
         : 'أعطِ هذا الكود للممرض بعد انتهاء تقديم الخدمة لتأكيد إتمام الزيارة بنجاح.';
-      const bg = isStart ? '#eff6ff' : '#f5f3ff';
-      const border = isStart ? '#bfdbfe' : '#ddd6fe';
-      const headerColor = isStart ? '#1e40af' : '#4338ca';
+      const bg = isStart ? '#eff7f1' : '#f5f3ff';
+      const border = isStart ? '#c4e6d0' : '#c4e6d0';
+      const headerColor = isStart ? '#016135' : '#027441';
       const badgeText = isStart ? 'بانتظار وصول الممرض' : 'الزيارة جارية الآن';
       const nurseName = escapeHtml(b.nurse?.full_name || 'ممرض معتمد');
       const serviceName = escapeHtml(b.service_name || 'زيارة تمريضية');
@@ -1796,9 +1795,9 @@
         return `
           <div class="notif-item" data-id="${n.id}" data-booking="${bookingId || ''}"
                style="padding:12px 16px; border-bottom:1px solid var(--gray-100); cursor:pointer;
-                      background:${isUnread ? '#f0f9ff' : 'white'};
+                      background:${isUnread ? '#f0f8f3' : 'white'};
                       transition:background 0.2s;"
-               onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='${isUnread ? '#f0f9ff' : 'white'}'">
+               onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='${isUnread ? '#f0f8f3' : 'white'}'">
             <div style="display:flex; gap:10px; align-items:flex-start;">
               <span style="font-size:1.2rem; flex-shrink:0;">${icon}</span>
               <div style="flex:1; min-width:0;">
@@ -1806,7 +1805,7 @@
                 <div style="font-size:0.8rem; color:var(--gray-600); margin-top:2px; word-break:break-word;">${escapeHtml(n.message)}</div>
                 <div style="font-size:0.72rem; color:var(--gray-400); margin-top:4px;">${timeStr}</div>
               </div>
-              ${isUnread ? '<span style="width:8px; height:8px; border-radius:50%; background:#3b82f6; flex-shrink:0; margin-top:4px;"></span>' : ''}
+              ${isUnread ? '<span style="width:8px; height:8px; border-radius:50%; background:#02944e; flex-shrink:0; margin-top:4px;"></span>' : ''}
             </div>
           </div>
         `;
@@ -1986,7 +1985,7 @@
           ${tickets.map(t => {
             const statusMap = {
               open: { label: 'جديدة / قيد المراجعة', bg: '#fef3c7', color: '#92400e' },
-              in_progress: { label: 'جارِ العمل عليها', bg: '#dbeafe', color: '#1e40af' },
+              in_progress: { label: 'جارِ العمل عليها', bg: '#e3f3e8', color: '#016135' },
               resolved: { label: 'تم الحل بنجاح', bg: '#d1fae5', color: '#065f46' },
               closed: { label: 'مغلقة', bg: '#f3f4f6', color: '#374151' }
             };
@@ -2026,9 +2025,9 @@
                 </p>
 
                 ${t.admin_reply ? `
-                  <div style="background:#eff6ff; border-right:4px solid #3b82f6; padding:12px 14px; border-radius:var(--radius-sm); margin-top:10px;">
-                    <div style="font-weight:700; color:#1d4ed8; font-size:0.82rem; margin-bottom:4px;">رد إدارة رعايه:</div>
-                    <p style="font-size:0.84rem; color:#1e3a8a; margin:0; line-height:1.4;">${escapeHtml(t.admin_reply)}</p>
+                  <div style="background:#eff7f1; border-right:4px solid #02944e; padding:12px 14px; border-radius:var(--radius-sm); margin-top:10px;">
+                    <div style="font-weight:700; color:#016135; font-size:0.82rem; margin-bottom:4px;">رد إدارة رعايه:</div>
+                    <p style="font-size:0.84rem; color:#016135; margin:0; line-height:1.4;">${escapeHtml(t.admin_reply)}</p>
                   </div>
                 ` : `
                   <div style="font-size:0.78rem; color:var(--gray-400); font-style:italic;">
@@ -2227,8 +2226,8 @@
       const priceFormatted = window.EgyptLocations ? window.EgyptLocations.formatPrice(price) : `${price} ج.م`;
       const bio = escapeHtml(p.bio || p.qualifications || 'أخصائي علاج طبيعي مرخص ومعتمد من وزارة الصحة لتقديم الرعاية المنزلية.');
       const avatarHtml = p.avatar_url
-        ? `<img src="${escapeHtml(p.avatar_url)}" alt="${escapedName}" style="width:56px; height:56px; border-radius:50%; object-fit:cover; border:2px solid #e0f2fe;">`
-        : `<div style="width:56px; height:56px; border-radius:50%; background:linear-gradient(135deg, #0284c7, #0369a1); color:white; display:flex; align-items:center; justify-content:center; font-size:1.5rem; font-weight:700; flex-shrink:0;">🩺</div>`;
+        ? `<img src="${escapeHtml(p.avatar_url)}" alt="${escapedName}" style="width:56px; height:56px; border-radius:50%; object-fit:cover; border:2px solid #e6f4ec;">`
+        : `<div style="width:56px; height:56px; border-radius:50%; background:linear-gradient(135deg, #027441, #016135); color:white; display:flex; align-items:center; justify-content:center; font-size:1.5rem; font-weight:700; flex-shrink:0;">🩺</div>`;
 
       return `
         <div class="card physio-card" style="background:white; border-radius:var(--radius-lg); padding:22px; box-shadow:var(--shadow); display:flex; flex-direction:column; justify-content:space-between; border:1px solid var(--gray-200); transition:transform 0.2s, box-shadow 0.2s;">
@@ -2240,7 +2239,7 @@
                   <h4 style="margin:0; font-size:1.05rem; font-weight:800; color:var(--gray-900);">${escapedName}</h4>
                   <span style="font-size:0.7rem; background:#dcfce7; color:#15803d; padding:1px 6px; border-radius:4px; font-weight:700;">✓ معتمد</span>
                 </div>
-                <div style="font-size:0.82rem; color:#0284c7; font-weight:600; margin-top:3px;">${spec}</div>
+                <div style="font-size:0.82rem; color:#027441; font-weight:600; margin-top:3px;">${spec}</div>
                 <div style="font-size:0.78rem; color:var(--gray-500); margin-top:2px; display:flex; align-items:center; gap:4px;">
                   <span>📍 ${locationStr}</span>
                   ${expYears > 0 ? `<span>• ⏱ ${expYears} سنوات خبرة</span>` : ''}
@@ -2256,7 +2255,7 @@
           <div style="border-top:1px solid var(--gray-100); padding-top:14px; margin-top:auto;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
               <span style="font-size:0.8rem; color:var(--gray-500);">سعر الجلسة:</span>
-              <strong style="font-size:1.15rem; color:#0369a1;">${priceFormatted}</strong>
+              <strong style="font-size:1.15rem; color:#016135;">${priceFormatted}</strong>
             </div>
             <button type="button" class="btn btn-primary w-full book-physio-btn"
               data-id="${escapeHtml(p.id)}"
