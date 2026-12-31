@@ -62,7 +62,10 @@
 .gov-chip.is-unassigned { border-style: dashed; color: var(--muted); }
 .gov-chip.is-unassigned.active { background: var(--muted); border-color: var(--muted); color: #fff; }
 
-.gov-kpis { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.gov-kpis { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); }
+.gov-kpis .crm-card { padding: 12px 12px; }
+.gov-kpis .crm-kpi-value { font-size: 24px; }
+.gov-kpis .crm-kpi-label { font-size: 12px; line-height: 1.35; }
 
 /* --- Selected governorate header --------------------------------------- */
 .gov-head {
