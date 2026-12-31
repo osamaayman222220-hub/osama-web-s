@@ -83,7 +83,7 @@
     // لأن تعديل قالب إيميل التأكيد مش متاح على الباقة المجانية بالمرسل الافتراضي.
     // لازم يتطابق مع إعداد mailer_autoconfirm في Supabase (لازم يكون false).
     auth: {
-      emailCodeConfirmation: false
+      emailCodeConfirmation: true
     }
   };
 
