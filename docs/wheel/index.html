@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>رعاية | العب واكسب خصمك</title>
+<meta name="claude:search" content="صفحة عربية تفاعلية لمنصة رعاية للتمريض والعلاج الطبيعي المنزلي: المريض يجاوب أسئلة ويلف عجلة حظ لكود خصم، ومقدم الخدمة يعمل كارت تأسيس باسمه. تصميم أخضر وأصفر.">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;900&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:#075a2d;color:#fff;font-family:Cairo,sans-serif;text-align:center}
+main{max-width:440px;margin:auto;padding:24px 16px}
+h1{font-size:2.4rem;margin:0;color:#ffd60a}
+.card{background:#fff;color:#0b3d22;border-radius:22px;padding:20px;margin-top:16px}
+button,a.btn{display:block;width:100%;font:900 1.05rem Cairo,sans-serif;border:2px solid #0d7a3e;background:#fff;color:#0d7a3e;border-radius:40px;padding:11px;margin-top:10px;cursor:pointer;text-decoration:none}
+button.main,a.btn{background:#ffd60a;border-color:#ffd60a;color:#075a2d}
+button.ok{background:#0d7a3e;color:#fff}button.no{background:#c62828;border-color:#c62828;color:#fff}
+button:disabled{cursor:default}
+.wrap{position:relative;width:min(300px,100%);margin:18px auto}
+.wrap::before{content:"▼";position:absolute;top:-20px;left:0;right:0;color:#c62828;font-size:2rem;z-index:1;line-height:1}
+#wheel{width:100%;aspect-ratio:1;border-radius:50%;border:8px solid #ffd60a;transition:transform 4.5s cubic-bezier(.15,.8,.15,1)}
+input{width:100%;font:600 1.05rem Cairo,sans-serif;text-align:center;padding:10px;border:2px solid #0d7a3e;border-radius:40px}
+.pass{background:linear-gradient(150deg,#0d7a3e,#04381c);border:4px solid #ffd60a;border-radius:18px;color:#fff;padding:18px;margin-bottom:12px}
+.pass h2{color:#ffd60a;margin:6px 0;overflow-wrap:anywhere}
+.win .cap{font-size:.95rem;color:#cdebd6;font-weight:600}
+.win .pct{font:900 3.6rem Cairo,sans-serif;color:#ffd60a;line-height:1;margin:2px 0 4px}
+.win .ded{display:inline-block;background:#ffd60a;color:#075a2d;border-radius:40px;padding:2px 16px;font-weight:900;margin-top:8px}
+.lose{background:#fff;color:#0b3d22;border:4px solid #ffd60a;border-radius:18px;padding:18px;margin-bottom:12px}
+.lose h2{color:#0b3d22;margin:4px 0 8px}
+.err{color:#c62828;font-weight:900;min-height:1.2em;margin-top:8px;font-size:.95rem}
+.code{font:900 1.4rem monospace;border:3px dashed #0d7a3e;border-radius:14px;padding:10px;margin:10px 0;user-select:all;direction:ltr}
+.pulse{animation:p 1s infinite}@keyframes p{50%{transform:scale(1.06)}}
+.ring{width:150px;height:150px;margin:10px auto;border-radius:50%;display:flex;flex-direction:column;justify-content:center;position:relative;font-weight:900}
+.ring::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#ffd60a,#0d7a3e,#ffd60a);animation:s 2s linear infinite;-webkit-mask:radial-gradient(transparent 62px,#000 63px);mask:radial-gradient(transparent 62px,#000 63px)}
+@keyframes s{to{transform:rotate(360deg)}}
+.ring b{font-size:3.4rem;line-height:1;color:#c62828}
+</style></head><body><main>
+<h1>رعاية</h1><div id="sub">تمريض وعلاج طبيعي لحد البيت</div>
+<div class="card" id="box"></div>
+</main>
+<script>
+/* ═════════ راجع السطرين دول قبل النشر ═════════
+   LINK = صفحة التسجيل في منصة رعاية (الكود بيتبعت معاها في اللينك)
+   SUPA_* = مشروع Supabase بتاع رعاية — المفتاح ده عام ومكانه الطبيعي في الصفحة،
+            والحماية في الداتابيز نفسها (الجداول مقفولة، والكود بيدخل من الدوال بس).
+   ═══════════════════════════════════════════════ */
+const LINK = 'https://osamaayman222220-hub.github.io/osama-web-s/docs/pages/register.html';
+const SUPA_URL = 'https://tfolrgauojmbeofartaq.supabase.co';
+const SUPA_KEY = 'sb_publishable_kZ_9fmxv6HTpNg9Ual_LWA_WG_tJNeF';
+
+const Q=[
+['مين اللي محتاج رعايتك؟',['ماما','بابا','جدو أو تيتة','أنا']],
+['عنده مرض مزمن؟',['ضغط','سكر','الاتنين','لأ أو مش حابب أقول']],
+['محتاج إيه بالظبط؟',['حقن أو محاليل','غيار على جرح','متابعة بعد عملية','علاج طبيعي']],
+['إيه أصعب حاجة وقت التعب؟',['المشوار للمستشفى','الانتظار الطويل','مش عارف أتصرف','التعب بالليل']],
+['آخر مرة قلت لماما «ربنا يخليكي ليا» إمتى؟',['النهارده ❤️','من كام يوم','من زمان أوي','هقولها دلوقتي']]];
+
+const COL={p10:'#0d7a3e',p15:'#f4b400',p30:'#1faa59',p40:'#c62828',none:'#075a2d'};
+const TXT={p15:'#075a2d'};
+const PHONE_KEY='reaya-wheel-phone-v1';
+
+const box=document.getElementById('box'),sub=document.getElementById('sub');
+let PRIZES=[],OPEN=true,REASON='',PHONE=null,n=0;
+
+const ar=s=>String(s).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const getPhone=()=>{try{return localStorage.getItem(PHONE_KEY)}catch(e){return null}};
+const setPhone=v=>{try{v?localStorage.setItem(PHONE_KEY,v):localStorage.removeItem(PHONE_KEY)}catch(e){}};
+function normPhone(v){const d=String(v||'').replace(/[^0-9]/g,'').slice(-10);return /^1[0125][0-9]{8}$/.test(d)?d:null}
+
+async function rpc(fn,args){
+  const res=await fetch(SUPA_URL+'/rest/v1/rpc/'+fn,{
+    method:'POST',
+    headers:{'Content-Type':'application/json','apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY},
+    body:JSON.stringify(args||{})
+  });
+  if(!res.ok) throw new Error(fn+' '+res.status);
+  return res.json();
+}
+
+/* ── أول ما الصفحة تفتح: حالة الحملة + شرايح العجلة، وبعدين نشوف صاحب الرقم ده لف قبل كده ولا لأ ── */
+async function boot(){
+  try{
+    const st=await rpc('wheel_status');
+    PRIZES=(st&&st.prizes)||[];OPEN=!!(st&&st.open);REASON=(st&&st.reason)||'';
+  }catch(e){return offline()}
+  if(!PRIZES.length) return offline();
+  if(!OPEN) sub.textContent=(!REASON||REASON==='sold_out')?'الحملة قفلت — أول ٥٠ كود اتصرفوا':'الحملة مقفولة دلوقتي — هنعلن لما ترجع تاني';
+  PHONE=getPhone();
+  if(PHONE){
+    try{
+      const r=await rpc('wheel_lookup',{p_phone:PHONE});
+      if(r&&(r.result==='win'||r.result==='lose')) return showResult(r);
+      if(r&&r.result==='invalid_phone'){PHONE=null;setPhone('')}
+    }catch(e){return offline()}
+  }
+  if(!OPEN) return closed();
+  start();
+}
+
+function choices(title,list,done){
+ box.innerHTML=`<h2>${title}</h2>`;
+ list.forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>done(t);box.append(b)})}
+
+function start(){
+ const P1='مريض أو حد من أهله',P2='ممرض أو أخصائي علاج طبيعي';
+ choices('إنت مين؟',[P1,P2],r=>{
+  if(r===P1){sub.textContent='عشان اللي بتحبهم.. جاوب ولف العجلة';OPEN?ask():closed()}
+  else{sub.textContent='إيدك بتطمّن بيوت.. خليها تكسب كمان';pro()}})}
+
+function ask(){
+ const [q,o]=Q[n];box.innerHTML=`<b>سؤال ${n+1} من ${Q.length}</b><h2>${q}</h2>`;
+ o.forEach(t=>{const b=document.createElement('button');b.textContent=t;box.append(b);
+  b.onclick=()=>{box.querySelectorAll('button').forEach(x=>x.disabled=true);b.className='ok';
+   setTimeout(()=>{++n<Q.length?ask():phoneStep()},500)}})}
+
+/* ── رقم الموبايل: مفتاح الكود، وواحد لكل رقم ── */
+function phoneStep(){
+ box.innerHTML=`<h2>رقم موبايلك إيه؟</h2><p>عشان نحفظ الكود باسمك ونبعتهولك</p>
+ <input id="ph" type="tel" dir="ltr" inputmode="numeric" autocomplete="tel" maxlength="16" placeholder="01xxxxxxxxx">
+ <div class="err" id="pherr"></div><button class="main" id="phgo">يلا نلف العجلة</button>`;
+ const go=()=>{
+   const v=normPhone(document.getElementById('ph').value);
+   if(!v){document.getElementById('pherr').textContent='اكتب رقم موبايل مصري صح';return}
+   PHONE=v;setPhone(v);wheel();
+ };
+ document.getElementById('phgo').onclick=go;
+ document.getElementById('ph').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+}
+
+/* ── العجلة: الشكل من شرايح الداتابيز، والنتيجة بتيجي من السيرفر ── */
+function wheel(){
+ const total=PRIZES.reduce((s,p)=>s+Number(p.weight||0),0)||100;
+ let a=0;
+ const stops=PRIZES.map(p=>{const span=Number(p.weight||0)/total*100;const s=`${COL[p.tier]||'#0d7a3e'} ${a*3.6}deg ${(a+span)*3.6}deg`;a+=span;return s});
+ box.innerHTML=`<h2>اللي بتحبهم يستاهلوا الراحة ❤️</h2><div class="wrap"><div id="wheel"></div></div><button class="main" id="go">لف العجلة</button><div class="err" id="werr"></div>`;
+ const w=document.getElementById('wheel');
+ w.style.background=`conic-gradient(${stops})`;w.style.position='relative';
+ let m=0;
+ PRIZES.forEach(p=>{const span=Number(p.weight||0)/total*100;const d=(m+span/2)*3.6;m+=span;
+  const l=document.createElement('span');l.textContent=p.label;
+  l.style.cssText=`position:absolute;left:50%;top:50%;color:${TXT[p.tier]||'#fff'};font-weight:900;font-size:${String(p.label).length>4?'0.8rem':'1.2rem'};white-space:nowrap;transform:translate(-50%,-50%) rotate(${d}deg) translateY(-100px) rotate(${-d}deg)`;
+  w.append(l)});
+ document.getElementById('go').onclick=async e=>{
+  const btn=e.target;btn.disabled=true;btn.textContent='بنجهز الكود…';
+  let r;
+  try{r=await rpc('wheel_claim',{p_phone:PHONE})}
+  catch(err){document.getElementById('werr').textContent='مش قادرين نوصل للسيرفر، جرب تاني';btn.disabled=false;btn.textContent='لف العجلة';return}
+  if(r.result==='closed'){REASON=r.reason||REASON;return closed()}
+  if(r.result==='invalid_phone'){PHONE=null;setPhone('');return phoneStep()}
+  const i=PRIZES.findIndex(p=>p.tier===r.tier);
+  let acc=0,center=0;
+  PRIZES.forEach((p,k)=>{const span=Number(p.weight||0)/total*100;if(k===i)center=acc+span/2;acc+=span});
+  w.style.transform=`rotate(${360*6-center*3.6}deg)`;
+  setTimeout(()=>showResult(r),5000);
+ };
+}
+
+/* ── الكارت ── */
+function showResult(r){
+ if(r.result==='lose'){
+  box.innerHTML=`<div class="lose"><h2>حظ أوفر المرة الجاية</h2>
+   <p>مافيش كود المرة دي، بس رعاية مستنياك.<br>سجّل واطلب تمريض أو علاج طبيعي لحد باب البيت.</p></div>
+   <a class="btn" href="${LINK}">سجّل في رعاية</a>`;
+  return;
+ }
+ box.innerHTML=`<div class="pass win">
+   <div class="cap">مبروك! كسبت خصم على أول طلب</div>
+   <div class="pct">${Number(r.discount)}%</div>
+   ${r.dedication?`<div class="ded">${r.dedication} ❤️</div>`:''}
+  </div>
+  <div class="code">${r.code}</div>
+  <p><b>الكود دا ليك، ومش بيضيع</b><br>لو ماستخدمتوش دلوقتي، بيفضل محفوظ على حسابك وبيتطبق لوحده على أول طلب${r.cap?`<br>بحد أقصى ${ar(Math.round(Number(r.cap)))} جنيه`:''}</p>
+  <a class="btn pulse" href="${LINK}?promo=${encodeURIComponent(r.code)}">سجّل وفعّل الكود</a>`;
+}
+
+/* ── الشاشة المقفولة: كلام مختلف لو الأدمن قفلها، وكلام "خلصت" لو الـ50 اتصرفوا ── */
+function closed(){
+ const sold=!REASON||REASON==='sold_out';
+ if(sold){
+  sub.textContent='الحملة قفلت — أول ٥٠ كود اتصرفوا';
+  box.innerHTML=`<h2>الحملة قفلت 🎉</h2>
+   <p>أول ٥٠ كود اتصرفوا كلهم.<br>شكرًا لكل اللي لف معانا.</p>
+   <p>ولو لسه معندكش كود، تقدر تسجل عادي وتطلب رعاية لحد باب البيت.</p>
+   <a class="btn" href="${LINK}">سجّل في رعاية</a>
+   <button id="provbtn">أنا ممرض أو أخصائي علاج طبيعي</button>`;
+ }else{
+  sub.textContent='الحملة مقفولة دلوقتي — هنعلن لما ترجع تاني';
+  box.innerHTML=`<h2>الحملة مقفولة دلوقتي</h2>
+   <p>بنحضّر الدفعة الجاية من الأكواد.<br>هنعلن هنا أول ما ترجع تاني.</p>
+   <p>وتقدر تسجل عادي وتطلب رعاية لحد باب البيت في أي وقت.</p>
+   <a class="btn" href="${LINK}">سجّل في رعاية</a>
+   <button id="provbtn">أنا ممرض أو أخصائي علاج طبيعي</button>`;
+ }
+ document.getElementById('provbtn').onclick=()=>{sub.textContent='إيدك بتطمّن بيوت.. خليها تكسب كمان';pro()};
+}
+
+function offline(){
+ box.innerHTML=`<h2>الحملة لسه بتتجهز</h2><p>مش قادرين نوصل بالسيرفر دلوقتي.</p>
+  <button class="main" onclick="location.reload()">حدّث الصفحة</button>`;
+}
+
+/* ── مسار مقدم الخدمة (زي ما هو) ── */
+function pro(){
+ choices('تخصصك إيه؟',['تمريض','علاج طبيعي'],job=>
+  choices('إنت في أنهي محافظة؟',['البحيرة','الدقهلية','بني سويف','الفيوم','الغربية'],city=>
+   choices('متاح إمتى أكتر؟',['الصبح','بالليل','أي وقت'],time=>{
+    box.innerHTML='<h2>اكتب اسمك على الكارت</h2><input id="nm" maxlength="30" placeholder="اسمك"><button class="main" id="mk">اعمل الكارت</button>';
+    document.getElementById('mk').onclick=()=>{const v=document.getElementById('nm').value.trim();if(v)card(v,job,city,time)}})))}
+
+function card(name,job,city,time){
+ const reg=LINK+'?type='+(job==='تمريض'?'nurse':'physiotherapist');
+ box.innerHTML=`<div class="pass"><div>من أوائل رعاية ⭐</div><h2 id="who"></h2><div>${job} · ${city} · ${time}</div></div><h2>🔥 أول ٥٠ مسجل: أول شهر من غير أي عمولة</h2><div class="ring"><span>أول</span><b id="num">0</b><span>مسجل</span></div><p><b>اللي يتوثّق بدري يبدأ يستقبل طلبات بدري.. سجّل دلوقتي</b></p><p style="border:2px dashed #0d7a3e;border-radius:14px;padding:10px"><b>خد سكرين شوت للكارت، وارفعه مع أوراقك وقت التسجيل في المنصة، والحساب بيتفعّل بعد المراجعة.</b></p><a class="btn pulse" href="${reg}">سجّل ووثّق حسابك</a>`;
+ document.getElementById('who').textContent=name;
+ let d=0;const el=document.getElementById('num'),t=setInterval(()=>{el.textContent=++d;if(d>=50)clearInterval(t)},40)}
+
+boot();
+</script></body></html>

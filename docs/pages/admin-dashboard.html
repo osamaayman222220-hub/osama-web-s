@@ -63,6 +63,17 @@
     .admin-modal-backdrop { display:none; position:fixed; inset:0; background:rgba(15,23,42,.5); z-index:300; align-items:center; justify-content:center; padding:16px; }
     .admin-modal-backdrop.open { display:flex; }
     .admin-modal-card { background:#fff; border-radius:16px; width:100%; max-width:520px; padding:24px; max-height:90vh; overflow:auto; }
+    /* ===== حملة عجلة الحظ (فتح/قفل) ===== */
+    .wheel-switch { position:relative; display:inline-block; width:52px; height:28px; flex-shrink:0; }
+    .wheel-switch input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; z-index:2; }
+    .wheel-switch > span { position:absolute; inset:0; border-radius:999px; background:#cbd5e1; transition:background .2s; }
+    .wheel-switch > span::after { content:''; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(15,23,42,.3); transition:transform .2s; }
+    .wheel-switch input:checked + span { background:var(--success); }
+    .wheel-switch input:checked + span::after { transform:translateX(24px); }
+    .wheel-switch input:disabled { cursor:wait; }
+    .wheel-progress { height:8px; border-radius:999px; background:var(--gray-100); overflow:hidden; }
+    .wheel-progress > div { height:100%; border-radius:999px; background:var(--primary); transition:width .3s; }
+
   </style>
 </head>
 <body>
@@ -1115,6 +1126,22 @@
 
         <!-- Tab 3: Coupons (أكواد الخصم) -->
         <div id="mkt-coupons" class="mkt-tab-content" style="display:none;">
+          <!-- حملة عجلة الحظ: مفتاح فتح وقفل الحملة (wheel_settings) -->
+          <div class="table-container" style="margin-bottom:20px;">
+            <div class="table-header">
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <h3 style="margin:0;">🎡 حملة عجلة الحظ (أكواد الخمسين)</h3>
+                <span id="wheel-state-badge" class="badge badge-gray">⏳ جاري التحميل…</span>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="loadWheelCampaign()">🔄 تحديث</button>
+              </div>
+            </div>
+            <div id="wheel-card-body" style="padding:18px 24px;">
+              <p style="margin:0; color:var(--gray-500); font-size:0.9rem;">⏳ جاري تحميل حالة الحملة…</p>
+            </div>
+          </div>
+
           <div class="table-container">
             <div class="table-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
               <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
@@ -7344,6 +7371,213 @@ const url = doc?.signedUrl || null;
   let cachedCoupons = [];
   let currentCouponsFilter = 'all';
 
+  // ------------------------------------------------------------
+  // حملة عجلة الحظ: فتح وقفل الحملة من غير SQL
+  // (wheel_admin_status / wheel_admin_set_open / wheel_admin_set_window)
+  // ------------------------------------------------------------
+  let wheelCampaign = null;
+  let wheelBusy = false;
+
+  function wheelToLocalInput(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    const p = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+  }
+
+  function wheelInWindow(st) {
+    const now = Date.now();
+    if (st.opens_at && new Date(st.opens_at).getTime() > now) return false;
+    if (st.closes_at && new Date(st.closes_at).getTime() <= now) return false;
+    return true;
+  }
+
+  function wheelNote(text, color) {
+    const el = document.getElementById('wheel-card-note');
+    if (!el) return;
+    el.textContent = text || '';
+    el.style.color = color || 'var(--gray-500)';
+  }
+
+  async function loadWheelCampaign() {
+    const body = document.getElementById('wheel-card-body');
+    const badge = document.getElementById('wheel-state-badge');
+    if (!body || !badge) return;
+
+    badge.className = 'badge badge-gray';
+    badge.textContent = '⏳ جاري التحميل…';
+
+    try {
+      const sb = window.getSupabase();
+      if (!sb) throw new Error('تعذّر الاتصال بقاعدة البيانات.');
+      const { data, error } = await sb.rpc('wheel_admin_status');
+      if (error) throw error;
+      if (!data || data.ok !== true) {
+        if (data && data.reason === 'forbidden') throw new Error('الحساب ده مش أدمن.');
+        throw new Error('رد غير متوقع من السيرفر.');
+      }
+      wheelCampaign = data;
+      renderWheelCampaign(data);
+    } catch (err) {
+      const msg = String((err && err.message) || err);
+      const notInstalled = /wheel_admin|schema cache|does not exist|PGRST202|Could not find/i.test(msg);
+      badge.className = 'badge badge-error';
+      badge.textContent = '⚠️ الحملة مش متظبطة';
+      body.innerHTML = notInstalled
+        ? `<div style="background:#fffbeb; border:1px solid #fef3c7; border-radius:10px; padding:14px 16px; color:#92400e; font-size:0.85rem; line-height:1.8;">
+             جدول ودوال حملة العجلة لسه مش متظبطين في الداتابيز.<br>
+             شغّل ملف <code>wheel-migration-15dd809c.sql</code> في Supabase → SQL Editor، وبعدها اضغط «تحديث».
+           </div>`
+        : `<div style="color:var(--error); font-size:0.85rem;">فشل تحميل حالة الحملة: ${escapeHtml(msg)}</div>`;
+    }
+  }
+
+  function renderWheelCampaign(st) {
+    const body = document.getElementById('wheel-card-body');
+    const badge = document.getElementById('wheel-state-badge');
+    if (!body || !badge) return;
+
+    const total = Number(st.total || 0);
+    const claimed = Number(st.claimed || 0);
+    const remaining = Math.max(total - claimed, 0);
+    const pct = total ? Math.min(100, Math.round(claimed / total * 100)) : 0;
+    const soldOut = !!st.sold_out;
+    const inWindow = wheelInWindow(st);
+
+    let state = 'شغالة', cls = 'badge-success', icon = '🟢';
+    if (soldOut) { state = 'خلصت الـ50 كود'; cls = 'badge-gray'; icon = '🏁'; }
+    else if (!st.is_open) { state = 'مقفولة'; cls = 'badge-error'; icon = '⛔'; }
+    else if (!inWindow) { state = 'مستنية الميعاد'; cls = 'badge-warning'; icon = '🕒'; }
+    badge.className = 'badge ' + cls;
+    badge.textContent = icon + ' ' + state;
+
+    body.innerHTML = `
+      <div style="display:flex; flex-wrap:wrap; gap:28px; align-items:flex-start;">
+        <div style="flex:1 1 260px; min-width:240px;">
+          <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
+            <label class="wheel-switch" title="فتح أو قفل الحملة">
+              <input type="checkbox" id="wheel-switch" ${st.is_open ? 'checked' : ''} onchange="toggleWheelCampaign(this.checked)">
+              <span></span>
+            </label>
+            <div>
+              <div style="font-weight:700; color:var(--gray-900); font-size:0.9rem;">${st.is_open ? 'الحملة مفتوحة' : 'الحملة مقفولة'}</div>
+              <div style="font-size:0.78rem; color:var(--gray-500);">${st.is_open ? 'الزوار يقدروا يلفوا العجلة' : 'الصفحة بتوريهم إن الحملة قفلت'}</div>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:6px;">
+            <span style="font-size:0.82rem; color:var(--gray-600); font-weight:600;">الأكواد اللي اتصرفت</span>
+            <strong style="font-size:0.9rem; color:var(--gray-900);">${claimed} من ${total}</strong>
+          </div>
+          <div class="wheel-progress"><div style="width:${pct}%;"></div></div>
+          <div style="font-size:0.78rem; color:var(--gray-500); margin-top:6px;">
+            ${soldOut ? 'كل الأكواد خلصت — فتح الحملة تاني مش هيدي أكواد جديدة.' : 'فاضل ' + remaining + ' كود.'}
+          </div>
+        </div>
+        <div style="flex:1 1 300px; min-width:260px;">
+          <div style="font-size:0.82rem; color:var(--gray-600); font-weight:600; margin-bottom:8px;">ميعاد الحملة (اختياري)</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <div style="flex:1 1 140px;">
+              <label class="form-label" for="wheel-opens-at" style="font-size:0.75rem;">تبدأ</label>
+              <input type="datetime-local" id="wheel-opens-at" class="form-control" style="padding:8px 10px; font-size:0.85rem;" value="${wheelToLocalInput(st.opens_at)}">
+            </div>
+            <div style="flex:1 1 140px;">
+              <label class="form-label" for="wheel-closes-at" style="font-size:0.75rem;">تنتهي</label>
+              <input type="datetime-local" id="wheel-closes-at" class="form-control" style="padding:8px 10px; font-size:0.85rem;" value="${wheelToLocalInput(st.closes_at)}">
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="saveWheelWindow()">💾 حفظ المواعيد</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="clearWheelWindow()">مسح المواعيد</button>
+          </div>
+          <div id="wheel-card-note" style="font-size:0.78rem; min-height:1.1em; margin-top:8px; color:var(--gray-500);"></div>
+        </div>
+      </div>`;
+  }
+
+  async function toggleWheelCampaign(nextOpen) {
+    if (wheelBusy) {
+      if (wheelCampaign) renderWheelCampaign(wheelCampaign);
+      return;
+    }
+    wheelBusy = true;
+    try {
+      const sb = window.getSupabase();
+      if (!sb) throw new Error('تعذّر الاتصال بقاعدة البيانات.');
+      const { data, error } = await sb.rpc('wheel_admin_set_open', { p_open: !!nextOpen });
+      if (error) throw error;
+      if (!data || data.ok !== true) {
+        if (data && data.reason === 'forbidden') throw new Error('الحساب ده مش أدمن.');
+        throw new Error('مش قادرين نغيّر حالة الحملة.');
+      }
+      wheelCampaign = data;
+      renderWheelCampaign(data);
+      wheelNote(nextOpen ? 'الحملة اتفتحت ✅' : 'الحملة اتقفلت ✅', 'var(--success)');
+    } catch (err) {
+      if (wheelCampaign) renderWheelCampaign(wheelCampaign);
+      wheelNote('فشل التغيير: ' + String((err && err.message) || err), 'var(--error)');
+    } finally {
+      wheelBusy = false;
+    }
+  }
+
+  async function saveWheelWindow() {
+    if (wheelBusy) return;
+    const openEl = document.getElementById('wheel-opens-at');
+    const closeEl = document.getElementById('wheel-closes-at');
+    const opens = openEl && openEl.value ? new Date(openEl.value) : null;
+    const closes = closeEl && closeEl.value ? new Date(closeEl.value) : null;
+    if (opens && closes && closes.getTime() <= opens.getTime()) {
+      wheelNote('وقت النهاية لازم يكون بعد البداية.', 'var(--error)');
+      return;
+    }
+    wheelBusy = true;
+    try {
+      const sb = window.getSupabase();
+      if (!sb) throw new Error('تعذّر الاتصال بقاعدة البيانات.');
+      const { data, error } = await sb.rpc('wheel_admin_set_window', {
+        p_opens_at: opens ? opens.toISOString() : null,
+        p_closes_at: closes ? closes.toISOString() : null
+      });
+      if (error) throw error;
+      if (!data || data.ok !== true) {
+        if (data && data.reason === 'bad_window') throw new Error('وقت النهاية لازم يكون بعد البداية.');
+        if (data && data.reason === 'forbidden') throw new Error('الحساب ده مش أدمن.');
+        throw new Error('مش قادرين نحفظ المواعيد.');
+      }
+      wheelCampaign = data;
+      renderWheelCampaign(data);
+      wheelNote('المواعيد اتظبطت ✅', 'var(--success)');
+    } catch (err) {
+      wheelNote('فشل الحفظ: ' + String((err && err.message) || err), 'var(--error)');
+    } finally {
+      wheelBusy = false;
+    }
+  }
+
+  async function clearWheelWindow() {
+    if (wheelBusy) return;
+    const openEl = document.getElementById('wheel-opens-at');
+    const closeEl = document.getElementById('wheel-closes-at');
+    if (openEl) openEl.value = '';
+    if (closeEl) closeEl.value = '';
+    wheelBusy = true;
+    try {
+      const sb = window.getSupabase();
+      if (!sb) throw new Error('تعذّر الاتصال بقاعدة البيانات.');
+      const { data, error } = await sb.rpc('wheel_admin_set_window', { p_opens_at: null, p_closes_at: null });
+      if (error) throw error;
+      if (!data || data.ok !== true) throw new Error('مش قادرين نمسح المواعيد.');
+      wheelCampaign = data;
+      renderWheelCampaign(data);
+      wheelNote('المواعيد اتمسحت — الحملة بقت على المفتاح بس ✅', 'var(--success)');
+    } catch (err) {
+      wheelNote('فشل المسح: ' + String((err && err.message) || err), 'var(--error)');
+    } finally {
+      wheelBusy = false;
+    }
+  }
+
   function switchMarketingTab(tabId, btn) {
     document.querySelectorAll('.mkt-tab-content').forEach(el => el.style.display = 'none');
     document.querySelectorAll('#marketing-tabs .admin-tab').forEach(b => b.classList.remove('active'));
@@ -7357,7 +7591,7 @@ const url = doc?.signedUrl || null;
     }
 
     if (tabId === 'mkt-offers') loadOffers();
-    if (tabId === 'mkt-coupons') loadCoupons();
+    if (tabId === 'mkt-coupons') { loadCoupons(); loadWheelCampaign(); }
     if (tabId === 'mkt-payment-discounts') loadPaymentDiscounts();
     if (tabId === 'mkt-supplies') loadAdminMedicalSupplies();
     if (tabId === 'mkt-loyalty') loadAdminLoyalty();
