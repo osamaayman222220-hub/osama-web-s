@@ -429,14 +429,16 @@
           <div class="form-group">
             <label class="form-label" for="nurse-license">
               <span>رقم ترخيص مزاولة المهنة</span>
+              <span class="required">*</span>
             </label>
             <input
               type="text"
               id="nurse-license"
               name="nurse_license"
               class="form-control"
-              placeholder="رقم الترخيص الصادر من وزارة الصحة إن وجد"
+              placeholder="رقم الترخيص الصادر من وزارة الصحة"
             >
+            <div class="form-error" id="nurse-license-error" role="alert"></div>
           </div>
 
           <!-- Professional Documents Upload Section -->
@@ -584,14 +586,16 @@
           <div class="form-group">
             <label class="form-label" for="physio-license">
               <span id="label-physio-lic">رقم ترخيص مزاولة المهنة</span>
+              <span class="required">*</span>
             </label>
             <input
               type="text"
               id="physio-license"
               name="license_number"
               class="form-control"
-              placeholder="رقم الترخيص الصادر من وزارة الصحة إن وجد"
+              placeholder="رقم الترخيص الصادر من وزارة الصحة"
             >
+            <div class="form-error" id="physio-license-error" role="alert"></div>
           </div>
 
           <!-- Professional Documents Upload Section -->
@@ -1588,6 +1592,15 @@
           hasErrors = true;
         }
 
+        if (!physioLic || physioLic.length < 3) {
+          setFieldError(
+            document.getElementById('physio-license'),
+            document.getElementById('physio-license-error'),
+            message('يرجى إدخال رقم ترخيص مزاولة المهنة.', 'Please enter your practice license number.')
+          );
+          hasErrors = true;
+        }
+
         const physioGender = document.querySelector('input[name="physio_gender"]:checked')?.value || '';
         if (!physioGender) {
           const physioGenderErr = document.getElementById('physio-gender-error');
@@ -1626,6 +1639,15 @@
             document.getElementById('nurse-qualifications'),
             document.getElementById('nurse-qualifications-error'),
             message('يرجى كتابة المؤهلات والشهادات العلمية.', 'Please enter your qualifications.')
+          );
+          hasErrors = true;
+        }
+
+        if (!nurseLic || nurseLic.length < 3) {
+          setFieldError(
+            document.getElementById('nurse-license'),
+            document.getElementById('nurse-license-error'),
+            message('يرجى إدخال رقم ترخيص مزاولة المهنة.', 'Please enter your practice license number.')
           );
           hasErrors = true;
         }
