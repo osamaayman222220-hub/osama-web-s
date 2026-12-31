@@ -1,5 +1,5 @@
 // ============================================================
-// رعايه | REAYA - Egypt Locations & Regional Data
+// رعاية | REAYA - Egypt Locations & Regional Data
 // 27 Governorates & Administrative Centers
 // ============================================================
 

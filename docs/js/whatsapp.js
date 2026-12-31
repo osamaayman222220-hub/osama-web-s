@@ -51,7 +51,7 @@
         }
         #reaya-contact-dock .reaya-contact-toggle {
           width: 58px !important; height: 58px !important; border: 0 !important;
-          border-radius: 50% !important; background: #2878B5 !important;
+          border-radius: 50% !important; background: #027441 !important;
           color: #fff !important; display: flex !important; align-items: center;
           justify-content: center; font-size: 25px !important; cursor: pointer;
           box-shadow: 0 5px 18px rgba(0,0,0,.24);

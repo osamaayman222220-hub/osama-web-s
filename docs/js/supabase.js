@@ -1,5 +1,5 @@
 // ============================================================
-// رعايه | REAYA - Supabase Client & SDK Integration
+// رعاية | REAYA - Supabase Client & SDK Integration
 // ============================================================
 
 (function (window) {
@@ -31,7 +31,7 @@
       config.supabase.url.includes('YOUR_')
     ) {
       console.error(
-        '❌ رعايه: Supabase is not configured. Check js/config.js'
+        '❌ رعاية: Supabase is not configured. Check js/config.js'
       );
       return null;
     }
@@ -47,7 +47,7 @@
 
     if (!createClientFn) {
       console.error(
-        '❌ رعايه: Supabase SDK is not loaded.'
+        '❌ رعاية: Supabase SDK is not loaded.'
       );
       return null;
     }
@@ -68,7 +68,7 @@
       window.supabaseClient = _supabase;
 
       console.log(
-        '✅ رعايه: Supabase Client initialized successfully.'
+        '✅ رعاية: Supabase Client initialized successfully.'
       );
 
       return _supabase;
@@ -6880,7 +6880,7 @@
         ticket_number: ticketNum,
         user_id: userId,
         user_role: user_role || 'patient',
-        user_name: String(user_name || 'عميل رعايه').trim(),
+        user_name: String(user_name || 'عميل رعاية').trim(),
         user_phone: user_phone ? String(user_phone).trim() : null,
         category: category || 'complaint',
         subject: cleanSub,
@@ -7257,7 +7257,7 @@
             }
 
             const visitsCount = myBookings.length;
-            // مؤشر الجودة رعايه: 40% تقييم + 40% عدد زيارات + 20% ثبات
+            // مؤشر الجودة رعاية: 40% تقييم + 40% عدد زيارات + 20% ثبات
             const ratingPart = avgRating === null ? 0 : (avgRating / 5 * 40);
             const score = Math.round((ratingPart + (Math.min(visitsCount, 30) / 30 * 40)) * 100 / 80);
 
@@ -7455,7 +7455,7 @@
           if (daysSinceLast >= Number(daysThreshold)) {
             inactivePatients.push({
               id: p.id,
-              name: p.full_name || 'مريض رعايه',
+              name: p.full_name || 'مريض رعاية',
               phone: p.phone || '',
               email: p.email || '',
               total_bookings: myBookings.length,

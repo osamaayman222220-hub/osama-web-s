@@ -1,5 +1,5 @@
 // ============================================================
-// رعايه | REAYA - Configuration File
+// رعاية | REAYA - Configuration File
 // Egypt Configuration
 // ============================================================
 
@@ -39,7 +39,7 @@
       hoursAr: 'يومياً من 9 صباحاً حتى 10 مساءً'
     },
 
-    // إعدادات خدمة العملاء والتواصل الموحدة لمنصة رعايه
+    // إعدادات خدمة العملاء والتواصل الموحدة لمنصة رعاية
     social: {
       whatsapp: '201040371639',
       facebook: 'https://www.facebook.com/share/1CcDC3kHQy/',
@@ -58,7 +58,7 @@
     },
 
     app: {
-      name: 'رعايه',
+      name: 'رعاية',
       nameEn: 'REAYA',
       supportEmail: 'reayahomecare11@gmail.com',
       // عنوان الموقع الأساسي المستخدم في روابط استعادة كلمة المرور
@@ -107,10 +107,10 @@
     supabaseConfig.anonKey.includes('YOUR_')
   ) {
     console.error(
-      'رعايه: إعدادات Supabase غير مكتملة. راجع js/config.js'
+      'رعاية: إعدادات Supabase غير مكتملة. راجع js/config.js'
     );
   } else {
-    console.log('رعايه: تم تحميل الإعدادات بنجاح.');
+    console.log('رعاية: تم تحميل الإعدادات بنجاح.');
   }
 
 })(window);

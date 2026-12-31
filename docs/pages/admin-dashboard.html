@@ -18,9 +18,9 @@
   <link rel="stylesheet" href="../css/main.css?v=4">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="لوحة تحكم الأدمن - رعايه">
+  <meta name="description" content="لوحة تحكم الأدمن - رعاية">
   <meta name="robots" content="noindex, nofollow">
-  <title>لوحة تحكم الإدارة | رعايه</title>
+  <title>لوحة تحكم الإدارة | رعاية</title>
   <style>
     .badge-status { display:inline-block; padding:4px 10px; border-radius:var(--radius-full); font-size:0.75rem; font-weight:700; }
     .status-pending { background:#fef3c7; color:#92400e; }
@@ -1629,7 +1629,7 @@
                   <input type="checkbox" id="smart-welcome-enabled" checked style="width:18px; height:18px; accent-color:#027441;">
                   <span>🎁 عرض الترحيب للعملاء الجدد</span>
                 </label>
-                <p style="font-size:0.8rem; color:#016135; margin:6px 0 12px 26px;">خصم تلقائي لأول حجز يجريه المريض في منصة رعايه.</p>
+                <p style="font-size:0.8rem; color:#016135; margin:6px 0 12px 26px;">خصم تلقائي لأول حجز يجريه المريض في منصة رعاية.</p>
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
                   <div>
                     <label style="font-size:0.78rem; font-weight:700;">نسبة الخصم %</label>
@@ -2086,7 +2086,7 @@
 
       <div class="form-group" style="margin-bottom:14px;">
         <label class="form-label" for="atm-reply">الرد الرسمي المرسل للعميل (سيظهر في لوحته ويصله إشعار)</label>
-        <textarea id="atm-reply" class="form-control" rows="3" placeholder="اكتب رد إدارة رعايه الرسمي على الشكوى أو الاستفسار..."></textarea>
+        <textarea id="atm-reply" class="form-control" rows="3" placeholder="اكتب رد إدارة رعاية الرسمي على الشكوى أو الاستفسار..."></textarea>
       </div>
 
       <div class="form-group" style="margin-bottom:18px;">
@@ -2908,7 +2908,7 @@
     <!-- Tab 3: Contract -->
     <div id="physio-tab-contract" style="display:none;">
       <div style="background:#f0fdf4; border:1px solid #bbf7d0; padding:12px; border-radius:var(--radius); font-size:0.85rem; color:#065f46; margin-bottom:16px;">
-        📜 <strong>عقد حماية منصة رعايه:</strong> هذا العقد خاص بالأخصائي، ولا يُعرض للمرضى. فقط الإدارة يمكنها اعتماده أو رفضه.
+        📜 <strong>عقد حماية منصة رعاية:</strong> هذا العقد خاص بالأخصائي، ولا يُعرض للمرضى. فقط الإدارة يمكنها اعتماده أو رفضه.
       </div>
       <div id="physio-contract-loading" style="text-align:center; padding:24px; color:var(--gray-500);">⏳ جاري تحميل بيانات العقد...</div>
       <div id="physio-contract-content" style="display:none;">
@@ -3363,7 +3363,7 @@
     const intl = digits.startsWith('20') ? digits : (digits.startsWith('0') ? '20' + digits.slice(1) : '20' + digits);
     const text = getWaTemplate()
       .replace(/\{name\}/g, String(name || '').trim() || 'حضرتك')
-      .replace(/\{platform\}/g, 'رعايه')
+      .replace(/\{platform\}/g, 'رعاية')
       .replace(/\{governorate\}/g, governorate ? ' في ' + governorate : '');
     return `https://wa.me/${intl}?text=${encodeURIComponent(text)}`;
   }
@@ -7283,7 +7283,7 @@ const url = doc?.signedUrl || null;
     if (!btn) return;
     const url = btn.dataset.url;
     const isPdf = btn.dataset.pdf === '1';
-    if (url) openDocLightbox(url, 'عقد حماية منصة رعايه - الأخصائي', isPdf);
+    if (url) openDocLightbox(url, 'عقد حماية منصة رعاية - الأخصائي', isPdf);
   }
 
   function openPhysioContractRejectModal() {
@@ -9315,7 +9315,7 @@ const url = doc?.signedUrl || null;
       </head>
       <body>
         <div class="header">
-          <div class="logo"><img src="${new URL('../assets/brand/reaya-tile-128.png', location.href).href}" alt="" style="width:26px;height:26px;border-radius:7px;vertical-align:-5px;margin-inline-end:8px;"> رعايه | منصة رعاية المنزلية</div>
+          <div class="logo"><img src="${new URL('../assets/brand/reaya-tile-128.png', location.href).href}" alt="" style="width:26px;height:26px;border-radius:7px;vertical-align:-5px;margin-inline-end:8px;"> رعاية | منصة رعاية المنزلية</div>
           <div class="title">الملخص المالي والتشغيلي للمنصة</div>
           <div class="meta">تاريخ إصدار التقرير: ${printDate} — نسبة عمولة المنصة: 15%</div>
         </div>
@@ -9326,7 +9326,7 @@ const url = doc?.signedUrl || null;
             <div class="card-value" style="color: #027441;">${revEl}</div>
           </div>
           <div class="card" style="border-right: 4px solid #16a34a;">
-            <div class="card-title">عمولة منصة رعايه المكتسبة (15%)</div>
+            <div class="card-title">عمولة منصة رعاية المكتسبة (15%)</div>
             <div class="card-value" style="color: #16a34a;">${commEl}</div>
           </div>
           <div class="card" style="border-right: 4px solid #027441;">
@@ -9921,7 +9921,7 @@ const url = doc?.signedUrl || null;
       }
 
       tbody.innerHTML = patients.map(p => {
-        const waText = encodeURIComponent(`أهلاً بك يا ${p.name}! وحشتنا في رعايه (رعاية). يسرنا إهداؤك كود خصم 15% خاص لزيارتك القادمة: COMEBACK15`);
+        const waText = encodeURIComponent(`أهلاً بك يا ${p.name}! وحشتنا في رعاية (رعاية). يسرنا إهداؤك كود خصم 15% خاص لزيارتك القادمة: COMEBACK15`);
         const waUrl = p.phone ? `https://wa.me/2${p.phone.replace(/\D/g, '')}?text=${waText}` : '#';
 
         return `

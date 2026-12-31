@@ -1,5 +1,5 @@
 // ============================================================
-// رعايه | REAYA - Shared Utilities
+// رعاية | REAYA - Shared Utilities
 // ============================================================
 
 // ── HTML Sanitization & XSS Protection Helpers ──

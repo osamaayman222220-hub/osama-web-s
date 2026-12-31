@@ -1,5 +1,5 @@
 // ============================================================
-// رعايه - Translations (i18n)
+// رعاية - Translations (i18n)
 // Bilingual: Arabic (RTL) + English (LTR)
 // ============================================================
 
@@ -7,7 +7,7 @@ const TRANSLATIONS = {
   ar: {
     // Top Emergency Banner
     emergency_label: 'تنبيه طبي عاجل',
-    emergency_notice: 'منصة رعايه للرعاية التمريضية المجدولة فقط، ولا تحل محل خدمات الطوارئ. في الطوارئ اتصل بالإسعاف فوراً.',
+    emergency_notice: 'منصة رعاية للرعاية التمريضية المجدولة فقط، ولا تحل محل خدمات الطوارئ. في الطوارئ اتصل بالإسعاف فوراً.',
     emergency_call: 'إسعاف مصر 123',
 
     // Physiotherapy page
@@ -34,7 +34,7 @@ const TRANSLATIONS = {
 
     // صفحة الشكاوى والمقترحات
     cmp_title: 'الشكاوى والمقترحات',
-    cmp_intro: 'الصفحة دي مخصصة للشكاوى والاقتراحات بس، منفصلة عن الحجز والدعم الفني. اكتب شكوتك أو اقتراحك، وفريق رعايه بيرد عليك على رقم الموبايل اللي هتكتبه.',
+    cmp_intro: 'الصفحة دي مخصصة للشكاوى والاقتراحات بس، منفصلة عن الحجز والدعم الفني. اكتب شكوتك أو اقتراحك، وفريق رعاية بيرد عليك على رقم الموبايل اللي هتكتبه.',
     cmp_type_complaint: 'شكوى',
     cmp_type_suggestion: 'اقتراح',
     cmp_subject: 'الموضوع',
@@ -111,7 +111,7 @@ const TRANSLATIONS = {
     service_physiotherapy_desc: 'جلسات علاج طبيعي وتأهيل حركي مع أخصائيين.',
 
     // How it works
-    how_title: 'كيف تعمل منصة رعايه؟',
+    how_title: 'كيف تعمل منصة رعاية؟',
     how_step1_title: 'سجّل حسابك',
     how_step1_desc: 'سجّل كمريض لتطلب الخدمة، أو كممرض لتقدّمها.',
     how_step2_title: 'اختر الممرض',
@@ -169,14 +169,14 @@ const TRANSLATIONS = {
 
     // FAQ
     faq_title: 'الأسئلة الشائعة',
-    faq1_q: 'كيف أسجل حساباً في منصة رعايه؟',
+    faq1_q: 'كيف أسجل حساباً في منصة رعاية؟',
     faq1_a: 'اضغط «إنشاء حساب»، واختر نوع الحساب (مريض أو ممرض)، وأدخل بياناتك ورقم هاتفك المصري.',
     faq2_q: 'كيف يتم حجز زيارة تمريضية؟',
     faq2_a: 'بعد تسجيل الدخول، اختر الممرض المناسب لمحافظتك، واضغط «احجز زيارة» لتحديد الموعد والعنوان.',
     faq3_q: 'في أي محافظات تعمل المنصة؟',
     faq3_a: 'الحجز متاح حالياً في الفيوم، الدقهلية، البحيرة، الغربية، وبني سويف، والتوسع لمحافظات تانية قادم مع انضمام كوادر معتمدة.',
     faq4_q: 'هل المنصة بديل عن خدمات الطوارئ؟',
-    faq4_a: 'لا. رعايه للزيارات المجدولة فقط. في الطوارئ اتصل بالإسعاف على 123.',
+    faq4_a: 'لا. رعاية للزيارات المجدولة فقط. في الطوارئ اتصل بالإسعاف على 123.',
     faq5_q: 'كيف يتم التحقق من مؤهلات الممرض؟',
     faq5_a: 'تُراجع بيانات الاعتماد والتسجيل المهني قبل منح شارة التوثيق، والخبرة ظاهرة في الملف الشخصي.',
     view_all_faqs: 'عرض جميع الأسئلة الشائعة ←',
@@ -202,12 +202,12 @@ const TRANSLATIONS = {
 
     // CTA
     cta_nurse_title: 'هل أنت ممرض/ة مؤهل/ة؟',
-    cta_nurse_desc: 'انضم لشبكة رعايه، وقدّم الرعاية في محافظتك، وزد دخلك.',
+    cta_nurse_desc: 'انضم لشبكة رعاية، وقدّم الرعاية في محافظتك، وزد دخلك.',
     cta_join_nurse: 'انضم ككادر تمريضي الآن',
     cta_join_patient: '👤 سجّل كمريض',
 
     // Footer
-    footer_desc: 'منصة رعايه تربط المرضى بممرضين مؤهلين لرعاية منزلية آمنة.',
+    footer_desc: 'منصة رعاية تربط المرضى بممرضين مؤهلين لرعاية منزلية آمنة.',
     footer_services: 'الخدمات التمريضية',
     footer_useful_links: 'روابط هامة',
     footer_account: 'الحساب',
@@ -516,7 +516,7 @@ const i18n = {
   // Exact text-node matching avoids changing user names, booking data, or other dynamic values.
   fallbackEnglish: {
     'اختار الخدمة والأخصائي والموعد، وحدد عنوانك.': 'Pick the service, the specialist and the time, then set your address.',
-    'مرحباً بعودتك إلى رعايه': 'Welcome back to Reaya',
+    'مرحباً بعودتك إلى رعاية': 'Welcome back to Reaya',
     'سياسة الخصوصية وأمن البيانات': 'Privacy and data security',
     '📄 وثيقة سياسة الخصوصية الرسمية المعتمدة (PDF)': '📄 Official approved privacy policy (PDF)',
     'الوثيقة الرسمية من إدارة المنصة.': 'The official document from the platform team.',
@@ -528,13 +528,13 @@ const i18n = {
     'البيانات محفوظة على بنية سحابية مشفرة بسياسات أمان على مستوى الصفوف (Row Level Security)، وكل مستخدم يرى ما يُصرح له به فقط.': 'Data is stored on an encrypted cloud with row-level security policies; each user sees only what they are authorised to see.',
     '3. مشاركة البيانات': '3. Data sharing',
     'لا نبيع أو نؤجر بيانات المرضى. يُشارك العنوان وحالة الزيارة مع الممرض المنفذ فقط.': 'We never sell or rent patient data. The address and visit status are shared only with the assigned nurse.',
-    'شروط وأحكام استخدام منصة رعايه': 'Terms of use',
+    'شروط وأحكام استخدام منصة رعاية': 'Terms of use',
     '📘 دليل وسياسات منصة رعاية المعتمدة (PDF)': '📘 Official platform guidelines (PDF)',
     'الدليل الرسمي الصادر عن المنصة.': 'The official guide issued by the platform.',
     'معاينة الدليل الرسمي': 'Preview the official guide',
     'باستخدامك المنصة أو تسجيلك كمريض أو ممرض، فإنك توافق على الشروط التالية:': 'By using the platform, or registering as a patient or nurse, you agree to the following terms:',
     '1. الخدمات والمسؤولية': '1. Services and responsibility',
-    'رعايه منصة تقنية تربط المرضى بالكوادر التمريضية المرخصة، ويلتزم الممرض بممارسة اختصاصه وفق الأنظمة الصحية.': 'Reaya is a technology platform connecting patients with licensed nursing staff. Nurses practise their specialty in line with health regulations.',
+    'رعاية منصة تقنية تربط المرضى بالكوادر التمريضية المرخصة، ويلتزم الممرض بممارسة اختصاصه وفق الأنظمة الصحية.': 'Reaya is a technology platform connecting patients with licensed nursing staff. Nurses practise their specialty in line with health regulations.',
     '2. الحسابات والبيانات': '2. Accounts and data',
     'المستخدم مسؤول عن دقة بياناته: الاسم، العنوان، الهاتف، والبيانات الصحية للزيارة.': 'The user is responsible for the accuracy of their data: name, address, phone and the health data for the visit.',
     '3. سياسة الإلغاء والحجوزات والاعتذار': '3. Cancellation, bookings and apologies',
@@ -553,12 +553,12 @@ const i18n = {
     '✅ تم إرسال الرابط إلى بريدك الإلكتروني!': '✅ The link has been sent to your email!',
 
     'حجز جلسة علاج طبيعي منزلية': 'Book a home physiotherapy session',
-    'أنا ممرض مرخص، كيف أنضم إلى الكادر الطبي في رعايه؟': 'I am a licensed nurse. How do I join the Reaya team?',
+    'أنا ممرض مرخص، كيف أنضم إلى الكادر الطبي في رعاية؟': 'I am a licensed nurse. How do I join the Reaya team?',
     'الحجز متاح حالياً في الفيوم، الدقهلية، البحيرة، الغربية، وبني سويف، والتوسع لمحافظات تانية قادم مع انضمام كوادر معتمدة.': 'Booking is currently available in Fayoum, Dakahlia, Beheira, Gharbia and Beni Suef; more governorates follow as verified providers join.',
     'أنا ممرض مرخص، كيف أنضم إلى الكادر الطبي للمنصة؟': 'I am a licensed nurse. How do I join the platform?',
     'هل يمكنني إلغاء أو تعديل الحجز؟': 'Can I cancel or change a booking?',
     'في أي محافظات تعمل المنصة؟': 'Which governorates does the platform cover?',
-    'كيف يتم اختيار واعتماد الممرضين في منصة رعايه؟': 'How are nurses selected and verified on Reaya?',
+    'كيف يتم اختيار واعتماد الممرضين في منصة رعاية؟': 'How are nurses selected and verified on Reaya?',
     'كيف يمكنني حجز ممرض لمنزلي؟': 'How do I book a nurse for my home?',
     'افتح صفحة الشكاوى والمقترحات': 'Open the complaints page',
     'الشكاوى والاقتراحات ليها صفحة مستقلة، بعيد عن الأسئلة الشائعة والحجز.': 'Complaints and suggestions have their own page, separate from the FAQ and booking.',
@@ -587,15 +587,15 @@ const i18n = {
     'الاسم': 'Name',
     'التفاصيل': 'Details',
     'الموضوع': 'Subject',
-    'الصفحة دي مخصصة للشكاوى والاقتراحات بس، منفصلة عن الحجز والدعم الفني. اكتب شكوتك أو اقتراحك، وفريق رعايه بيرد عليك على رقم الموبايل اللي هتكتبه.': 'This page is for complaints and suggestions only, separate from booking and support. Write your complaint or suggestion and the Reaya team will reply to the mobile number you provide.',
+    'الصفحة دي مخصصة للشكاوى والاقتراحات بس، منفصلة عن الحجز والدعم الفني. اكتب شكوتك أو اقتراحك، وفريق رعاية بيرد عليك على رقم الموبايل اللي هتكتبه.': 'This page is for complaints and suggestions only, separate from booking and support. Write your complaint or suggestion and the Reaya team will reply to the mobile number you provide.',
     'الشكاوى والمقترحات': 'Complaints & Suggestions',
-    'من نحن — منصة رعايه ': 'About Us — Reaya',
+    'من نحن — منصة رعاية ': 'About Us — Reaya',
     'رعايتك التمريضية في أمان وراحة بيتك.': 'Professional nursing care in the safety and comfort of your home.',
     '🎯 رؤيتنا': '🎯 Our Vision',
     '💡 رسالتنا': '💡 Our Mission',
     '⭐ قيمنا الأساسية': '⭐ Our Core Values',
     'هل أنت ممرض أو ممرضة مرخصة؟': 'Are you a licensed nurse?',
-    'انضم لفريق رعايه المعتمد، وحدد مواعيدك، وزد دخلك.': 'Join the verified team, set your own schedule, and grow your income.',
+    'انضم لفريق رعاية المعتمد، وحدد مواعيدك، وزد دخلك.': 'Join the verified team, set your own schedule, and grow your income.',
     'انضم ككادر تمريضي الآن 🩺': 'Join as a Nurse 🩺',
     'دليل الممرضين': 'Nurse Directory',
     'سياسة الإلغاء واسترداد الأموال': 'Cancellation & Refund Policy',
@@ -607,8 +607,8 @@ const i18n = {
     'الحجز قيد الانتظار (Pending):': 'Pending booking:',
     'الحجز المقبول (Accepted):': 'Accepted booking:',
     'الزيارة قيد التنفيذ (In Progress):': 'In-progress visit:',
-    'سياسة الخصوصية | رعايه': 'Privacy Policy | Reaya',
-    'شروط وأحكام استخدام منصة رعايه': 'REAYA Platform Terms & Conditions',
+    'سياسة الخصوصية | رعاية': 'Privacy Policy | Reaya',
+    'شروط وأحكام استخدام منصة رعاية': 'REAYA Platform Terms & Conditions',
     '📘 دليل وسياسات منصة رعاية المعتمدة (PDF)': '📘 Official REAYA Guidelines & Policies (PDF)',
     'الدليل الرسمي الصادر عن المنصة.': 'The official guide issued by the platform.',
     'معاينة الدليل الرسمي': 'View Official Guidelines',
@@ -666,10 +666,10 @@ const i18n = {
     'تسعيرة الزيارة ونوع الخدمة وتقييمات المرضى الحقيقية واضحة قبل الحجز.': 'Visit price, service type and real patient reviews are clear before booking.',
     'الفيوم، الدقهلية، البحيرة، الغربية، وبني سويف، والتوسع مستمر.': 'Coverage in Fayoum, Dakahlia, Beheira, Gharbia and Beni Suef, with ongoing expansion.',
     'تشفير البيانات الحساسة والأرقام القومية.': 'Sensitive data and national ID numbers are encrypted.',
-    "جميع الحقوق محفوظة © 2026 رعايه ": "All rights reserved © 2026 REAYA",
+    "جميع الحقوق محفوظة © 2026 رعاية ": "All rights reserved © 2026 REAYA",
     "سياسة الخصوصية وأمن البيانات": "Privacy & Data Security Policy",
-    "سياسة الخصوصية | رعايه": "Privacy Policy | Reaya",
-    "شروط وأحكام استخدام منصة رعايه": "REAYA Platform Terms & Conditions",
+    "سياسة الخصوصية | رعاية": "Privacy Policy | Reaya",
+    "شروط وأحكام استخدام منصة رعاية": "REAYA Platform Terms & Conditions",
     "العودة للرئيسية": "Back to Home",
     "العودة إلى الرئيسية": "Back to Home",
     "الأسئلة الأكثر شيوعاً": "Frequently Asked Questions",
@@ -708,7 +708,7 @@ const i18n = {
     'نجمع ما يلزم للزيارة فقط: الاسم، الهاتف، العنوان، والملاحظات الصحية.': 'We collect only what the visit needs: name, phone, address and health notes.',
     'البيانات محفوظة على بنية سحابية مشفرة بسياسات أمان على مستوى الصفوف (Row Level Security)، وكل مستخدم يرى ما يُصرح له به فقط.': 'Data is stored on encrypted cloud infrastructure with Row Level Security, so each user sees only what they are authorised to see.',
     'لا نبيع أو نؤجر بيانات المرضى. يُشارك العنوان وحالة الزيارة مع الممرض المنفذ فقط.': 'We do not sell or rent patient data. The address and visit status are shared only with the nurse carrying out the visit.',
-    'رعايه منصة تقنية تربط المرضى بالكوادر التمريضية المرخصة، ويلتزم الممرض بممارسة اختصاصه وفق الأنظمة الصحية.': 'The platform connects patients with licensed nursing staff; each nurse practises within the health regulations.',
+    'رعاية منصة تقنية تربط المرضى بالكوادر التمريضية المرخصة، ويلتزم الممرض بممارسة اختصاصه وفق الأنظمة الصحية.': 'The platform connects patients with licensed nursing staff; each nurse practises within the health regulations.',
     'المستخدم مسؤول عن دقة بياناته: الاسم، العنوان، الهاتف، والبيانات الصحية للزيارة.': 'The user is responsible for the accuracy of their details: name, address, phone and the health data needed for the visit.',
     'يلغي المريض من لوحة التحكم ما دام الحجز «قيد الانتظار» أو «مقبول» قبل انطلاق الممرض. وللممرض الاعتذار قبل انطلاقه في الحالات الطارئة.': 'The patient may cancel from the dashboard while the booking is pending or accepted, before the nurse sets off. The nurse may withdraw before setting off in emergencies.',
     'تلتزم المنصة ومزودو الخدمة بسرية بيانات المرضى وسجلاتهم الصحية وعدم مشاركتها مع أي جهة غير مصرح لها.': 'The platform and its providers keep patient data and health records confidential and share them with no unauthorised party.',

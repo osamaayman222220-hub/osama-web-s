@@ -18,9 +18,9 @@
   <link rel="stylesheet" href="../css/main.css?v=4">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="لوحة تحكم أخصائي العلاج الطبيعي - رعايه">
+  <meta name="description" content="لوحة تحكم أخصائي العلاج الطبيعي - رعاية">
   <meta name="robots" content="noindex, nofollow">
-  <title>لوحة تحكم أخصائي العلاج الطبيعي | رعايه</title>
+  <title>لوحة تحكم أخصائي العلاج الطبيعي | رعاية</title>
   <style>
     .badge-status {
       display: inline-block;
@@ -297,7 +297,7 @@
           <div style="background:var(--gray-50, #f8fafc); border:1px solid var(--gray-200); border-radius:var(--radius-lg); padding:16px 20px; margin-bottom:24px;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px; border-bottom:1px solid var(--gray-200); padding-bottom:8px;">
               <div style="font-weight:800; font-size:0.95rem; color:var(--gray-900); display:flex; align-items:center; gap:8px;">
-                <span>💳</span> حسابات منصة رعايه المعتمدة لسداد العمولات والمستحقات
+                <span>💳</span> حسابات منصة رعاية المعتمدة لسداد العمولات والمستحقات
               </div>
               <span style="font-size:0.8rem; color:var(--primary); font-weight:700;">نسبة عمولة المنصة: 15%</span>
             </div>
@@ -1465,11 +1465,11 @@
           const pubSettings = await DB.getPublicPlatformSettings();
           const methods = pubSettings.payment_methods || {};
           const vfPhone = methods.vodafone_cash?.phone || methods.vodafone_cash?.number || '';
-          const vfName = methods.vodafone_cash?.name || 'منصة رعايه';
+          const vfName = methods.vodafone_cash?.name || 'منصة رعاية';
           const vfEnabled = methods.vodafone_cash?.enabled !== false;
 
           const ipHandle = methods.instapay?.handle || methods.instapay?.account || '';
-          const ipName = methods.instapay?.name || 'منصة رعايه';
+          const ipName = methods.instapay?.name || 'منصة رعاية';
           const ipEnabled = methods.instapay?.enabled !== false;
 
           let cardsHtml = '';
