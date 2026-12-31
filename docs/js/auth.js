@@ -430,6 +430,13 @@
         }
       }
 
+      if (cleanRole === 'nurse' || cleanRole === 'physiotherapist') {
+        const cleanGender = String(gender || '').trim().toLowerCase();
+        if (cleanGender === 'male' || cleanGender === 'female') {
+          userMeta.gender = cleanGender;
+        }
+      }
+
       if (cleanRole === 'nurse') {
         userMeta.specialization = specialization ? specialization.trim() : 'تمريض عام';
         userMeta.qualifications = qualifications ? qualifications.trim() : '';
