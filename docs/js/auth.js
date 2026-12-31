@@ -576,6 +576,190 @@
     // تسجيل الدخول
     // ----------------------------------------------------------
 
+    // ----------------------------------------------------------
+    // تأكيد البريد الإلكتروني بكود OTP بعد إنشاء الحساب
+    // ----------------------------------------------------------
+
+    async verifySignupOtp({ email, token }) {
+      const sb = getClient();
+
+      if (!sb) {
+        throw new Error('تعذر الاتصال بالخادم. حاول مرة أخرى.');
+      }
+
+      const cleanEmail = String(email || '').trim();
+      const cleanToken = String(token || '').replace(/[^0-9]/g, '');
+
+      if (!cleanEmail) {
+        throw new Error('مش عارفين الإيميل. ارجع لصفحة التسجيل وجرب تاني.');
+      }
+
+      if (!cleanToken || cleanToken.length < 6) {
+        throw new Error('اكتب الكود اللي وصلك على الإيميل بالكامل.');
+      }
+
+      const { data, error } = await sb.auth.verifyOtp({
+        email: cleanEmail,
+        token: cleanToken,
+        type: 'signup'
+      });
+
+      if (error) {
+        const raw = String(error.message || '').toLowerCase();
+
+        if (raw.includes('expired') || error.code === 'otp_expired') {
+          throw new Error('الكود انتهت صلاحيته. اضغط «إرسال الكود تاني» وجرب من جديد.');
+        }
+
+        if (raw.includes('invalid') || raw.includes('token')) {
+          throw new Error('الكود مش صحيح. راجع الأرقام اللي في الإيميل وجرب تاني.');
+        }
+
+        throw new Error(error.message || 'تعذر تأكيد الكود.');
+      }
+
+      return data;
+    },
+
+    async resendSignupOtp(email) {
+      const sb = getClient();
+
+      if (!sb) {
+        throw new Error('تعذر الاتصال بالخادم. حاول مرة أخرى.');
+      }
+
+      const cleanEmail = String(email || '').trim();
+
+      if (!cleanEmail) {
+        throw new Error('مش عارفين الإيميل. ارجع لصفحة التسجيل وجرب تاني.');
+      }
+
+      const { error } = await sb.auth.resend({
+        type: 'signup',
+        email: cleanEmail
+      });
+
+      if (error) {
+        const raw = String(error.message || '').toLowerCase();
+
+        if (raw.includes('rate limit') || error.code === 'over_email_send_rate_limit') {
+          throw new Error('بعتنا كود قريب. استنى شوية وجرب تاني.');
+        }
+
+        throw new Error(error.message || 'تعذر إرسال الكود.');
+      }
+
+      return true;
+    },
+
+    /**
+     * بعد تأكيد الكود بنكمّل اللي بيتعمل وقت التسجيل:
+     * ملف المريض/الممرض/الأخصائي + الرقم القومي + كود العجلة.
+     * payload ممكن يكون null لو المستخدم رجع بعد ما قفل الصفحة،
+     * فبناخد البيانات من user_metadata بتاعة الحساب.
+     */
+    async finalizeSignupAfterVerification(payload) {
+      const sb = getClient();
+
+      if (!sb) return { ok: false };
+
+      const { data: userData } = await sb.auth.getUser();
+      const user = userData?.user || null;
+
+      if (!user) return { ok: false };
+
+      const meta = user.user_metadata || {};
+      const src = payload || {};
+
+      const fullName = (src.fullName || meta.full_name || '').trim();
+      const phone = (src.phone || meta.phone || '').trim();
+      const governorate = (src.governorate || meta.governorate || '').trim() || null;
+      const city = (src.city || meta.city || '').trim() || null;
+      const address = (src.address || meta.address || '').trim();
+      const role = src.role || meta.role || 'patient';
+      const gender = src.gender || meta.gender || null;
+      const specialization = src.specialization || meta.specialization || '';
+      const qualifications = src.qualifications || meta.qualifications || '';
+      const experienceYears = src.experienceYears ?? meta.experience_years ?? 0;
+      const licenseNumber = src.licenseNumber || meta.license_number || '';
+
+      try {
+        await sb.from('profiles').update({
+          full_name: fullName,
+          phone: phone,
+          governorate: governorate,
+          city: city,
+          address: address,
+          country: 'Egypt'
+        }).eq('id', user.id);
+      } catch (updateErr) {
+        console.warn('Post-verification profiles sync notice:', updateErr);
+      }
+
+      try {
+        await sb.rpc('wheel_link_claim');
+      } catch (wheelErr) {
+        console.warn('Wheel claim link notice:', wheelErr);
+      }
+
+      if (role === 'physiotherapist') {
+        try {
+          await sb.from('physiotherapist_profiles').upsert({
+            user_id: user.id,
+            specialization: specialization || 'العلاج الطبيعي والتأهيل',
+            qualifications: qualifications || '',
+            experience_years: parseInt(experienceYears, 10) || 0,
+            license_number: licenseNumber || null,
+            governorate: governorate,
+            city: city,
+            verified: false,
+            is_active: false,
+            accepting_bookings: false,
+            verification_status: 'pending',
+            contract_status: 'pending',
+            session_price: 0,
+            ...(gender ? { gender } : {})
+          }, { onConflict: 'user_id' });
+        } catch (physioErr) {
+          console.warn('Post-verification physio profile upsert notice:', physioErr);
+        }
+      }
+
+      if (role === 'nurse') {
+        try {
+          const nursePayload = {
+            user_id: user.id,
+            specialization: specialization || 'تمريض عام',
+            qualifications: qualifications || '',
+            experience_years: parseInt(experienceYears, 10) || 0,
+            governorate: governorate,
+            city: city,
+            verified: false,
+            is_active: false,
+            ...(gender ? { gender } : {})
+          };
+
+          if (licenseNumber) {
+            nursePayload.license_number = licenseNumber;
+          }
+
+          await sb.from('nurse_profiles').upsert(nursePayload, { onConflict: 'user_id' });
+        } catch (nurseErr) {
+          console.warn('Post-verification nurse profile upsert notice:', nurseErr);
+        }
+      }
+
+      if (src.nationalId) {
+        try {
+          await this.saveNationalId(src.nationalId);
+        } catch (idErr) {
+          console.warn('Post-verification national id notice:', idErr);
+        }
+      }
+
+      return { ok: true, user };
+    },
+
     async signIn({ email, password }) {
       const sb = getClient();
 

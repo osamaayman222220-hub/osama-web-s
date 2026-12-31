@@ -772,6 +772,67 @@
 
       </form>
 
+      <!-- Email verification (code) -->
+      <div id="otp-section" class="hidden" style="margin-top:8px;">
+        <h2 style="font-size:1.15rem; font-weight:800; color:var(--gray-900); margin-bottom:6px; text-align:center;">
+          بعتنالك كود على إيميلك
+        </h2>
+        <p style="color:var(--gray-500); font-size:0.9rem; text-align:center; margin-bottom:18px; line-height:1.8;">
+          اكتب الكود اللي وصلك على <strong id="otp-email" dir="ltr" style="color:var(--gray-900);"></strong> عشان نفعّل حسابك.
+        </p>
+
+        <div class="form-group">
+          <label class="form-label" for="otp-code">كود التأكيد</label>
+          <input
+            id="otp-code"
+            class="form-control"
+            type="text"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            maxlength="6"
+            placeholder="000000"
+            dir="ltr"
+            style="text-align:center; letter-spacing:8px; font-size:1.4rem; font-weight:700;"
+          />
+        </div>
+
+        <button type="button" id="otp-verify-btn" class="btn btn-primary w-full" style="font-size:1rem;">
+          تأكيد الحساب
+        </button>
+
+        <button type="button" id="otp-resend-btn" class="btn btn-outline w-full" style="margin-top:10px;">
+          إرسال الكود تاني
+        </button>
+
+        <p id="otp-hint" style="color:var(--gray-500); font-size:0.8rem; text-align:center; margin-top:12px; line-height:1.8;">
+          لو الكود ما وصلش، شوف مجلد الـSpam واستنى دقيقة وجرب تاني.
+        </p>
+
+        <div
+          id="otp-success"
+          class="hidden"
+          style="background:var(--success-bg); color:#065f46; border-radius:var(--radius); padding:14px; margin-top:16px; font-weight:600; font-size:0.9rem; text-align:center;"
+          role="status"
+        >
+          ✅ <span id="otp-success-text">تم تأكيد إيميلك، جاري تحويلك...</span>
+        </div>
+
+        <div
+          id="otp-error"
+          class="hidden"
+          style="background:var(--error-bg); color:#991b1b; border-radius:var(--radius); padding:14px; margin-top:16px; font-weight:600; font-size:0.9rem; text-align:center;"
+          role="alert"
+        >
+          <span id="otp-error-text"></span>
+        </div>
+
+        <p style="text-align:center; margin-top:14px;">
+          <a href="#" id="otp-change-email" style="color:var(--primary); font-size:0.875rem;">
+            غيّر الإيميل أو ارجع للفورم
+          </a>
+        </p>
+      </div>
+
       <div class="auth-divider">
         <span data-i18n="auth_have_account">لديك حساب بالفعل؟</span>
       </div>
@@ -818,6 +879,235 @@
     const errorMsg = document.getElementById('error-message');
     const errorText = document.getElementById('error-text');
     const successText = document.getElementById('success-text');
+
+    // ---- شاشة تأكيد الإيميل بالكود ----
+    const otpSection = document.getElementById('otp-section');
+    const otpEmailEl = document.getElementById('otp-email');
+    const otpCodeInput = document.getElementById('otp-code');
+    const otpVerifyBtn = document.getElementById('otp-verify-btn');
+    const otpResendBtn = document.getElementById('otp-resend-btn');
+    const otpError = document.getElementById('otp-error');
+    const otpErrorText = document.getElementById('otp-error-text');
+    const otpSuccess = document.getElementById('otp-success');
+    const otpSuccessText = document.getElementById('otp-success-text');
+    const otpChangeEmail = document.getElementById('otp-change-email');
+    const otpHint = document.getElementById('otp-hint');
+
+    let pendingSignup = null;
+    let pendingDocFiles = [];
+    let pendingRole = null;
+    let otpEmail = '';
+    let resendTimer = null;
+
+    function collectDocumentFiles(role) {
+      const map = role === 'physiotherapist'
+        ? [
+            { id: 'physio-doc-national-id', type: 'national_id' },
+            { id: 'physio-doc-syndicate', type: 'syndicate_card' },
+            { id: 'physio-doc-license', type: 'practice_license' },
+            { id: 'physio-doc-qualification', type: 'qualification_cert' }
+          ]
+        : (role === 'nurse'
+          ? [
+              { id: 'nurse-doc-national-id', type: 'national_id' },
+              { id: 'nurse-doc-syndicate', type: 'syndicate_card' },
+              { id: 'nurse-doc-qualification', type: 'qualification_cert' },
+              { id: 'nurse-doc-license', type: 'practice_license' }
+            ]
+          : []);
+
+      const out = [];
+
+      for (const doc of map) {
+        const inputEl = document.getElementById(doc.id);
+        const file = inputEl?.files?.[0];
+        if (file) out.push({ type: doc.type, file: file });
+      }
+
+      return out;
+    }
+
+    async function uploadDocumentFiles(role, userId, files) {
+      if (!userId || !Array.isArray(files) || !files.length) return;
+      if (!window.DB) return;
+
+      for (const doc of files) {
+        try {
+          if (role === 'physiotherapist' && typeof window.DB.uploadPhysiotherapistDocument === 'function') {
+            await window.DB.uploadPhysiotherapistDocument(userId, doc.file, doc.type);
+          } else if (role === 'nurse' && typeof window.DB.uploadNurseDocument === 'function') {
+            await window.DB.uploadNurseDocument(userId, doc.file, doc.type);
+          }
+        } catch (docErr) {
+          console.warn('Doc upload warning:', docErr);
+        }
+      }
+    }
+
+    function showOtpError(text) {
+      otpErrorText.textContent = text;
+      otpError.classList.remove('hidden');
+      otpSuccess.classList.add('hidden');
+
+      if (window.Toast && typeof window.Toast.error === 'function') {
+        window.Toast.error(text);
+      }
+    }
+
+    function showOtpSection(email) {
+      otpEmail = String(email || '').trim();
+      otpEmailEl.textContent = otpEmail;
+      otpCodeInput.value = '';
+      otpError.classList.add('hidden');
+      otpSuccess.classList.add('hidden');
+      otpSection.classList.remove('hidden');
+      setTimeout(function () {
+        try { otpCodeInput.focus(); } catch (_) {}
+      }, 200);
+    }
+
+    function hideOtpSection() {
+      otpSection.classList.add('hidden');
+      form.classList.remove('hidden');
+      pendingSignup = null;
+      pendingDocFiles = [];
+      pendingRole = null;
+      otpEmail = '';
+      if (resendTimer) {
+        clearInterval(resendTimer);
+        resendTimer = null;
+      }
+      otpResendBtn.disabled = false;
+      otpResendBtn.textContent = 'إرسال الكود تاني';
+    }
+
+    async function handleOtpVerify() {
+      const code = String(otpCodeInput.value || '').replace(/[^0-9]/g, '');
+
+      if (code.length < 6) {
+        showOtpError(message('اكتب الكود اللي وصلك على الإيميل بالكامل.', 'Enter the full code from your email.'));
+        return;
+      }
+
+      otpVerifyBtn.disabled = true;
+      otpResendBtn.disabled = true;
+      otpVerifyBtn.textContent = message('جارٍ التأكيد...', 'Verifying...');
+      otpError.classList.add('hidden');
+
+      try {
+        const data = await window.Auth.verifySignupOtp({ email: otpEmail, token: code });
+        const userId = data?.user?.id || null;
+
+        // نكمّل اللي بيتعمل وقت التسجيل: الملف الشخصي + ملف الممرض/الأخصائي + الرقم القومي
+        try {
+          await window.Auth.finalizeSignupAfterVerification(pendingSignup);
+        } catch (finErr) {
+          console.warn('Post-verification finalize notice:', finErr);
+        }
+
+        // رفع المستندات اللي كانت متختارة في الفورم
+        if (userId && pendingDocFiles.length) {
+          await uploadDocumentFiles(pendingRole || 'patient', userId, pendingDocFiles);
+        }
+
+        otpSuccess.classList.remove('hidden');
+        otpSuccessText.textContent = message('تم تأكيد إيميلك، جاري تحويلك...', 'Email confirmed. Redirecting...');
+
+        setTimeout(async function () {
+          if (window.Auth && typeof window.Auth.redirectByRole === 'function') {
+            try {
+              await window.Auth.redirectByRole();
+              return;
+            } catch (_) {}
+          }
+          window.location.href = 'login.html';
+        }, 1500);
+      } catch (err) {
+        showOtpError(err?.message || message('تعذر تأكيد الكود.', 'Could not verify the code.'));
+        otpVerifyBtn.disabled = false;
+        otpResendBtn.disabled = false;
+      } finally {
+        otpVerifyBtn.textContent = 'تأكيد الحساب';
+      }
+    }
+
+    async function handleOtpResend() {
+      if (otpResendBtn.disabled) return;
+
+      otpResendBtn.disabled = true;
+      otpError.classList.add('hidden');
+
+      try {
+        await window.Auth.resendSignupOtp(otpEmail);
+
+        if (otpHint) {
+          otpHint.textContent = message('بعتنا كود جديد. لو ما وصلش، شوف مجلد الـSpam.', 'A new code is on its way. Check spam if it does not arrive.');
+        }
+
+        let left = 60;
+        otpResendBtn.textContent = 'إرسال الكود تاني (' + left + ')';
+
+        resendTimer = setInterval(function () {
+          left -= 1;
+          if (left <= 0) {
+            clearInterval(resendTimer);
+            resendTimer = null;
+            otpResendBtn.disabled = false;
+            otpResendBtn.textContent = 'إرسال الكود تاني';
+          } else {
+            otpResendBtn.textContent = 'إرسال الكود تاني (' + left + ')';
+          }
+        }, 1000);
+      } catch (err) {
+        otpResendBtn.disabled = false;
+        showOtpError(err?.message || message('تعذر إرسال الكود.', 'Could not send the code.'));
+      }
+    }
+
+    otpVerifyBtn.addEventListener('click', handleOtpVerify);
+    otpResendBtn.addEventListener('click', handleOtpResend);
+
+    otpCodeInput.addEventListener('input', function () {
+      this.value = String(this.value || '').replace(/[^0-9]/g, '').slice(0, 6);
+    });
+
+    otpCodeInput.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        handleOtpVerify();
+      }
+    });
+
+    otpChangeEmail.addEventListener('click', function (event) {
+      event.preventDefault();
+      hideOtpSection();
+    });
+
+    function emailCodeConfirmationEnabled() {
+      const cfg = window.CARENEST_CONFIG || window.RAAYA_CONFIG || null;
+      return !!(cfg && cfg.auth && cfg.auth.emailCodeConfirmation === true);
+    }
+
+    // اللي بييجي من صفحة الدخول لما الإيميل يكون لسه متأكدش
+    (function openOtpFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const emailParam = (params.get('confirm') || '').trim();
+
+      if (!emailParam) return;
+
+      if (emailCodeConfirmationEnabled()) {
+        form.classList.add('hidden');
+        successMsg.classList.add('hidden');
+        showOtpSection(emailParam);
+      } else {
+        form.classList.add('hidden');
+        successMsg.classList.remove('hidden');
+        successText.textContent = message(
+          'حسابك لسه محتاج تأكيد. افتح لينك التأكيد اللي بعتناه على ' + emailParam + ' وبعدها سجّل الدخول.',
+          'Your account still needs confirming. Open the confirmation link we sent to ' + emailParam + ', then log in.'
+        );
+      }
+    })();
 
     const nationalIdInput = document.getElementById('national-id');
     const nationalIdError = document.getElementById('national-id-error');
@@ -1410,7 +1700,7 @@
       setLoading(true);
 
       try {
-        const result = await window.Auth.signUp({
+        const signupPayload = {
           email: email,
           password: password,
           fullName: fullName,
@@ -1430,7 +1720,12 @@
           gender: role === 'nurse'
             ? (document.querySelector('input[name="nurse_gender"]:checked')?.value || null)
             : (document.querySelector('input[name="physio_gender"]:checked')?.value || null)
-        });
+        };
+
+        // المستندات لازم تتقري قبل form.reset() لأن الريسِت بيفضي حقول الملفات
+        const signupDocFiles = collectDocumentFiles(role);
+
+        const result = await window.Auth.signUp(signupPayload);
 
         if (!result || !result.user || !result.user.id) {
           throw new Error(
@@ -1441,48 +1736,9 @@
           );
         }
 
-        // Upload attached documents if session is active immediately
-        if (role === 'physiotherapist' && result.session && result.user) {
-          const docInputs = [
-            { id: 'physio-doc-national-id', type: 'national_id' },
-            { id: 'physio-doc-syndicate', type: 'syndicate_card' },
-            { id: 'physio-doc-license', type: 'practice_license' },
-            { id: 'physio-doc-qualification', type: 'qualification_cert' }
-          ];
-
-          for (const doc of docInputs) {
-            const inputEl = document.getElementById(doc.id);
-            const file = inputEl?.files?.[0];
-            if (file && window.DB && typeof window.DB.uploadPhysiotherapistDocument === 'function') {
-              try {
-                await window.DB.uploadPhysiotherapistDocument(result.user.id, file, doc.type);
-              } catch (docErr) {
-                console.warn('Doc upload warning:', docErr);
-              }
-            }
-          }
-        }
-
-        // Upload nurse documents if session is active immediately
-        if (role === 'nurse' && result.session && result.user) {
-          const nurseDocInputs = [
-            { id: 'nurse-doc-national-id', type: 'national_id' },
-            { id: 'nurse-doc-syndicate', type: 'syndicate_card' },
-            { id: 'nurse-doc-qualification', type: 'qualification_cert' },
-            { id: 'nurse-doc-license', type: 'practice_license' }
-          ];
-
-          for (const doc of nurseDocInputs) {
-            const inputEl = document.getElementById(doc.id);
-            const file = inputEl?.files?.[0];
-            if (file && window.DB && typeof window.DB.uploadNurseDocument === 'function') {
-              try {
-                await window.DB.uploadNurseDocument(result.user.id, file, doc.type);
-              } catch (docErr) {
-                console.warn('Nurse doc upload warning:', docErr);
-              }
-            }
-          }
+        // رفع المستندات لو الحساب اتأكد فوراً (تأكيد الإيميل مقفول)
+        if (result.session && result.user) {
+          await uploadDocumentFiles(role, result.user.id, signupDocFiles);
         }
 
         const nationalIdNotice = result.nationalIdSaved ? '' : (result.nationalIdSaveMessage || '');
@@ -1526,27 +1782,34 @@
             }
           }, 1500);
         } else {
-          if (role === 'physiotherapist') {
-            successText.textContent = message(
-              'تم إنشاء حساب أخصائي العلاج الطبيعي. تحقق من بريدك الإلكتروني لتأكيده، ثم سجّل الدخول لمتابعة حالة اعتماد حسابك.',
-              'Physiotherapist account created. Check your email to confirm it, then log in to check your approval status.'
-            );
-          } else if (role === 'nurse') {
-            successText.textContent = message(
-              'تم إنشاء حساب الممرض. تحقق من بريدك الإلكتروني لتأكيده، ثم سجّل الدخول لمتابعة حالة اعتماد حسابك.',
-              'Nurse account created. Check your email to confirm it, then log in to check your approval status.'
-            );
-          } else {
-            successText.textContent = message(
-              'تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتأكيده، ثم سجّل الدخول.',
-              'Account created. Check your email to confirm it, then log in.'
-            );
-          }
+          // الحساب محتاج تأكيد الإيميل
+          if (emailCodeConfirmationEnabled()) {
+            pendingSignup = signupPayload;
+            pendingDocFiles = signupDocFiles;
+            pendingRole = role;
 
-          if (window.Toast && typeof window.Toast.success === 'function') {
-            window.Toast.success(
-              message('تم إنشاء الحساب.', 'Account created.')
+            form.classList.add('hidden');
+            successMsg.classList.add('hidden');
+            showOtpSection(email);
+
+            if (window.Toast && typeof window.Toast.success === 'function') {
+              window.Toast.success(
+                message('بعتنالك كود على إيميلك.', 'We emailed you a code.')
+              );
+            }
+          } else {
+            // المرسل الافتراضي بيبعت لينك تأكيد مش كود
+            successMsg.classList.remove('hidden');
+            successText.textContent = message(
+              'تم إنشاء الحساب. بعتنالك لينك تأكيد على إيميلك — افتحه عشان تفعّل حسابك، وبعدها سجّل الدخول.',
+              'Account created. We emailed you a confirmation link - open it to activate your account, then log in.'
             );
+
+            if (window.Toast && typeof window.Toast.success === 'function') {
+              window.Toast.success(
+                message('تم إنشاء الحساب. افتح لينك التأكيد اللي في إيميلك.', 'Account created. Open the confirmation link in your email.')
+              );
+            }
           }
         }
 
