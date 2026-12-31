@@ -1,6 +1,6 @@
 {
-  "versionCode": 11,
-  "versionName": "1.0.10",
-  "apkUrl": "https://osamaayman222220-hub.github.io/osama-web-s/docs/app-update/reaya-app-1.0.10.apk",
-  "notes": "لوحة الإدارة داخل التطبيق: الحجوزات، المستخدمون، اعتماد الكوادر، المدفوعات، المالية، التذاكر، التقييمات، الرسائل، والإعدادات. وتأكيد صفحة الدفع مع قواعد القاعدة الجديدة."
+  "versionCode": 13,
+  "versionName": "1.0.12",
+  "apkUrl": "https://osamaayman222220-hub.github.io/osama-web-s/docs/app-update/reaya-app-1.0.12.apk",
+  "notes": "تصحيح أخير: طرق الدفع بقت بالعربي في كل الشاشات، بما فيها قائمة الحجوزات في لوحة الإدارة."
 }
