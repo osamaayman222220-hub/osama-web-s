@@ -2807,3 +2807,17 @@ select.form-control { max-width: 100%; }
   .booking-wrapper { margin-bottom: 96px !important; }
   .footer { padding-bottom: 88px; }
 }
+
+/* زرار «احجز ممرضاً» في الهيرو: أصفر واضح */
+#hero-book-btn.btn-warning {
+  background-image: linear-gradient(135deg, #FBBF24, #F59E0B) !important;
+  background-color: #F59E0B !important;
+  color: #3F2A00 !important;
+  border-color: #F59E0B !important;
+  font-weight: 800 !important;
+  box-shadow: 0 8px 22px rgba(245, 158, 11, 0.38) !important;
+}
+#hero-book-btn.btn-warning:hover {
+  background-image: linear-gradient(135deg, #F59E0B, #D97706) !important;
+  color: #2A1B00 !important;
+}
