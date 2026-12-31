@@ -484,6 +484,13 @@
           console.warn('Post-signup profiles sync notice:', updateErr);
         }
 
+        // ربط كود عجلة الحظ بالحساب الجديد لو لف على العجلة بنفس رقم الموبايل
+        try {
+          await sb.rpc('wheel_link_claim');
+        } catch (wheelErr) {
+          console.warn('Wheel claim link notice:', wheelErr);
+        }
+
         // If physiotherapist, also ensure physiotherapist_profiles row is recorded
         if (cleanRole === 'physiotherapist') {
           try {
@@ -602,6 +609,13 @@
         friendlyError.code = error.code;
 
         throw friendlyError;
+      }
+
+      // ربط كود عجلة الحظ بالحساب عند تسجيل الدخول
+      try {
+        await sb.rpc('wheel_link_claim');
+      } catch (wheelErr) {
+        console.warn('Wheel claim link notice:', wheelErr);
       }
 
       return data;

@@ -552,6 +552,17 @@
               <span style="font-weight:800; font-size:1.0625rem; color:var(--gray-900);">المبلغ الإجمالي:</span>
               <span style="font-weight:800; font-size:1.25rem; color:var(--primary);" id="summary-total-price">0 جنيه مصري</span>
             </div>
+
+            <!-- كود خصم عجلة الحظ -->
+            <div id="promo-block" style="border-top:1px dashed var(--gray-200); margin-top:12px; padding-top:12px;">
+              <label for="promo-code-input" style="display:block; font-size:0.875rem; color:var(--gray-600); margin-bottom:6px;">عندك كود خصم؟</label>
+              <div style="display:flex; gap:8px; align-items:stretch;">
+                <input type="text" id="promo-code-input" placeholder="REAYA-XXXX" autocomplete="off" spellcheck="false" dir="ltr"
+                       style="flex:1; min-width:0; padding:10px 12px; border:1px solid var(--gray-300); border-radius:10px; font:inherit; text-align:center; letter-spacing:1px; text-transform:uppercase;">
+                <button type="button" id="promo-apply-btn" class="btn" style="width:auto; padding:0 18px; border-radius:10px; white-space:nowrap;">تفعيل</button>
+              </div>
+              <div id="promo-msg" style="font-size:0.8125rem; margin-top:6px; line-height:1.7;"></div>
+            </div>
             <p style="font-size:0.8125rem; color:var(--gray-500); margin:10px 0 0; line-height:1.7;">
               الدفع بيتم في الصفحة التالية بعد تأكيد الحجز.
             </p>
@@ -1576,6 +1587,7 @@
     }
 
     const subtotalBeforeDiscount = visitBase + suppliesTotal;
+    lastVisitBase = visitBase;
 
     // احتساب حافز خصم وسيلة الدفع المحددة
     const selectedMethod = document.querySelector('input[name="payment_method"]:checked')?.value || 'cash';
@@ -1601,6 +1613,24 @@
       if (totalTitleEl) totalTitleEl.textContent = 'المبلغ الإجمالي المتوقع:';
     }
 
+    // كود خصم عجلة الحظ: بيتحسب على قيمة الزيارة زي ما السيرفر بيحسبه بالظبط
+    if (appliedPromo && appliedPromo.value > 0 && visitBase > 0) {
+      let promoDiscount = appliedPromo.type === 'fixed'
+        ? appliedPromo.value
+        : visitBase * (appliedPromo.value / 100);
+      if (appliedPromo.cap != null) promoDiscount = Math.min(promoDiscount, appliedPromo.cap);
+      promoDiscount = Math.min(Math.round(promoDiscount * 100) / 100, Math.max(0, finalTotal));
+      appliedPromo.discount = promoDiscount;
+      finalTotal = Math.max(0, Math.round((finalTotal - promoDiscount) * 100) / 100);
+      if (totalTitleEl) totalTitleEl.textContent = 'المبلغ الصافي المطلوب:';
+      if (promoMsg) {
+        promoMsg.style.color = 'var(--success, #0d7a3e)';
+        promoMsg.textContent = `كود ${appliedPromo.code} شغّال — خصم ${EgyptLoc ? EgyptLoc.formatCurrencyFull(promoDiscount) : promoDiscount + ' ج.م'}`;
+      }
+    } else if (appliedPromo) {
+      appliedPromo.discount = 0;
+    }
+
     let totalText = '0 جنيه مصري';
     if (hours > 0 || suppliesTotal > 0) {
       totalText = EgyptLoc ? EgyptLoc.formatCurrencyFull(finalTotal) : `${finalTotal} جنيه مصري`;
@@ -1614,6 +1644,94 @@
   document.getElementById('duration-hours')?.addEventListener('change', updateSummary);
   document.getElementById('visit-time')?.addEventListener('change', updateSummary);
   document.getElementById('visit-date')?.addEventListener('change', updateSummary);
+
+  // ------------------------------------------------------------
+  // كود خصم حملة عجلة الحظ
+  // ------------------------------------------------------------
+  var lastVisitBase = 0;
+  let appliedPromo = null;
+  const promoInput = document.getElementById('promo-code-input');
+  const promoBtn = document.getElementById('promo-apply-btn');
+  const promoMsg = document.getElementById('promo-msg');
+
+  function setPromoMessage(text, ok) {
+    if (!promoMsg) return;
+    promoMsg.textContent = text || '';
+    promoMsg.style.color = ok ? 'var(--success, #0d7a3e)' : 'var(--danger, #c62828)';
+  }
+
+  async function applyPromo(silent) {
+    const raw = (promoInput && promoInput.value ? promoInput.value : '').trim().toUpperCase();
+    if (!raw) {
+      appliedPromo = null;
+      setPromoMessage('', true);
+      updateSummary();
+      return;
+    }
+    const sb = window.getSupabase ? window.getSupabase() : null;
+    if (!sb) { setPromoMessage('تعذر الاتصال بالخادم.', false); return; }
+    if (promoBtn) promoBtn.disabled = true;
+    try {
+      const { data, error } = await sb.rpc('validate_and_calculate_promo', {
+        p_code: raw,
+        p_booking_amount: Math.max(1, Number(lastVisitBase || 0)),
+        p_service_name: document.getElementById('summary-service-name')?.textContent?.trim() || null,
+        p_patient_id: null
+      });
+      if (error) throw error;
+      if (!data || !data.valid) {
+        appliedPromo = null;
+        setPromoMessage((data && data.message) || 'كود الخصم غير صالح.', false);
+        updateSummary();
+        return;
+      }
+      appliedPromo = {
+        code: data.code,
+        type: (data.promo && data.promo.discount_type) || data.discount_type,
+        value: Number((data.promo && data.promo.discount_value) ?? data.discount_value ?? 0),
+        cap: (data.promo && data.promo.max_discount_cap != null) ? Number(data.promo.max_discount_cap) : null,
+        discount: 0
+      };
+      if (promoInput) promoInput.value = appliedPromo.code;
+      setPromoMessage(data.message || 'تم تفعيل كود الخصم.', true);
+      updateSummary();
+      if (!silent && typeof Toast !== 'undefined') Toast.success(data.message || 'تم تفعيل كود الخصم');
+    } catch (err) {
+      appliedPromo = null;
+      setPromoMessage((err && err.message) || 'تعذر التحقق من كود الخصم.', false);
+      updateSummary();
+    } finally {
+      if (promoBtn) promoBtn.disabled = false;
+    }
+  }
+
+  if (promoBtn) promoBtn.addEventListener('click', () => applyPromo(false));
+  if (promoInput) promoInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); applyPromo(false); } });
+
+  // الكود المربوط بحساب المريض: بيربط نفسه لو مسجل دخول، وبيملّي الخانة لوحده
+  (async function autoApplyBoundPromo() {
+    try {
+      const sb = window.getSupabase ? window.getSupabase() : null;
+      if (!sb) return;
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session || !session.user) return;
+      try { await sb.rpc('wheel_link_claim'); } catch (linkErr) { /* مش مشكلة لو مفيش كود */ }
+      const { data, error } = await sb.rpc('wheel_my_code');
+      if (error || !data || !data.code) return;
+      if (promoInput && !promoInput.value.trim()) promoInput.value = data.code;
+      if (Number(data.discount_value) > 0) {
+        appliedPromo = {
+          code: data.code,
+          type: data.discount_type || 'percentage',
+          value: Number(data.discount_value),
+          cap: data.max_discount_cap != null ? Number(data.max_discount_cap) : null,
+          discount: 0
+        };
+        setPromoMessage('كودك محفوظ على حسابك: ' + data.code, true);
+        updateSummary();
+      }
+    } catch (e) { /* تجاهل */ }
+  })();
 
   // ------------------------------------------------------------
   // Payment Methods Handling & Incentives
@@ -2364,7 +2482,8 @@
         payment_method: selectedPaymentMethod,
         payment_status: 'pending',
         payment_receipt_path: null,
-        status: 'pending'
+        status: 'pending',
+        promo_code: (appliedPromo && appliedPromo.code) ? appliedPromo.code : null
       };
 
       const createdBooking = await DB.createBooking(bookingData);
