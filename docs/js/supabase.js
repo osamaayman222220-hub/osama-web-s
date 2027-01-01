@@ -1064,6 +1064,9 @@
       let nurseGov = '';
       let nurseCity = '';
       let targetUserId = bookingData.nurse_user_id || null;
+      // معرّف ملف الممرض (nurse_profiles.id) — الحجوزات تخزّنه في nurse_id،
+      // وقد يصل nurseId هنا كمعرّف مستخدم، فنصحّحه من نتيجة البحث أدناه.
+      let nurseProfileId = nurseId;
 
       // أ) محاولة الاستعلام من nurse_profiles
       const { data: nurseProfile } = await sb
@@ -1076,6 +1079,7 @@
         nurseGov = (nurseProfile.governorate || '').trim();
         nurseCity = (nurseProfile.city || '').trim();
         if (nurseProfile.user_id) targetUserId = nurseProfile.user_id;
+        if (nurseProfile.id) nurseProfileId = nurseProfile.id;
       }
 
       // ب) إذا لم يُرجع جدول nurse_profiles نتيجة للمريض بسبب RLS، نستعلم من public_nurses المخصصة للجمهور
@@ -1090,6 +1094,7 @@
           nurseGov = (pubNurse.governorate || '').trim();
           nurseCity = (pubNurse.city || '').trim();
           if (pubNurse.user_id) targetUserId = pubNurse.user_id;
+          if (pubNurse.id) nurseProfileId = pubNurse.id;
         }
       }
 
@@ -1140,7 +1145,7 @@
       const { data: conflicts, error: conflictError } = await sb
         .from('bookings')
         .select('id, start_time, end_time, status')
-        .eq('nurse_id', nurseId)
+        .eq('nurse_id', nurseProfileId)
         .eq('visit_date', visitDate)
         .in('status', ['pending', 'accepted', 'in_progress']);
 
