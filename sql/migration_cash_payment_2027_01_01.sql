@@ -310,3 +310,14 @@ drop trigger if exists trg_bookings_cash_debt_ceiling on public.bookings;
 create trigger trg_bookings_cash_debt_ceiling
   before insert on public.bookings
   for each row execute function public.bookings_cash_debt_ceiling();
+
+-- ───────────────── 6) ترحيل بيانات: كل حجوزات الكاش القديمة ─────────────────
+-- ده تغيير مقصود على بيانات موجودة (54 صف: 46 pending و8 paid). السبب إن
+-- حجز كاش مكتوب عليه pending بيدعو الأدمن يعلّمه paid، وده بيفتح نفس ثغرة
+-- الاسترداد من باب تاني — مش بس الـ8 اللي مكتوب عليهم paid. الحجوزات دي قبل
+-- الإطلاق، وخطر إن الثغرة تفضل في البيانات أكبر من قيمة الحالات القديمة.
+-- الشرط بيخلي إعادة تشغيل السطر آمنة (idempotent).
+update public.bookings
+   set payment_status = 'cash_on_visit'
+ where payment_method = 'cash'
+   and payment_status is distinct from 'cash_on_visit';
