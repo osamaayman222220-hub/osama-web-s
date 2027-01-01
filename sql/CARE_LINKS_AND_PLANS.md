@@ -41,14 +41,33 @@ which granted every historical visit and ignored the hidden-booking table entire
 | `reviews` (insert) | a review is the patient's voice. |
 | `support_tickets`, `notifications`, `push_tokens`, `deletion_requests`, `loyalty_transactions`, `promo_code_redemptions`, `app_errors` | personal to the account holder. |
 
-## Not decided yet
+## The five that were extended later
 
-`booking_messages`, `provider_locations`, `medical_supplies_requests`,
-`physio_cases`/`physio_plans`/`physio_sessions`/`physio_exercise_logs`, and
-`recurring_bookings` are untouched. Each is a product decision, not a mechanical
-extension: who may speak to the provider, who may watch the nurse's live position,
-who may order supplies, who may read the clinical record, and who may cancel a
-standing schedule.
+The rule: a caregiver reaches exactly what the permission they were granted covers,
+and never the patient's identity, saved payment methods, or account settings.
+(There is no saved-payment-method table in the schema today; if one is added it does
+not extend.)
+
+| Table | Permission | What it allows |
+|---|---|---|
+| `booking_messages` | `can_book` **and** `can_view_reports` | reading and writing on a booking. A caregiver who only pays does not read the family's messages. |
+| `provider_locations` | `can_view_reports` | watching the nurse's live position during the visit. |
+| `medical_supplies_requests` | `can_book` | reading and updating a supplies order. |
+| `physio_cases`, `physio_plans`, `physio_sessions`, `physio_exercises`, `physio_exercise_logs`, `physio_case_files` | `can_view_reports`, read only | the clinical record. |
+| `recurring_bookings`, `recurring_booking_details`, `recurring_occurrences` | `can_book` | reading the schedule and stopping it. |
+
+## Refund to the payer
+
+`admin_record_refund` now refunds to whoever paid: `payments.paid_by` →
+`payments.user_id` → `bookings.patient_id`. The payer is notified, and the patient
+gets a copy when they are not the payer. The cap, the duplicate guard and
+`refund_owed` are unchanged because they key off the booking, not the payer.
+
+There is deliberately no payer column on `bookings`: the payment knows who paid, and a
+booking-level payer would be a second source of truth that can disagree with the money.
+
+`payments.status` allows `pending`, `awaiting_review`, `paid`, `failed`, `refunded`.
+Only `paid` counts as money collected, so only `paid` rows identify the payer.
 
 ## Limits enforced in the database
 
