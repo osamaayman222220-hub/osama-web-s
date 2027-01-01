@@ -16,8 +16,7 @@ per-visit record and not a period:
 | `total_settled_commissions` | lifetime commission settled | `admin_review_commission_settlement` |
 | `total_visits_revenue` | lifetime gross of completed visits | `record_commission_internal` |
 | `total_commissions_due` | lifetime commission charged | `record_commission_internal` |
-| `balance` | **nothing. See "dead columns" below.** | nobody |
-| `commission_credit` | **nothing. See "dead columns" below.** | nobody |
+| `balance` | net owed to the nurse: `pending_payouts - commission_debt` | **generated column** — the database computes it, nobody writes it |
 
 Per-visit detail is not in the wallet. It is in `financial_transactions`
 (`type = 'platform_commission'`, one row per completed visit) and on the booking itself
@@ -56,25 +55,20 @@ and, where a payout exists, the real date it was paid. If a promised payout date
 wanted, that is a new field and a new commitment, and it is the product owner's decision,
 not a display choice.
 
-## Dead columns — read this before wiring a screen
+## `balance` is generated
 
-**`commission_credit`** is written by nothing and read by nothing: no function body
-mentions it, and no page or edge function selects it. It is safe to drop whenever someone
-wants to tidy the table.
+`balance` is `generated always as (coalesce(pending_payouts, 0) - coalesce(commission_debt, 0)) stored`.
+The database computes it on every write, so it is always true and no function has to remember
+to update it. Writing it directly is refused (`column "balance" can only be updated to DEFAULT`),
+which is the point: there is no writer to forget and no writer to disagree.
 
-**`balance`** is a trap, and it is currently a live bug. No function in the database
-maintains it — not one body mentions it. But three screens read it as the nurse's net:
+Three screens read it as the nurse's net — `nurse-dashboard.html` (~1305),
+`physiotherapist-dashboard.html` (~1448), `admin-dashboard.html` (~6008) — and they are
+right to. Before this change nothing maintained the column, so those screens showed a
+number that never moved; the three rows that carried a value happened to match the formula,
+and all 16 wallets are now consistent with it.
 
-- `docs/pages/nurse-dashboard.html` line ~1305: `const net = Number(wallet?.balance || 0)`
-- `docs/pages/physiotherapist-dashboard.html` line ~1448: the same
-- `docs/pages/admin-dashboard.html` line ~6008: the same
-
-`getNurseWallet()` in `docs/js/supabase.js` selects `*` and its fallback object even
-includes `balance: 0.00`, so the field always arrives. Three wallet rows carry a non-zero
-`balance` from older data; every other nurse sees zero. Either the field is maintained
-and given a definition, or those three screens move to `pending_payouts` and
-`commission_debt` and the column is dropped. Until one of those happens, a nurse is
-looking at a number nothing updates.
+`commission_credit` was dropped: no function, page or edge function read it or wrote it.
 
 ## The ceiling
 
