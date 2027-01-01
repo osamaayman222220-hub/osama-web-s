@@ -600,9 +600,8 @@
       }
 
       const { data, error } = await sb
-        .from('services')
-        .select('*')
-        .eq('is_active', true)
+        .from('public_price_list')
+        .select('id, name_ar, name_en, icon, base_price, duration_minutes, price_type, provider_type, category')
         .in('provider_type', ['nurse', 'both'])
         .order('base_price', {
           ascending: true
@@ -628,9 +627,8 @@
       if (!sb) throw new Error('تعذّر الاتصال بقاعدة البيانات. راجع إعدادات js/config.js.');
 
       const { data, error } = await sb
-        .from('services')
-        .select('*')
-        .eq('is_active', true)
+        .from('public_price_list')
+        .select('id, name_ar, name_en, icon, base_price, duration_minutes, price_type, provider_type, category')
         .in('provider_type', ['physiotherapist', 'both'])
         .order('base_price', { ascending: true });
 

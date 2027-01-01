@@ -552,10 +552,9 @@
 
     try {
       const { data, error } = await sb
-        .from('services')
-        .select('id, name_ar, name_en, icon, base_price, duration_minutes, price_type')
+        .from('public_price_list')
+        .select('id, name_ar, name_en, icon, base_price, duration_minutes, price_type, provider_type')
         .eq('provider_type', 'physiotherapist')
-        .eq('is_active', true)
         .order('base_price', { ascending: true });
 
       if (error) throw error;
