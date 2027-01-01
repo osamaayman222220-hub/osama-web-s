@@ -47,3 +47,17 @@ database is what is *running*. When the two disagree, read the catalog
 
 See [`BACKUPS.md`](BACKUPS.md). The project is on Supabase Free, so there are no
 automatic backups: the manual dump before each migration group is the only net.
+
+## 4. Before you conclude something is missing
+
+- **`PGRST202` means "not in PostgREST's catalogue yet", not "does not exist".**
+  A function can be live, granted and correct, and still be invisible to
+  `/rest/v1/rpc/...` until the schema cache reloads. Check the database first
+  (`select ... from pg_proc where proname = '...'`), then reload with
+  `notify pgrst, 'reload schema'` and retry. A probe that comes back
+  `42501 permission denied for function` proves the function is there; only
+  `PGRST202` after a reload means it is really missing.
+- **The anon key in `docs/carak/js/config.js` belongs to the CRM project**
+  (`zgadatffggaolxpezpme`), not to Reaya. Used against this project it answers
+  `Invalid API key`, which has nothing to do with the problem you are chasing.
+  Take the key from the Management API (`/v1/projects/<ref>/api-keys`) instead.
