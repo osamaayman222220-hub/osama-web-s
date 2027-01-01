@@ -93,3 +93,23 @@ Only `paid` counts as money collected, so only `paid` rows identify the payer.
 - The materialiser passes the patient explicitly (`create_booking_request_as`) because
   it runs from pg_cron with no JWT. Failures are written to `care_plan_visits.last_error`
   and retried, then marked `missed` after three attempts.
+
+
+## Why the caregiver reads a view and not `bookings`
+
+RLS is row-level, not column-level, and `authenticated` is one role shared by patient,
+nurse and caregiver. No column grant can withhold `patient_address` from a caregiver
+without also withholding it from the nurse who needs it. So the caregiver has no policy
+on `bookings` at all and reads `care_visible_bookings`, which exposes a fixed column
+list. The view has `select` granted to `authenticated` and nothing else, so it cannot be
+written through, and it carries no foreign key for PostgREST to embed `bookings` into.
+
+The same problem existed in two other places and was fixed the same way:
+`recurring_booking_details` (name, phone, address) lost its caregiver policy — the
+schedule itself has no personal data, so the caregiver keeps `recurring_bookings` and
+`recurring_occurrences`; and `booking_requests` lost its caregiver policy because it
+carries `lat`/`lng`, replaced by `care_visible_requests` without coordinates.
+
+**Maintenance rule:** a new column on `bookings` reaches a caregiver only by being added
+to the view on purpose. A new table holding an address or a phone gets a view, never a
+row policy.
