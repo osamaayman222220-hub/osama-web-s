@@ -1272,7 +1272,7 @@
           : 'patient_provides');
       const rpcParams = {
         p_provider_type: providerType,
-        p_provider_id: nurseId,
+        p_provider_id: nurseProfileId,
         p_service_type: serviceType,
         p_visit_date: visitDate,
         p_start_time: startTime,
