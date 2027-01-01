@@ -1226,37 +1226,6 @@
         ? `${rawAddress} [GPS: ${Number(bookingData.latitude).toFixed(6)}, ${Number(bookingData.longitude).toFixed(6)}]`
         : rawAddress;
 
-      // الأعمدة الفعلية الموجودة في جدول bookings حصراً (دون إرسال أعمدة غير موجودة)
-      const payload = {
-        patient_id: user.id,
-        nurse_id: nurseId,
-        service_type: serviceType,
-        visit_date: visitDate,
-        start_time: startTime,
-        end_time: endTime,
-        governorate: patientGov,
-        patient_address: formattedAddress,
-        patient_notes:
-          bookingData.patient_notes ||
-          bookingData.notes ||
-          null,
-        price: submittedPrice,
-        status: 'pending',
-        payment_method: ['cash', 'vodafone_cash', 'instapay'].includes(bookingData.payment_method) ? bookingData.payment_method : 'cash',
-        payment_status: (bookingData.payment_method === 'vodafone_cash' || bookingData.payment_method === 'instapay') ? 'pending_review' : 'pending',
-        payment_receipt_path: bookingData.payment_receipt_path || null
-      };
-
-      if (bookingData.preferred_nurse_gender) {
-        payload.preferred_nurse_gender = bookingData.preferred_nurse_gender;
-      }
-      if (bookingData.medical_supplies) {
-        payload.medical_supplies = bookingData.medical_supplies;
-      }
-      if (bookingData.supplies_cost != null) {
-        payload.supplies_cost = bookingData.supplies_cost;
-      }
-
       // إنشاء الحجز من خلال RPC المعتمدة؛ لا نُدرج مباشرة في bookings لأن trigger الحماية يمنع ذلك.
       const rawSupplies = Array.isArray(bookingData.medical_supplies?.items)
         ? bookingData.medical_supplies.items
