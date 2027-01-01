@@ -28,7 +28,7 @@ drop policy if exists care_bookings_read on public.bookings;
 
 drop view if exists public.care_visible_bookings;
 create view public.care_visible_bookings as
-select b.id, b.visit_date, b.start_time, b.end_time, b.duration_hours,
+select b.id, b.patient_id, b.visit_date, b.start_time, b.end_time, b.duration_hours,
        b.status, b.service_type, b.total_price, b.governorate, b.city
   from public.bookings b
  where public.care_can_view_booking(b.id);
