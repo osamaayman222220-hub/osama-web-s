@@ -1,3 +1,17 @@
+-- WHAT THE BOOKING GUARD NOW TRUSTS (read before changing it)
+-- bookings_before_insert used to clamp patient_id := auth.uid() and status := 'pending'
+-- for every non-admin caller, unconditionally. That made the Uber accept path
+-- impossible: the caller there is the provider, and the row has to carry the
+-- requesting patient and status 'accepted'.
+-- It now skips that clamp when the session has carenest.booking_rpc = 'on' — the same
+-- marker the trigger already used to mean "this insert comes from an approved
+-- database function, not from a client". So the guard is NOT tamper-proof against a
+-- function that sets the marker: anything that can set that GUC can write any
+-- patient_id and status it likes. Only two functions set it — create_booking_with_promo
+-- (which sets patient_id = auth.uid() and status = 'pending' itself, so its behaviour
+-- is unchanged) and accept_booking_offer (which derives both from the locked request).
+-- Do not expose a way for a client to set that GUC.
+--
 -- accept path: the booking guard must trust the approved interface for patient_id/status,
 -- accept must lock the request before the offer (no deadlock), and the four new tables
 -- are restricted to authenticated so anon gets an empty list, not a helper permission error.
