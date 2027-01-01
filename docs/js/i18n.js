@@ -241,6 +241,22 @@ const TRANSLATIONS = {
     success_saved: 'تم الحفظ بنجاح',
     no_data: 'لا توجد بيانات متاحة حالياً',
     lang_toggle: 'English',
+
+    // صفحة الأسعار
+    prices_title: 'الأسعار',
+    prices_h1: 'أسعار واضحة قبل ما تسجّل',
+    prices_lead: 'دي أسعار الخدمات في رعاية، محدَّثة من نفس قايمة الخدمات اللي الحجز بيقرا منها. السعر النهائي للزيارة بيتأكد معاك قبل الحجز، وبتشوفه في شاشة الحجز قبل ما تدفع أي حاجة.',
+    prices_lead2: 'السعر بيغطي الزيارة الواحدة بالمدة المكتوبة جنبها. لو الحالة محتاجة وقت أطول، بيتحدد قبل الزيارة مش بعدها.',
+    prices_col_service: 'الخدمة',
+    prices_col_duration: 'المدة',
+    prices_per_visit: 'للزيارة',
+    prices_equivalent: 'يعادل',
+    prices_loading: 'بنحمّل الأسعار…',
+    prices_error: 'مش قادرين نحمّل الأسعار دلوقتي. كلّمنا على واتساب ونقولك السعر.',
+    prices_empty: 'مفيش خدمات معروضة دلوقتي. كلّمنا على واتساب ونقولك السعر.',
+    prices_ask: 'اسأل عن السعر على واتساب',
+    prices_book: 'احجز زيارة',
+    prices_back: 'الرئيسية',
   },
 
   en: {
@@ -480,6 +496,22 @@ const TRANSLATIONS = {
     success_saved: 'Saved successfully',
     no_data: 'No data currently available',
     lang_toggle: 'عربي',
+
+    // Prices page
+    prices_title: 'Prices',
+    prices_h1: 'Clear prices before you sign up',
+    prices_lead: 'These are Reaya\'s service prices, read from the same service list the booking flow uses. The final price for the visit is confirmed with you before booking, and you see it on the booking screen before you pay anything.',
+    prices_lead2: 'The price covers one visit at the duration shown beside it. If a case needs longer, that is agreed before the visit, not after.',
+    prices_col_service: 'Service',
+    prices_col_duration: 'Duration',
+    prices_per_visit: 'per visit',
+    prices_equivalent: 'equivalent to',
+    prices_loading: 'Loading prices…',
+    prices_error: 'We could not load the prices right now. Message us on WhatsApp and we will tell you the price.',
+    prices_empty: 'No services are listed right now. Message us on WhatsApp and we will tell you the price.',
+    prices_ask: 'Ask about a price on WhatsApp',
+    prices_book: 'Book a visit',
+    prices_back: 'Home',
   }
 };
 
@@ -847,6 +879,7 @@ const i18n = {
         this.toggleLang();
       }, true);
     }
+
   }
 };
 

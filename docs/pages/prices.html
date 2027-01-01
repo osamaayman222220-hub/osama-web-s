@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+
+  <!-- Security: GitHub Pages لا يدعم ملف _headers، لذلك سياسة الأمان الفعلية تُطبَّق هنا. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://nominatim.openstreetmap.org; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org; frame-src 'self' https://*.supabase.co blob:; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <script src="../js/frame-guard.js"></script>
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/brand/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../assets/brand/favicon-16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/brand/reaya-icon-512.png">
+  <link rel="stylesheet" href="../assets/fontawesome/css/fa-local.css">
+  <link rel="preload" href="../assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../css/main.css?v=4">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#027441">
+  <meta name="description" content="أسعار خدمات التمريض المنزلي في رعاية — سعر كل خدمة والمدة، قبل ما تسجّل، ومن غير ما تدفع أي حاجة.">
+  <title>الأسعار | رعاية</title>
+  <link rel="canonical" href="https://osamaayman222220-hub.github.io/osama-web-s/docs/pages/prices.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="رعاية">
+  <meta property="og:locale" content="ar_EG">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:url" content="https://osamaayman222220-hub.github.io/osama-web-s/docs/pages/prices.html">
+  <meta property="og:title" content="الأسعار | رعاية">
+  <meta property="og:description" content="أسعار خدمات التمريض المنزلي في رعاية — سعر كل خدمة والمدة، قبل ما تسجّل.">
+  <meta property="og:image" content="https://osamaayman222220-hub.github.io/osama-web-s/docs/assets/brand/reaya-social-1200x630.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="الأسعار | رعاية">
+  <meta name="twitter:description" content="أسعار خدمات التمريض المنزلي في رعاية — سعر كل خدمة والمدة، قبل ما تسجّل.">
+  <meta name="twitter:image" content="https://osamaayman222220-hub.github.io/osama-web-s/docs/assets/brand/reaya-social-1200x630.png">
+
+  <style>
+    .price-group { margin-bottom: 28px; }
+    .price-group h2 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+    .price-card {
+      background: #fff;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .price-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--gray-100);
+    }
+    .price-row:last-child { border-bottom: none; }
+    .price-name { font-size: 0.95rem; font-weight: 700; color: var(--gray-900); }
+    .price-dur { font-size: 0.78rem; color: var(--gray-500); margin-top: 3px; }
+    .price-amount { font-size: 1rem; font-weight: 800; color: var(--primary); white-space: nowrap; }
+    .price-per { font-size: 0.7rem; color: var(--gray-500); text-align: left; }
+    .price-note {
+      background: var(--gray-50);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      color: var(--gray-700);
+      line-height: 1.9;
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar" role="navigation">
+  <div class="container">
+    <div class="navbar-inner">
+      <a href="../index.html" class="navbar-brand">
+        <img class="brand-lockup" src="../assets/brand/reaya-header-lockup.png" alt="رعاية REAYA" width="120" height="48">
+      </a>
+      <div class="navbar-actions">
+        <button class="lang-toggle" id="lang-toggle-btn" type="button">English</button>
+        <a href="nurses.html" class="btn btn-outline btn-sm" data-i18n="nav_nurses">دليل الممرضين</a>
+        <a href="../index.html" class="btn btn-primary btn-sm" data-i18n="prices_back">الرئيسية</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="emergency-banner" role="alert" aria-live="polite">
+  <div class="container emergency-inner">
+    <span class="emergency-badge">🚨 <span data-i18n="emergency_label">تنبيه طبي عاجل</span></span>
+    <p class="emergency-text" data-i18n="emergency_notice">
+      منصة رعاية للرعاية التمريضية المجدولة فقط، ولا تحل محل خدمات الطوارئ. في الطوارئ اتصل بالإسعاف فوراً.
+    </p>
+    <a href="tel:123" class="emergency-call-btn" aria-label="الاتصال بالإسعاف المصري على الرقم 123">
+      📞 <span data-i18n="emergency_call">إسعاف مصر 123</span>
+    </a>
+  </div>
+</div>
+
+<div class="container" style="max-width:860px; padding:40px 20px 60px;">
+  <h1 style="font-size:2rem; font-weight:800; color:var(--gray-900); margin-bottom:10px;" data-i18n="prices_h1">أسعار واضحة قبل ما تسجّل</h1>
+  <p style="color:var(--gray-500); font-size:1rem; margin-bottom:18px; line-height:1.9;" data-i18n="prices_lead">
+    دي أسعار الخدمات في رعاية، محدَّثة من نفس قايمة الخدمات اللي الحجز بيقرا منها. السعر النهائي للزيارة بيتأكد معاك قبل الحجز.
+  </p>
+
+  <div class="price-note" style="margin-bottom:24px;">
+    <p data-i18n="prices_lead2">
+      السعر بيغطي الزيارة الواحدة بالمدة المكتوبة جنبها. لو الحالة محتاجة وقت أطول، بيتحدد قبل الزيارة مش بعدها.
+    </p>
+  </div>
+
+  <div id="prices-root" aria-live="polite">
+    <p style="color:var(--gray-500);" data-i18n="prices_loading">بنحمّل الأسعار…</p>
+  </div>
+
+  <div style="margin-top:28px; display:flex; gap:12px; flex-wrap:wrap;">
+    <a href="register.html" class="btn btn-primary" data-i18n="prices_book">احجز زيارة</a>
+    <a href="#" class="btn btn-outline" id="prices-wa" data-i18n="prices_ask">اسأل عن السعر على واتساب</a>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="container text-center" style="font-size:0.85rem; color:var(--gray-500); padding:24px 0;">
+    جميع الحقوق محفوظة &copy; 2026 رعاية
+  </div>
+</footer>
+
+<script src="../js/config.js"></script>
+<script src="../js/i18n.js?v=20270101-prices"></script>
+<script src="../js/whatsapp.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var root = document.getElementById('prices-root');
+  var cfg = window.CARENEST_CONFIG && window.CARENEST_CONFIG.supabase;
+  var WA = 'https://wa.me/201040371639?text=' + encodeURIComponent('عايز أعرف سعر خدمة في رعاية');
+
+  var waBtn = document.getElementById('prices-wa');
+  if (waBtn) waBtn.href = WA;
+
+  function t(key, fallback) {
+    return (window.i18n && typeof window.i18n.t === 'function') ? window.i18n.t(key) : fallback;
+  }
+
+  function durationLabel(minutes) {
+    var m = Number(minutes) || 0;
+    if (m <= 0) return '';
+    var ar = document.documentElement.lang !== 'en';
+    if (m < 60) return m + (ar ? ' دقيقة' : ' min');
+    var h = Math.floor(m / 60), rest = m % 60;
+    var hours = ar ? (h === 1 ? 'ساعة واحدة' : h === 2 ? 'ساعتين' : h + ' ساعات')
+                   : (h === 1 ? '1 hour' : h + ' hours');
+    if (!rest) return hours;
+    return hours + (ar ? ' و ' : ' ') + rest + (ar ? ' دقيقة' : ' min');
+  }
+
+  function money(v) {
+    var n = Number(v) || 0;
+    var ar = document.documentElement.lang !== 'en';
+    return n.toFixed(0) + (ar ? ' ج.م' : ' EGP');
+  }
+
+  function perHour(item) {
+    var m = Number(item.duration_minutes) || 0;
+    if (!m) return null;
+    return Math.round((Number(item.base_price) || 0) * 60 / m);
+  }
+
+  function render(items) {
+    if (!root) return;
+    if (!items || !items.length) {
+      root.innerHTML = '<p style="color:var(--gray-500);">' + t('prices_empty', 'مفيش خدمات معروضة دلوقتي.') + '</p>';
+      return;
+    }
+    var groups = {};
+    var order = [];
+    items.forEach(function (it) {
+      var key = (it.category && String(it.category).trim()) || (document.documentElement.lang === 'en' ? 'General' : 'خدمات عامة');
+      if (!groups[key]) { groups[key] = []; order.push(key); }
+      groups[key].push(it);
+    });
+
+    var html = '';
+    order.forEach(function (key) {
+      html += '<section class="price-group"><h2>' + esc(key) + '</h2><div class="price-card">';
+      groups[key].forEach(function (it) {
+        var name = (document.documentElement.lang === 'en' && it.name_en) ? it.name_en : it.name_ar;
+        var ph = perHour(it);
+        var dur = durationLabel(it.duration_minutes);
+        var sub = dur + (ph === null ? '' : (dur ? ' • ' : '') +
+          t('prices_equivalent', 'يعادل') + ' ' + ph + (document.documentElement.lang === 'en' ? ' EGP/hour' : ' ج.م/ساعة'));
+        html += '<div class="price-row">' +
+                  '<div><div class="price-name">' + esc(name) + '</div>' +
+                  '<div class="price-dur">' + esc(sub) + '</div></div>' +
+                  '<div><div class="price-amount">' + esc(money(it.base_price)) + '</div>' +
+                  '<div class="price-per">' + esc(t('prices_per_visit', 'للزيارة')) + '</div></div>' +
+                '</div>';
+      });
+      html += '</div></section>';
+    });
+    root.innerHTML = html;
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  var cache = null;
+
+  function load() {
+    if (cache) { render(cache); return; }
+    if (!cfg || !cfg.url || !cfg.anonKey) {
+      root.innerHTML = '<p style="color:var(--gray-500);">' + esc(t('prices_error', 'مش قادرين نحمّل الأسعار دلوقتي.')) + '</p>';
+      return;
+    }
+    // القايمة العامة: مش محتاجة تسجيل دخول، ومش بتكشف جدول الخدمات نفسه.
+    fetch(cfg.url + '/rest/v1/public_price_list?select=name_ar,name_en,base_price,duration_minutes,category&order=category.asc,base_price.asc', {
+      headers: { apikey: cfg.anonKey, Authorization: 'Bearer ' + cfg.anonKey }
+    })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (rows) { cache = rows; render(rows); })
+      .catch(function () {
+        root.innerHTML = '<p style="color:var(--gray-500);">' +
+          esc(t('prices_error', 'مش قادرين نحمّل الأسعار دلوقتي. كلّمنا على واتساب ونقولك السعر.')) + '</p>';
+      });
+  }
+
+  load();
+  document.addEventListener('langChanged', function () { render(cache); });
+})();
+</script>
+</body>
+</html>
