@@ -1,49 +1,51 @@
 // ============================================================
-// رعاية | REAYA — حالة الخدمة (متاح للشغل)
+// رعاية | REAYA — حالة الخدمة (متاح للشغل) + كارت الطلب
 //
 // المصدر الوحيد للحقيقة هو provider_presence.on_duty:
 //   - القاعدة بتقرر: مفيش مطابقة إلا لو on_duty = true.
 //   - الدخول في الخدمة محتاج جهاز مسجّل، وده بيرجع من set_on_duty
-//     كـ {ok:false, error:'no_device'} — وقتها المفتاح مابيتقلبش،
-//     لأن وعد الشغل من غير إشعار وعد مش هنقدر ننفذه.
-//   - الموقع بيكتب lat/lng كل دقيقة وهو في الخدمة: ده مش شرط
-//     للمطابقة، بس بيخلي الترتيب بالمسافة بدل المحافظة.
+//     كـ {ok:false, error:'no_device'} — وقتها المفتاح مابيتقلبش.
+//   - العروض بتوصل على الموبايل، فالكارت بيقولها كده بوضوح.
+//   - الموقع بيكتب lat/lng كل دقيقة وهو في الخدمة: مش شرط للمطابقة،
+//     بس بيخلي الترتيب بالمسافة بدل المحافظة.
 //
-// الملف بيتحمّل على لوحة الممرض ولوحة أخصائي العلاج الطبيعي، وبيشتغل
-// على user id بتاع الكادر في الحالتين.
+// مفتاح واحد بس: «متاح للشغل» بيظبط on_duty وكمان أعلام الملف
+// (is_active / accepting_bookings) اللي المطابقة كمان بتشترطها.
 // ============================================================
 (function () {
   'use strict';
 
-  var LOCATION_MS = 60000;   // كل دقيقة
-  var NOTIFY_MS = 60000;     // فحص إشعارات الخدمة كل دقيقة
-  var NOTICE_SEEN = {};      // عشان مانكررش نفس البانر كل دقيقة
+  var LOCATION_MS = 60000;      // كتابة الموقع كل دقيقة
+  var NOTIFY_MS = 60000;        // فحص إشعارات الخدمة كل دقيقة
+  var OFFERS_POLL_MS = 20000;   // فحص العروض كل ٢٠ ثانية
+  var NOTICE_SEEN = {};
 
   var state = {
     uid: null,
     onDuty: false,
     dutySince: null,
     snoozedUntil: null,
-    hasRow: false,
     busy: false,
+    offers: [],
     locTimer: null,
     noticeTimer: null,
-    booted: false
+    offersTimer: null,
+    tickTimer: null,
+    booted: false,
+    pendingAccept: null
   };
 
   function sb() {
-    try {
-      return window.getSupabase ? window.getSupabase() : null;
-    } catch (_) {
-      return null;
-    }
+    try { return window.getSupabase ? window.getSupabase() : null; } catch (_) { return null; }
+  }
+
+  function role() {
+    return location.pathname.indexOf('physiotherapist-dashboard') >= 0 ? 'physio' : 'nurse';
   }
 
   function toast(kind, msg) {
     try {
-      if (window.Toast && typeof window.Toast[kind] === 'function') {
-        window.Toast[kind](msg);
-      }
+      if (window.Toast && typeof window.Toast[kind] === 'function') window.Toast[kind](msg);
     } catch (_) {}
   }
 
@@ -53,9 +55,8 @@
       Object.keys(attrs).forEach(function (k) {
         if (k === 'style') node.setAttribute('style', attrs[k]);
         else if (k === 'class') node.className = attrs[k];
-        else if (k.indexOf('on') === 0 && typeof attrs[k] === 'function') {
-          node.addEventListener(k.slice(2), attrs[k]);
-        } else node.setAttribute(k, attrs[k]);
+        else if (k.indexOf('on') === 0 && typeof attrs[k] === 'function') node.addEventListener(k.slice(2), attrs[k]);
+        else node.setAttribute(k, attrs[k]);
       });
     }
     if (text != null) node.textContent = text;
@@ -68,20 +69,28 @@
     if (!isFinite(ms) || ms < 0) return '';
     var h = Math.floor(ms / 3600000);
     var m = Math.floor((ms % 3600000) / 60000);
-    if (h >= 1) return h + ' ساعة' + (h > 10 ? '' : '') + (m ? ' و' + m + ' دقيقة' : '');
+    if (h >= 1) return h + ' ساعة' + (m ? ' و' + m + ' دقيقة' : '');
     return m + ' دقيقة';
   }
 
   function fmtTime(iso) {
     if (!iso) return '';
-    try {
-      return new Date(iso).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
-    } catch (_) {
-      return '';
-    }
+    try { return new Date(iso).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }); } catch (_) { return ''; }
   }
 
-  // ── قراءة الحالة ───────────────────────────────────────────
+  function fmtDate(d) {
+    if (!d) return '';
+    try {
+      return new Date(d + 'T00:00:00').toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
+    } catch (_) { return d; }
+  }
+
+  function fmtClock(t) {
+    if (!t) return '';
+    return String(t).slice(0, 5);
+  }
+
+  // ── الحالة ─────────────────────────────────────────────────
   async function loadPresence() {
     var client = sb();
     if (!client || !state.uid) return;
@@ -92,41 +101,35 @@
         .eq('provider_id', state.uid)
         .maybeSingle();
       if (res && res.data) {
-        state.hasRow = true;
         state.onDuty = res.data.on_duty === true;
         state.dutySince = res.data.duty_since || null;
         state.snoozedUntil = res.data.snoozed_until || null;
       } else {
-        state.hasRow = false;
         state.onDuty = false;
         state.dutySince = null;
         state.snoozedUntil = null;
       }
-    } catch (_) {
-      // القراءة فشلت: منعرضش حالة كاذبة، بنسيب المفتاح على حاله
-    }
+    } catch (_) {}
   }
 
-  // ── الرسم ──────────────────────────────────────────────────
-  function mountNode() {
-    return document.getElementById('duty-mount');
+  // ── المفتاح ────────────────────────────────────────────────
+  function hideLegacyToggle() {
+    var t = document.getElementById('accepting-toggle');
+    if (!t) return;
+    var card = t.parentElement && t.parentElement.parentElement;
+    if (card && card !== document.body) card.style.display = 'none';
   }
 
-  function bannerNode() {
-    return document.getElementById('duty-banner-mount');
-  }
-
-  function render() {
-    var mount = mountNode();
+  function renderSwitch() {
+    var mount = document.getElementById('duty-mount');
     if (!mount) return;
-
     var snoozed = state.snoozedUntil && new Date(state.snoozedUntil).getTime() > Date.now();
     var sub;
     if (state.onDuty) {
       var since = hoursSince(state.dutySince);
       sub = since ? 'متاح للشغل — بقالك ' + since : 'متاح للشغل — الطلبات بتوصل لك';
     } else if (snoozed) {
-      sub = 'مش دلوقتي — العروض متوقفة لحد آخر اليوم (' + fmtTime(state.snoozedUntil) + ' لو حبيت ترجع قبل كده)';
+      sub = 'مش دلوقتي — العروض متوقفة لحد آخر اليوم';
     } else {
       sub = 'مش متاح — مفيش طلبات هتوصلك';
     }
@@ -147,22 +150,16 @@
     input.addEventListener('change', function () {
       var wanted = input.checked;
       input.disabled = true;
-      setDuty(wanted).then(function (ok) {
+      setDuty(wanted).then(function () {
         input.disabled = false;
         input.checked = state.onDuty;
-        if (!ok && wanted) {
-          // المفتاح مايتقلبش: الحالة اللي في القاعدة هي اللي بتظهر
-          input.checked = state.onDuty;
-        }
       });
     });
     label.appendChild(input);
     label.appendChild(el('span', { class: 'slider' }));
     card.appendChild(label);
-
     mount.appendChild(card);
     mount.appendChild(noDevicePanel());
-    renderProfileFlagHint(mount);
   }
 
   function noDevicePanel() {
@@ -172,20 +169,28 @@
     });
     box.appendChild(el('div', { style: 'font-weight:800; font-size:0.95rem; color:#9a3412; margin-bottom:6px;' }, 'سجّلي الإشعارات الأول'));
     box.appendChild(el('div', {
-      style: 'font-size:0.85rem; color:#7c2d12; line-height:1.8; margin-bottom:10px;'
-    }, 'من غير إشعارات، الطلبات مش هتوصلك — ومش هنخليك تستني شغل مش جاي. افتحي تطبيق رعاية، واسمحي بالإشعارات، وبعدها ارجعي هنا.'));
-    var btn = el('button', {
-      type: 'button',
+      style: 'font-size:0.85rem; color:#7c2d12; line-height:1.9; margin-bottom:10px;'
+    }, 'العروض بتوصل على الموبايل. من غير جهاز مسجّل، الطلبات مش هتوصلك — ومش هنخليك تستني شغل مش جاي. نزّلي تطبيق رعاية، واسمحي بالإشعارات، وبعدها ارجعي هنا.'));
+
+    var row = el('div', { style: 'display:flex; gap:10px; flex-wrap:wrap; align-items:center;' });
+    var dl = el('a', {
+      id: 'duty-app-link',
       class: 'btn btn-primary btn-sm',
+      href: '../app-update/reaya-app.apk',
+      style: 'font-weight:700; text-decoration:none;'
+    }, 'نزّل تطبيق رعاية');
+    var retry = el('button', {
+      type: 'button',
+      class: 'btn btn-outline btn-sm',
       id: 'duty-nodevice-retry',
       style: 'font-weight:700;'
     }, 'فعّلت الإشعارات — جرّبي تاني');
-    btn.addEventListener('click', async function () {
-      btn.disabled = true;
-      btn.textContent = 'بنتأكد…';
+    retry.addEventListener('click', async function () {
+      retry.disabled = true;
+      retry.textContent = 'بنتأكد…';
       var ok = await setDuty(true);
-      btn.disabled = false;
-      btn.textContent = 'فعّلت الإشعارات — جرّبي تاني';
+      retry.disabled = false;
+      retry.textContent = 'فعّلت الإشعارات — جرّبي تاني';
       if (ok) {
         hideNoDevice();
         toast('success', 'أنت دلوقتي متاح للشغل.');
@@ -193,8 +198,21 @@
         toast('warning', 'لسه مفيش جهاز مسجّل. اتأكدي إن الإشعارات مسموحة في تطبيق رعاية.');
       }
     });
-    box.appendChild(btn);
+    row.appendChild(dl);
+    row.appendChild(retry);
+    box.appendChild(row);
+    resolveAppLink(dl);
     return box;
+  }
+
+  // رابط التحميل بيتغير مع كل إصدار، فبنقراه من ملف التحديث نفسه
+  async function resolveAppLink(link) {
+    try {
+      var res = await fetch('../app-update/version.json', { cache: 'no-store' });
+      if (!res.ok) return;
+      var data = await res.json();
+      if (data && data.apkUrl) link.setAttribute('href', data.apkUrl);
+    } catch (_) {}
   }
 
   function showNoDevice() {
@@ -209,24 +227,17 @@
     if (box) box.style.display = 'none';
   }
 
-  // تنبيه صغير: المطابقة بتحتاج كمان «استقبال طلبات جديدة» مفتوح في الملف
-  function renderProfileFlagHint(mount) {
-    var toggle = document.getElementById('accepting-toggle');
-    var existing = document.getElementById('duty-profile-hint');
-    if (existing) existing.remove();
-    if (!toggle || toggle.checked || !state.onDuty) return;
-    var hint = el('div', {
-      id: 'duty-profile-hint',
-      style: 'margin-top:10px; font-size:0.8rem; color:#92400e; background:#fffbeb; border:1px solid #fde68a; border-radius:var(--radius); padding:10px 14px;'
-    }, 'أنت متاح للشغل، بس «استقبال طلبات جديدة» مقفول في ملفك — الطلبات مش هتوصلك غير لما تفتحه.');
-    mount.appendChild(hint);
+  // ── تغيير الحالة ───────────────────────────────────────────
+  async function setProfileAvailability(on) {
+    if (!window.DB) return;
+    var fn = role() === 'physio' ? window.DB.setPhysiotherapistAvailability : window.DB.setNurseAvailability;
+    if (typeof fn !== 'function') return;
+    await fn.call(window.DB, state.uid, !!on);
   }
 
-  // ── تغيير الحالة ───────────────────────────────────────────
   async function setDuty(on) {
     var client = sb();
-    if (!client) return false;
-    if (state.busy) return false;
+    if (!client || state.busy) return false;
     state.busy = true;
     try {
       var res = await client.rpc('set_on_duty', { p_on: !!on });
@@ -235,18 +246,26 @@
       if (!data || data.ok !== true) {
         if (data && data.error === 'no_device') {
           state.onDuty = false;
-          render();
+          renderSwitch();
           showNoDevice();
           return false;
         }
         throw new Error((data && data.error) || 'تعذّر تحديث الحالة');
       }
-      state.onDuty = data.on_duty === true;
+
+      // مفتاح واحد: الدخول في الخدمة بيفتح كمان أعلام الملف اللي المطابقة بتشترطها.
+      if (on) {
+        try { await setProfileAvailability(true); } catch (_) {
+          toast('warning', 'متاح للشغل، بس فيه بيانات في ملفك محتاجة تتظبط — راجعي «ملفي المهني».');
+        }
+      }
+
       await loadPresence();
-      render();
+      renderSwitch();
       if (state.onDuty) {
         startLocation();
         toast('success', 'أنت دلوقتي متاح للشغل.');
+        loadOffers();
       } else {
         stopLocation();
         toast('info', 'قفلت الخدمة. مش هتوصلك طلبات لحد ما تفتحها تاني.');
@@ -260,7 +279,7 @@
     }
   }
 
-  // ── الموقع وهو في الخدمة ───────────────────────────────────
+  // ── الموقع ─────────────────────────────────────────────────
   function startLocation() {
     if (state.locTimer) return;
     pushLocation();
@@ -268,45 +287,228 @@
   }
 
   function stopLocation() {
-    if (state.locTimer) {
-      clearInterval(state.locTimer);
-      state.locTimer = null;
-    }
+    if (state.locTimer) { clearInterval(state.locTimer); state.locTimer = null; }
   }
 
   function pushLocation() {
-    // فشل الموقع مش مشكلة: المطابقة بتقع على المحافظة والمدينة.
     if (!state.onDuty || document.visibilityState !== 'visible') return;
     if (!navigator.geolocation) return;
     try {
       navigator.geolocation.getCurrentPosition(function (pos) {
         var client = sb();
         if (!client) return;
-        client
-          .from('provider_presence')
+        client.from('provider_presence')
           .update({
             lat: Number(pos.coords.latitude.toFixed(6)),
             lng: Number(pos.coords.longitude.toFixed(6)),
             updated_at: new Date().toISOString()
           })
           .eq('provider_id', state.uid)
-          .then(function () {})
-          .catch(function () {});
+          .then(function () {}).catch(function () {});
       }, function () {}, { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 });
     } catch (_) {}
   }
 
-  // ── إشعارات الخدمة: «لسه على الخدمة؟» و«خدمتك اتقفلت تلقائيًا» ──
+  // ── كارت الطلب ─────────────────────────────────────────────
+  function offersHost() {
+    var host = document.getElementById('duty-offers');
+    if (host) return host;
+    var banner = document.getElementById('duty-banner-mount');
+    var anchor = banner || document.querySelector('.dashboard-main .container') || document.querySelector('main');
+    if (!anchor) return null;
+    host = el('div', { id: 'duty-offers' });
+    if (banner && banner.parentElement) banner.parentElement.insertBefore(host, banner);
+    else anchor.insertBefore(host, anchor.firstChild);
+    return host;
+  }
+
+  async function loadOffers() {
+    var client = sb();
+    if (!client || !state.uid) return;
+    try {
+      var res = await client
+        .from('booking_offers')
+        .select('id, status, offered_at, distance_km, round, offers_count, request_id, booking_requests(id, service_name, visit_date, visit_time, duration_hours, total_price, governorate, city, district, status, accept_window_ends_at)')
+        .eq('provider_id', state.uid)
+        .eq('status', 'offered')
+        .order('offered_at', { ascending: false });
+      if (res && res.error) return;
+      state.offers = (res && res.data) || [];
+      renderOffers();
+    } catch (_) {}
+  }
+
+  function requestOf(offer) {
+    var r = offer && offer.booking_requests;
+    if (Array.isArray(r)) return r[0] || null;
+    return r || null;
+  }
+
+  function renderOffers() {
+    var host = offersHost();
+    if (!host) return;
+    host.innerHTML = '';
+    if (!state.offers.length) return;
+
+    state.offers.forEach(function (offer) {
+      var req = requestOf(offer);
+      if (!req) return;
+      var endsAt = req.accept_window_ends_at ? new Date(req.accept_window_ends_at).getTime() : 0;
+      var closed = req.status !== 'searching' || (endsAt && endsAt <= Date.now());
+
+      var card = el('div', {
+        class: 'duty-offer-card',
+        id: 'offer-' + offer.id,
+        'data-offer-id': offer.id,
+        'data-request-id': req.id || '',
+        'data-ends-at': String(endsAt || 0),
+        style: 'background:white; border:1px solid var(--gray-200); border-right:5px solid ' + (closed ? '#94a3b8' : 'var(--primary)') + '; border-radius:var(--radius-lg); padding:18px 20px; margin-bottom:16px; box-shadow:var(--shadow-sm);'
+      });
+
+      var head = el('div', { style: 'display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;' });
+      var left = el('div');
+      left.appendChild(el('div', { style: 'font-weight:800; font-size:1.05rem; color:var(--gray-900); margin-bottom:4px;' }, req.service_name || 'طلب زيارة'));
+      var bits = [fmtDate(req.visit_date), fmtClock(req.visit_time) + (req.duration_hours ? ' · ' + req.duration_hours + ' ساعة' : ''), req.district || req.city || req.governorate || ''].filter(Boolean);
+      left.appendChild(el('div', { style: 'font-size:0.85rem; color:var(--gray-600); line-height:1.9;' }, bits.join(' — ')));
+      if (offer.distance_km != null) {
+        left.appendChild(el('div', { style: 'font-size:0.8rem; color:var(--gray-500);' }, 'على بعد ' + offer.distance_km + ' كم منك'));
+      }
+      head.appendChild(left);
+
+      var price = el('div', { style: 'text-align:left;' });
+      price.appendChild(el('div', { style: 'font-weight:800; font-size:1.1rem; color:var(--primary);' }, (req.total_price != null ? Number(req.total_price) + ' ج.م' : '')));
+      price.appendChild(el('div', { class: 'offer-countdown', style: 'font-size:0.78rem; color:' + (closed ? '#94a3b8' : '#b45309') + '; font-weight:700;' }, closed ? 'انتهى وقت العرض' : ''));
+      head.appendChild(price);
+      card.appendChild(head);
+
+      if (!closed) {
+        var row = el('div', { style: 'display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;' });
+
+        var accept = el('button', { type: 'button', class: 'btn btn-primary btn-sm', style: 'font-weight:800;' }, 'اقبل الزيارة');
+        accept.addEventListener('click', function () { acceptOffer(offer.id, card, accept); });
+
+        var notNow = el('button', { type: 'button', class: 'btn btn-ghost btn-sm', style: 'font-weight:700;' }, 'مش دلوقتي');
+        notNow.title = 'نوقف العروض لحد آخر اليوم — ده مش رفض';
+        notNow.addEventListener('click', function () { notNowAction(card, notNow); });
+
+        var decline = el('button', { type: 'button', class: 'btn btn-outline btn-sm' }, 'رفض');
+        decline.addEventListener('click', function () { declineOffer(offer.id, card, decline); });
+
+        row.appendChild(accept);
+        row.appendChild(notNow);
+        row.appendChild(decline);
+        card.appendChild(row);
+      } else {
+        card.appendChild(el('div', { style: 'margin-top:12px; font-size:0.85rem; color:var(--gray-500);' }, 'الطلب ده مبقاش متاح — حد تاني خده أو الوقت خلص. مفيش حاجة محتاجة منك.'));
+      }
+
+      host.appendChild(card);
+    });
+
+    tickCountdowns();
+    highlightFromUrl();
+  }
+
+  function tickCountdowns() {
+    var cards = document.querySelectorAll('.duty-offer-card');
+    Array.prototype.forEach.call(cards, function (card) {
+      var ends = Number(card.getAttribute('data-ends-at') || 0);
+      var label = card.querySelector('.offer-countdown');
+      if (!label || !ends) return;
+      var left = ends - Date.now();
+      if (left <= 0) {
+        label.textContent = 'انتهى وقت العرض';
+        label.style.color = '#94a3b8';
+        var buttons = card.querySelectorAll('button');
+        Array.prototype.forEach.call(buttons, function (b) { b.disabled = true; });
+        return;
+      }
+      var s = Math.floor(left / 1000);
+      label.textContent = 'باقي ' + String(Math.floor(s / 60)).padStart(1, '0') + ':' + String(s % 60).padStart(2, '0');
+    });
+  }
+
+  function highlightFromUrl() {
+    var params = new URLSearchParams(location.search);
+    var want = params.get('request');
+    if (!want) return;
+    var node = document.querySelector('.duty-offer-card[data-request-id="' + want + '"]');
+    if (!node) return;
+    node.style.boxShadow = '0 0 0 3px rgba(2,116,65,.25)';
+    try { node.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
+  }
+
+  function errorText(err) {
+    var m = (err && (err.message || err.details)) || '';
+    if (m.indexOf('window_closed') >= 0) return 'انتهى وقت العرض قبل ما تقبله.';
+    if (m.indexOf('request_taken') >= 0) return 'حد تاني خد الطلب ده.';
+    if (m.indexOf('offer_expired') >= 0) return 'العرض ده انتهى.';
+    if (m.indexOf('offer_withdrawn') >= 0) return 'العرض ده اتسحب.';
+    if (m.indexOf('not_your_offer') >= 0) return 'العرض ده مش بتاعك.';
+    return m || 'حصل خطأ، جرب تاني.';
+  }
+
+  async function acceptOffer(offerId, card, btn) {
+    var client = sb();
+    if (!client) return;
+    btn.disabled = true;
+    btn.textContent = 'بنأكد…';
+    try {
+      var res = await client.rpc('accept_booking_offer', { p_offer_id: offerId });
+      if (res && res.error) throw res.error;
+      toast('success', 'تم قبول الزيارة. الطلب بقى في حجوزاتك.');
+      if (card && card.parentElement) card.remove();
+      await loadOffers();
+      setTimeout(function () { location.reload(); }, 1400);
+    } catch (err) {
+      toast('error', errorText(err));
+      btn.disabled = false;
+      btn.textContent = 'اقبل الزيارة';
+      loadOffers();
+    }
+  }
+
+  async function declineOffer(offerId, card, btn) {
+    var client = sb();
+    if (!client) return;
+    btn.disabled = true;
+    try {
+      var res = await client.rpc('decline_booking_offer', { p_offer_id: offerId });
+      if (res && res.error) throw res.error;
+      if (card && card.parentElement) card.remove();
+      toast('info', 'رفضت الطلب. مش هيتبعت لك تاني.');
+      loadOffers();
+    } catch (err) {
+      btn.disabled = false;
+      toast('error', errorText(err));
+    }
+  }
+
+  async function notNowAction(card, btn) {
+    var client = sb();
+    if (!client) return;
+    btn.disabled = true;
+    try {
+      var res = await client.rpc('provider_not_now');
+      if (res && res.error) throw res.error;
+      await loadPresence();
+      renderSwitch();
+      await loadOffers();
+      toast('info', 'تمام، وقفنا العروض لحد آخر اليوم. ده مش رفض.');
+    } catch (err) {
+      btn.disabled = false;
+      toast('error', errorText(err));
+    }
+  }
+
+  // ── إشعارات الخدمة ─────────────────────────────────────────
   async function checkDutyNotifications() {
     if (!window.DB || typeof window.DB.getNotifications !== 'function') return;
     var items = [];
-    try {
-      items = await window.DB.getNotifications(20);
-    } catch (_) {
-      return;
-    }
+    try { items = await window.DB.getNotifications(20); } catch (_) { return; }
     (items || []).forEach(function (n) {
       if (!n || n.is_read) return;
+      if (n.type === 'booking_request') { loadOffers(); return; }
       if (n.type !== 'duty_check' && n.type !== 'duty_auto_off') return;
       if (NOTICE_SEEN[n.id]) return;
       NOTICE_SEEN[n.id] = true;
@@ -316,7 +518,7 @@
   }
 
   function bannerHost() {
-    var host = bannerNode();
+    var host = document.getElementById('duty-banner-mount');
     if (host) return host;
     var main = document.querySelector('.dashboard-main .container') || document.querySelector('main');
     if (!main) return null;
@@ -336,7 +538,6 @@
     box.appendChild(el('div', { style: 'font-size:0.875rem; color:var(--gray-600); margin-bottom:12px; line-height:1.8;' }, n.message || 'لو خلصت شغلك النهاردة، اقفل الخدمة عشان ماحدش يبعتلك طلبات وانت مش متاح.'));
 
     var row = el('div', { style: 'display:flex; gap:10px; flex-wrap:wrap;' });
-
     var still = el('button', { type: 'button', class: 'btn btn-primary btn-sm', style: 'font-weight:700;' }, 'لسه شغال');
     still.addEventListener('click', async function () {
       still.disabled = true;
@@ -345,28 +546,19 @@
       box.remove();
       toast('success', 'تمام، سجلنا إنك لسه على الخدمة.');
     });
-
     var done = el('button', { type: 'button', class: 'btn btn-outline btn-sm', style: 'font-weight:700;' }, 'خلصت');
     done.addEventListener('click', async function () {
       done.disabled = true;
       var ok = await setDuty(false);
-      if (ok) {
-        markRead(n.id);
-        box.remove();
-      } else {
-        done.disabled = false;
-      }
+      if (ok) { markRead(n.id); box.remove(); } else { done.disabled = false; }
     });
-
     row.appendChild(still);
     row.appendChild(done);
     box.appendChild(row);
     host.insertBefore(box, host.firstChild);
 
     var card = document.getElementById('duty-card');
-    if (card && card.scrollIntoView) {
-      try { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
-    }
+    if (card && card.scrollIntoView) { try { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {} }
   }
 
   function showDutyAutoOff(n) {
@@ -385,16 +577,10 @@
       again.disabled = true;
       var ok = await setDuty(true);
       again.disabled = false;
-      if (ok) {
-        markRead(n.id);
-        box.remove();
-      }
+      if (ok) { markRead(n.id); box.remove(); }
     });
     var dismiss = el('button', { type: 'button', class: 'btn btn-ghost btn-sm' }, 'تمام');
-    dismiss.addEventListener('click', function () {
-      markRead(n.id);
-      box.remove();
-    });
+    dismiss.addEventListener('click', function () { markRead(n.id); box.remove(); });
     row.appendChild(again);
     row.appendChild(dismiss);
     box.appendChild(row);
@@ -402,14 +588,10 @@
   }
 
   async function refreshPresence() {
-    // «لسه شغال»: إشارة حياة جديدة، من غير ما نغيّر قرار الخدمة
     var client = sb();
     if (!client || !state.uid) return;
     try {
-      await client
-        .from('provider_presence')
-        .update({ updated_at: new Date().toISOString() })
-        .eq('provider_id', state.uid);
+      await client.from('provider_presence').update({ updated_at: new Date().toISOString() }).eq('provider_id', state.uid);
     } catch (_) {}
     pushLocation();
   }
@@ -427,9 +609,7 @@
     try {
       var res = await client.auth.getUser();
       return (res && res.data && res.data.user) || null;
-    } catch (_) {
-      return null;
-    }
+    } catch (_) { return null; }
   }
 
   async function boot() {
@@ -446,14 +626,19 @@
       user = await currentUser(client);
       if (!user) await new Promise(function (r) { setTimeout(r, 500); });
     }
-    if (!user) return; // مش مسجل دخول: الصفحة نفسها بتتولى التحويل
+    if (!user) return;
 
     state.uid = user.id;
     state.booted = true;
 
+    hideLegacyToggle();
     await loadPresence();
-    render();
+    renderSwitch();
     if (state.onDuty) startLocation();
+
+    await loadOffers();
+    state.offersTimer = setInterval(loadOffers, OFFERS_POLL_MS);
+    state.tickTimer = setInterval(tickCountdowns, 1000);
 
     checkDutyNotifications();
     state.noticeTimer = setInterval(checkDutyNotifications, NOTIFY_MS);
@@ -462,19 +647,18 @@
       if (document.visibilityState === 'visible') {
         pushLocation();
         checkDutyNotifications();
+        loadOffers();
       }
     });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot);
-  } else {
-    boot();
-  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 
   window.ProviderDuty = {
-    refresh: function () { return loadPresence().then(render); },
+    refresh: function () { return loadPresence().then(function () { renderSwitch(); return loadOffers(); }); },
     setDuty: setDuty,
+    loadOffers: loadOffers,
     state: state
   };
 })();

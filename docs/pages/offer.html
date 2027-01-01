@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://nominatim.openstreetmap.org; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org; frame-src 'self' https://*.supabase.co blob:; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <script src="../js/frame-guard.js"></script>
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/brand/favicon-32.png">
+  <link rel="stylesheet" href="../assets/fontawesome/css/fa-local.css">
+  <link rel="preload" href="../assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../css/main.css?v=4">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#027441">
+  <meta name="robots" content="noindex">
+  <title>طلب زيارة | رعاية</title>
+  <style>
+    .offer-resolver { max-width: 520px; margin: 12vh auto; background: #fff; border-radius: var(--radius-lg); box-shadow: var(--shadow); padding: 28px 24px; text-align: center; }
+    .offer-resolver h1 { font-size: 1.15rem; font-weight: 800; color: var(--gray-900); margin-bottom: 8px; }
+    .offer-resolver p { font-size: .9rem; color: var(--gray-600); line-height: 1.9; }
+    .offer-resolver .spin { width: 34px; height: 34px; border: 3px solid var(--gray-200); border-top-color: var(--primary); border-radius: 50%; margin: 0 auto 16px; animation: spin 0.9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="offer-resolver">
+      <div class="spin" id="offer-spin"></div>
+      <h1 id="offer-title">بنجهز لك الطلب…</h1>
+      <p id="offer-text">ثانية واحدة.</p>
+      <div id="offer-actions" style="margin-top:16px; display:none; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <a class="btn btn-primary btn-sm" href="nurse-dashboard.html">لوحة الكادر التمريضي</a>
+        <a class="btn btn-outline btn-sm" href="physiotherapist-dashboard.html">لوحة العلاج الطبيعي</a>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/supabase.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      var params = new URLSearchParams(location.search);
+      var requestId = params.get('request');
+
+      function fail(title, text) {
+        document.getElementById('offer-spin').style.display = 'none';
+        document.getElementById('offer-title').textContent = title;
+        document.getElementById('offer-text').textContent = text;
+        document.getElementById('offer-actions').style.display = 'flex';
+      }
+
+      async function run() {
+        var client = window.getSupabase ? window.getSupabase() : null;
+        if (!client) return fail('مش قادرين نوصل للبيانات', 'حاول تحدّث الصفحة.');
+
+        var session = null;
+        try { session = (await client.auth.getSession()).data.session; } catch (_) {}
+        if (!session) {
+          location.replace('login.html?redirect=' + encodeURIComponent('offer.html?request=' + (requestId || '')));
+          return;
+        }
+        if (!requestId) return fail('مفيش طلب محدد', 'افتح الطلب من الإشعار تاني.');
+
+        var uid = session.user.id;
+        var offer = null;
+        try {
+          var res = await client.from('booking_offers')
+            .select('id, status, request_id')
+            .eq('provider_id', uid)
+            .eq('request_id', requestId)
+            .maybeSingle();
+          offer = res && res.data;
+        } catch (_) {}
+
+        if (!offer) return fail('الطلب ده مش متاح لك', 'ممكن يكون اتاخد أو العرض اتسحب.');
+
+        // الدور بيتحدد من ملفاته، مش من الصفحة اللي جاي منها
+        var isPhysio = false;
+        try {
+          var pf = await client.from('physiotherapist_profiles').select('id').eq('user_id', uid).maybeSingle();
+          isPhysio = !!(pf && pf.data);
+        } catch (_) {}
+
+        var target = isPhysio ? 'physiotherapist-dashboard.html' : 'nurse-dashboard.html';
+        location.replace(target + '?request=' + encodeURIComponent(requestId));
+      }
+
+      run();
+    })();
+  </script>
+</body>
+</html>

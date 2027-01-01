@@ -124,7 +124,7 @@
                 <span style="font-size:0.68rem; color:#94a3b8;">${dStr}</span>
               </div>
               <p style="font-size:0.78rem; color:#475569; margin:3px 0 0 0; line-height:1.4;">${escapeNotif(n.message)}</p>
-              ${n.link ? `<a href="${n.link}" style="font-size:0.72rem; color:#027441; text-decoration:none; font-weight:700; margin-top:4px; display:inline-block;">عرض التفاصيل &larr;</a>` : ''}
+              ${linkFor(n) ? `<a href="${linkFor(n)}" style="font-size:0.72rem; color:#027441; text-decoration:none; font-weight:700; margin-top:4px; display:inline-block;">عرض التفاصيل &larr;</a>` : ''}
             </div>
           </div>
         `;
@@ -132,6 +132,19 @@
     } catch (err) {
       console.warn('loadNotificationsList error:', err);
     }
+  }
+
+
+  // إشعار «طلب زيارة جديد» شايل معرّف الطلب نفسه، مش رابط. الصفحة دي بتحوّله
+  // للوحة الكادر الصح (ممرض أو أخصائي علاج طبيعي) وتفتح الكارت عليه.
+  function linkFor(n) {
+    if (!n || !n.link) return '';
+    if (n.type === 'booking_request') {
+      var inPages = location.pathname.indexOf('/pages/') >= 0;
+      var base = inPages ? 'offer.html' : 'pages/offer.html';
+      return base + '?request=' + encodeURIComponent(n.link);
+    }
+    return n.link;
   }
 
   function escapeNotif(str) {
