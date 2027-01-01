@@ -46,11 +46,18 @@ def main():
     manifest = {'taken_at': datetime.datetime.now().isoformat(), 'project': REF,
                 'tables': {}, 'schema': {}}
 
+    failures = []
     for t in tables:
         rows = query(f'select coalesce(json_agg(x), \'[]\'::json) as data from public."{t}" x')
-        if isinstance(rows, dict) and '__error__' in rows:
-            manifest['tables'][t] = {'error': rows['__error__'][:300]}
-            print('ERR', t, rows['__error__'][:120])
+        # أي حاجة مش قائمة صفوف = فشل. خطأ SQL بيرجع dict فيه message، مش '__error__'.
+        if not isinstance(rows, list):
+            err = rows.get('message') if isinstance(rows, dict) else None
+            err = (err or str(rows))[:300]
+            manifest['tables'][t] = {'error': err}
+            failures.append(f'{t}: {err[:120]}')
+            continue
+        if not rows:
+            failures.append(f'{t}: empty response')
             continue
         data = rows[0]['data'] if rows else []
         path = f'{root}/data/{t}.json'
@@ -59,6 +66,23 @@ def main():
         blob = json.dumps(data, ensure_ascii=False).encode()
         manifest['tables'][t] = {'rows': len(data), 'bytes': len(blob),
                                  'sha256': hashlib.sha256(blob).hexdigest()[:16]}
+
+
+
+    # فحص مستقل لعدد الصفوف: استعلام واحد لكل الجداول، مش واحد لكل جدول.
+    union = ' union all '.join(
+        f"select '{t}' as t, count(*)::int as c from public.\"{t}\"" for t in tables)
+    live_counts = query(union)
+    if isinstance(live_counts, list):
+        for row in live_counts:
+            t, c = row['t'], row['c']
+            got = manifest['tables'].get(t, {}).get('rows')
+            if got is None:
+                continue
+            if got != c:
+                failures.append(f'{t}: file has {got} rows, database says {c}')
+    else:
+        failures.append('could not verify row counts at all')
 
     # ── المخطط ──
     cols = query("""
@@ -232,9 +256,31 @@ def main():
 مش بديل عن النسخ اليومي بتاع Pro، ومش خطة تعافي من كارثة.
 """)
 
+    # مقارنة بالنسخة السابقة: جدول كان فيه صفوف وبقى صفر = فشل، مش فرق طبيعي.
+    prev_dirs = sorted(d for d in os.listdir('/workspace/reaya/backups')
+                       if d != ts and os.path.isdir(f'/workspace/reaya/backups/{d}'))
+    if prev_dirs:
+        prev = json.load(open(f'/workspace/reaya/backups/{prev_dirs[-1]}/manifest.json'))
+        manifest['previous'] = prev_dirs[-1]
+        for t, info in manifest['tables'].items():
+            pv = prev.get('tables', {}).get(t, {}).get('rows')
+            if pv and pv > 0 and info.get('rows') == 0:
+                failures.append(f'{t}: had {pv} rows in {prev_dirs[-1]}, now 0')
+
     total = sum(v.get('bytes', 0) for v in manifest['tables'].values())
-    print(json.dumps({'root': root, 'tables': len(manifest['tables']),
-                      'data_bytes': total, 'schema': manifest['schema']}, ensure_ascii=False))
+    summary = {'root': root, 'tables': len(manifest['tables']),
+               'data_bytes': total, 'schema': manifest['schema'],
+               'ok': not failures}
+    if failures:
+        summary['failures'] = failures
+        manifest['failures'] = failures
+        with open(f'{root}/manifest.json', 'w') as f:
+            json.dump(manifest, f, ensure_ascii=False, indent=1)
+        with open(f'{root}/FAILED.txt', 'w') as f:
+            f.write('النسخة دي ناقصة أو مش متحققة — متعتمدهاش:\n' + '\n'.join(failures) + '\n')
+        print(json.dumps(summary, ensure_ascii=False))
+        sys.exit(1)
+    print(json.dumps(summary, ensure_ascii=False))
 
 
 if __name__ == '__main__':
