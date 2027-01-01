@@ -438,14 +438,34 @@
     try { node.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
   }
 
+  // كل كود بيرجع من accept_booking_offer له جملة. الكود اللي مش معروف بيتقال
+  // زي ما هو مع رقمه، مش بيتخبى ورا «حصل خطأ» — القبول هو مسار الفلوس.
+  var ERROR_TEXT = {
+    window_closed: 'انتهى وقت العرض قبل ما تقبله.',
+    request_taken: 'حد تاني خد الطلب ده.',
+    offer_expired: 'العرض ده انتهى.',
+    offer_withdrawn: 'العرض ده اتسحب.',
+    offer_accepted: 'العرض ده اتقبل خلاص.',
+    offer_declined: 'العرض ده مرفوض خلاص.',
+    not_your_offer: 'العرض ده مش بتاعك.',
+    offer_not_found: 'مش لاقيين العرض ده. حدّث الصفحة.',
+    details_missing: 'بيانات الزيارة ناقصة عند المريض. كلّم الدعم قبل ما تأكد.',
+    not_a_nurse: 'ملفك المهني مش مكتمل، فمش قادرين نأكد الزيارة.',
+    not_authenticated: 'الجلسة انتهت. سجّل الدخول تاني.'
+  };
+
+  function errorCode(err) {
+    var m = (err && (err.message || err.details || err.code)) || '';
+    return String(m).trim();
+  }
+
   function errorText(err) {
-    var m = (err && (err.message || err.details)) || '';
-    if (m.indexOf('window_closed') >= 0) return 'انتهى وقت العرض قبل ما تقبله.';
-    if (m.indexOf('request_taken') >= 0) return 'حد تاني خد الطلب ده.';
-    if (m.indexOf('offer_expired') >= 0) return 'العرض ده انتهى.';
-    if (m.indexOf('offer_withdrawn') >= 0) return 'العرض ده اتسحب.';
-    if (m.indexOf('not_your_offer') >= 0) return 'العرض ده مش بتاعك.';
-    return m || 'حصل خطأ، جرب تاني.';
+    var raw = errorCode(err);
+    if (!raw) return 'مش عارفين نأكد الطلب. جرّب تاني.';
+    var key = Object.keys(ERROR_TEXT).filter(function (k) { return raw.indexOf(k) >= 0; })[0];
+    if (key) return ERROR_TEXT[key];
+    try { console.error('accept/offer error code not mapped:', raw, err); } catch (_) {}
+    return 'مش عارفين نأكد الطلب (كود: ' + raw + '). ابعت الكود ده للدعم.';
   }
 
   async function acceptOffer(offerId, card, btn) {
