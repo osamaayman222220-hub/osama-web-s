@@ -1,0 +1,14 @@
+-- ════════════════════════════════════════════════════════════════════════════
+-- رعاية | إغلاق قراءة services المجهولة بعد ما الموقع انتقل على public_price_list
+-- ════════════════════════════════════════════════════════════════════════════
+--
+-- كان: services مقروء لـ anon بسياسة is_active = true، وأي عمود جديد على الجدول
+-- هيبقى عام تلقائياً (عمود تكلفة أو هامش مثلاً).
+-- بقى: الموقع (1.0.39) بيقرأ public_price_list بأعمدة محددة، وanon مالوش أي
+-- صلاحية على services. authenticated و service_role زي ما هما — مسار الحجز
+-- داخل التطبيق (اللي بيقرأ duration_minutes/is_active) شغال، والـ edge functions
+-- بتستخدم service_role.
+--
+-- مُتحقَّق بعد التنفيذ: anon على public_price_list بيرجع 47 خدمة، anon على
+-- services بيترفض 401، مريض مسجل بيقرأ services عادي، service_role بيقرأ عادي.
+revoke all on public.services from anon;
