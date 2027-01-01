@@ -32,7 +32,7 @@
     offersTimer: null,
     tickTimer: null,
     booted: false,
-    pendingAccept: null
+    profileActive: null,
   };
 
   function sb() {
@@ -112,6 +112,20 @@
     } catch (_) {}
   }
 
+  // ملفها مفعّل ولا لأ — قراءة بس. لو مش مفعّل، الطلبات مش هتوصلها،
+  // وده حاجة الإدارة بتحلها، مش المفتاح.
+  async function loadProfileState() {
+    var client = sb();
+    if (!client || !state.uid) return;
+    var table = role() === 'physio' ? 'physiotherapist_profiles' : 'nurse_profiles';
+    try {
+      var res = await client.from(table).select('is_active').eq('user_id', state.uid).maybeSingle();
+      state.profileActive = (res && res.data) ? res.data.is_active !== false : null;
+    } catch (_) {
+      state.profileActive = null;
+    }
+  }
+
   // ── المفتاح ────────────────────────────────────────────────
   function hideLegacyToggle() {
     var t = document.getElementById('accepting-toggle');
@@ -159,6 +173,14 @@
     label.appendChild(el('span', { class: 'slider' }));
     card.appendChild(label);
     mount.appendChild(card);
+
+    if (state.onDuty && state.profileActive === false) {
+      mount.appendChild(el('div', {
+        id: 'duty-not-active',
+        style: 'margin-top:10px; font-size:0.82rem; color:#92400e; background:#fffbeb; border:1px solid #fde68a; border-radius:var(--radius); padding:10px 14px; line-height:1.9;'
+      }, 'أنت متاح للشغل، لكن ملفك لسه مش مفعّل من الإدارة — الطلبات مش هتوصلك لحد ما يتم اعتماده.'));
+    }
+
     mount.appendChild(noDevicePanel());
   }
 
@@ -228,13 +250,6 @@
   }
 
   // ── تغيير الحالة ───────────────────────────────────────────
-  async function setProfileAvailability(on) {
-    if (!window.DB) return;
-    var fn = role() === 'physio' ? window.DB.setPhysiotherapistAvailability : window.DB.setNurseAvailability;
-    if (typeof fn !== 'function') return;
-    await fn.call(window.DB, state.uid, !!on);
-  }
-
   async function setDuty(on) {
     var client = sb();
     if (!client || state.busy) return false;
@@ -253,14 +268,10 @@
         throw new Error((data && data.error) || 'تعذّر تحديث الحالة');
       }
 
-      // مفتاح واحد: الدخول في الخدمة بيفتح كمان أعلام الملف اللي المطابقة بتشترطها.
-      if (on) {
-        try { await setProfileAvailability(true); } catch (_) {
-          toast('warning', 'متاح للشغل، بس فيه بيانات في ملفك محتاجة تتظبط — راجعي «ملفي المهني».');
-        }
-      }
-
+      // المفتاح بيكلم set_on_duty وبس. أعلام الملف (is_active) مش قرار يومي،
+      // ومش وظيفة المفتاح إنه يصلّحها في السر.
       await loadPresence();
+      await loadProfileState();
       renderSwitch();
       if (state.onDuty) {
         startLocation();
@@ -653,6 +664,7 @@
 
     hideLegacyToggle();
     await loadPresence();
+    await loadProfileState();
     renderSwitch();
     if (state.onDuty) startLocation();
 
