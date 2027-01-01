@@ -4462,23 +4462,6 @@
       return data;
     },
 
-    async getNurseReviews(nurseId) {
-      const sb = getSupabase();
-      if (!sb || !nurseId) return [];
-      try {
-        const { data, error } = await sb
-          .from('reviews')
-          .select('id, rating, comment, created_at, patient_id')
-          .eq('nurse_id', nurseId)
-          .order('created_at', { ascending: false });
-
-        if (error) return [];
-        return data || [];
-      } catch (_) {
-        return [];
-      }
-    },
-
     // ==========================================================
     // 8. إعدادات المنصة وطرق الدفع الرسمية (Platform Settings)
     // ==========================================================
